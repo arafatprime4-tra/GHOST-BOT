@@ -27,6 +27,7 @@ except:
 AFFILIATE_LINK = os.getenv("AFFILIATE_LINK","")
 WEBSITE_URL = os.getenv("WEBSITE_URL","https://giogram-backend.onrender.com")
 CHANNEL_LINK = os.getenv("CHANNEL_LINK","https://t.me/premierghos")
+CHANNEL_USERNAME = "@premierghos"
 ACADEMY_LINK = os.getenv("ACADEMY_LINK","https://t.me/premierghos")
 APP_LINK = os.getenv("APP_LINK","https://giogram-backend.onrender.com")
 
@@ -503,6 +504,16 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if len(tid) !=8:
         await update.message.reply_text("🚫 ID 8 digit")
         return
+    # Channel Join Check
+    try:
+        member = await context.bot.get_chat_member(chat_id=CHANNEL_USERNAME, user_id=user.id)
+        if member.status in ["left", "kicked"]:
+            kb_join = [[InlineKeyboardButton("⍟ Join করুন", url=CHANNEL_LINK)], [InlineKeyboardButton("✓ Join হইছি", callback_data=f"recheck_{user.id}_{tid}")]]
+            await update.message.reply_text(f"ভাই, আগে চ্যানেলে Join করেন।\nJoin ছাড়া Approve হবে না।", reply_markup=InlineKeyboardMarkup(kb_join), parse_mode='HTML')
+            return
+    except Exception as e:
+        logging.error(f"JOIN CHECK ERR {e}")
+        pass
     # Already Approved / Suspended Check - SAFE
     old = None
     try:
@@ -593,6 +604,18 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
     logging.info(f"CB {d} from {user.id}")
     if d == "how_id":
         await q.message.reply_text("📸 Profile > Trader ID copy, # ছাড়া")
+    elif d.startswith("recheck_"):
+        parts = d.split("_")
+        uid = parts[1]
+        tid = parts[2] if len(parts)>2 else "N/A"
+        try:
+            member = await context.bot.get_chat_member(chat_id=CHANNEL_USERNAME, user_id=int(uid))
+            if member.status in ["left", "kicked"]:
+                await q.edit_message_text(f"ভাই, এখনো Join হন নাই।\nআগে চ্যানেলে Join করেন।")
+            else:
+                await q.edit_message_text(f"✅ Join Done ভাই।\nএখন আবার আপনার Trader ID টা পাঠান: <code>{tid}</code>")
+        except Exception as e:
+            await q.edit_message_text(f"চেক করতে পারতেছি না, Admin কে বলেন।")
     elif d.startswith("sentid_"):
         parts = d.split("_")
         uid = parts[1]
