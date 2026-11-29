@@ -2,7 +2,7 @@
 import os, threading, logging, re, traceback, json, secrets, time, base64, urllib.request
 from flask import Flask, send_from_directory, jsonify, request
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
-from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, CallbackQueryHandler, ContextTypes, filters
+from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, CallbackQueryHandler, ContextTypes, filters, ChatMemberHandler
 
 try:
     from quotex_api import signal_engine
@@ -961,8 +961,9 @@ def run_bot():
             app.add_handler(MessageHandler(filters.Sticker.ALL, handle_media))
             app.add_handler(MessageHandler(filters.Document.ALL, handle_media))
             app.add_handler(CallbackQueryHandler(callbacks))
+            app.add_handler(ChatMemberHandler(on_leave, ChatMemberHandler.CHAT_MEMBER))
             logging.info(f"Bot polling ADMIN_ID={ADMIN_ID}")
-            app.run_polling(drop_pending_updates=True, allowed_updates=["message","callback_query"])
+            app.run_polling(drop_pending_updates=True, allowed_updates=["message","callback_query","chat_member"])
             break
         except Exception as e:
             logging.error(f"Bot polling crash (Timeout/Conflict), 5s por retry: {e}")
