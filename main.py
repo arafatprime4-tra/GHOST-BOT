@@ -726,7 +726,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
         uid = d.split("_")[1]
         msg = f"📩 Deposit Not Found\nLink থেকে Account করে যে কোনো $ Amount deposit koren\nLink: {AFFILIATE_LINK}"
         try:
-            await context.bot.send_message(chat_id=int(uid), text=msg, parse_mode='HTML', disable_web_page_preview=True')
+            await context.bot.send_message(chat_id=int(uid), text=msg, parse_mode='HTML', disable_web_page_preview=True)
             await q.edit_message_text(f" Sent to {uid}")
         except Exception as e:
             await q.edit_message_text(f"🚫 {e}")
