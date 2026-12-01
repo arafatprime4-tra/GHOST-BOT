@@ -1,15 +1,25 @@
+// OFF<->DOWN FLICKER FIX: Close sudhu box.remove() korto, interval beche thakto. Abar tap korle NOTUN + PURANO - 2 jon ekoi box e lekhe OFF<->DOWN nachto. Ekhon proti tap e ager ta ke age maro, tarpor 1 ta notun.
+try{
+  if(window.__GHOST_STOP__){ window.__GHOST_STOP__(); }
+  else if(window.__GHOST_LOADED__){ for(var _i=1;_i<10000;_i++){ try{clearInterval(_i); clearTimeout(_i);}catch(e){} } window.__GHOST_LOADED__=false; }
+  document.querySelectorAll('#ghost-bot').forEach(function(e){e.remove();});
+}catch(e){}
 // GHOST v4 - Glass .10 + UP Green Mixer / DOWN Red Mixer + Backend WAIT Fix - 652 LINES - NOT 644 OLD FILE
 (function(){
-if(window.__GHOST_LOADED__){
-  // FIX: 2nd tap e box DELETE na - jodi box ache, show koro. Jodi Close kora thake (box nai), abar banate dao.
-  try{
-    let o=document.getElementById('ghost-bot');
-    if(o){ o.style.display='block'; o.style.visibility='visible'; o.style.opacity='1'; console.log('👻 GHOST already running - showing existing box'); return; }
-    // Box nai (Close kora) - abar banate dao
-    window.__GHOST_LOADED__ = false;
-  }catch(e){ window.__GHOST_LOADED__ = false; }
-}
+// OFF<->DOWN FLICKER FIX: 2nd tap e early-return nai - ager instance ke top-e merei aschi, ekhon SUDHU 1 ta fresh instance.
 window.__GHOST_LOADED__ = true;
+window.__GHOST_INTERVALS__ = [];
+window.__GHOST_TIMEOUTS__ = [];
+window.__GHOST_OBSERVER__ = null;
+function ghInterval(fn,ms){ var id=setInterval(fn,ms); window.__GHOST_INTERVALS__.push(id); return id; }
+function ghTimeout(fn,ms){ var id=setTimeout(fn,ms); window.__GHOST_TIMEOUTS__.push(id); return id; }
+window.__GHOST_STOP__ = function(){
+  try{ window.__GHOST_INTERVALS__.forEach(function(id){ clearInterval(id); }); }catch(e){}
+  try{ window.__GHOST_TIMEOUTS__.forEach(function(id){ clearTimeout(id); }); }catch(e){}
+  try{ if(window.__GHOST_OBSERVER__) window.__GHOST_OBSERVER__.disconnect(); }catch(e){}
+  try{ document.querySelectorAll('#ghost-bot').forEach(function(e){ e.remove(); }); }catch(e){}
+  window.__GHOST_INTERVALS__ = []; window.__GHOST_TIMEOUTS__ = []; window.__GHOST_OBSERVER__ = null; window.__GHOST_LOADED__ = false;
+};
 console.log('👻 GHOST BOT LOADING...');
 // ===== BOX FIRST - CSS fail korleo Box asbe =====
 try{
@@ -100,7 +110,7 @@ let paEnabled=true;
 let toggleEl=document.getElementById("gh-toggle");
 toggleEl.addEventListener("click",e=>{e.stopPropagation();paEnabled=!paEnabled;toggleEl.textContent=paEnabled?"PA ON":"PA OFF";toggleEl.className=paEnabled?"gh-toggle":"gh-toggle off";localStorage.setItem("ghost_pa_enabled", paEnabled?"1":"0");});
 let savedPA=localStorage.getItem("ghost_pa_enabled");if(savedPA==="0"){paEnabled=false;toggleEl.textContent="PA OFF";toggleEl.className="gh-toggle off";}
-document.getElementById("gh-close").addEventListener("click",e=>{e.stopPropagation();box.remove(); window.__GHOST_LOADED__=false;});
+document.getElementById("gh-close").addEventListener("click",e=>{e.stopPropagation(); if(window.__GHOST_STOP__) window.__GHOST_STOP__(); else { box.remove(); window.__GHOST_LOADED__=false; }});
 let isDrag=false,sx=0,sy=0,il=0,it=0;let hd=document.getElementById("gh-h");
 function getPos(){let r=box.getBoundingClientRect();return{left:r.left,top:r.top};}
 function ds(e){if(e.target.closest("#gh-close")||e.target.closest("#gh-toggle")||e.target.closest(".gh-loss-btn")) return; isDrag=true;let cx=e.touches?e.touches[0].clientX:e.clientX,cy=e.touches?e.touches[0].clientY:e.clientY;sx=cx;sy=cy;let p=getPos();il=p.left;it=p.top;box.style.left=p.left+"px";box.style.right="auto";box.style.bottom="auto";box.style.transform="none";e.preventDefault();}
@@ -132,11 +142,12 @@ function updateLossUI(){
   let prot = document.getElementById('gh-protect');
   let chk = check_loss_protection();
   if(prot){
-    if(!chk.allowed){ if(prot.classList) prot.classList.add('on'); prot.textContent = '🛑 2 LOSS - '+chk.remaining+'30 MIN OFF - NO SIGNAL'; }
+    if(!chk.allowed){ if(prot.classList) prot.classList.add('on'); prot.textContent = '🛑 2 LOSS - '+chk.remaining+' MIN OFF - NO SIGNAL'; }
     else if(prot.classList) prot.classList.remove('on');
   }
 }
 function check_loss_protection(){
+  try{ consecutive_losses=parseInt(localStorage.getItem('ghost_consecutive_losses')||'0')||0; last_loss_ts=parseInt(localStorage.getItem('ghost_last_loss_ts')||'0')||0; loss_count=parseInt(localStorage.getItem('ghost_loss_count')||'0')||0; }catch(e){}
   if(consecutive_losses >= 2 && last_loss_ts > 0){
     let diffMin = (Date.now() - last_loss_ts) / 1000 / 60;
     if(diffMin < 30 && !isNaN(diffMin)){
@@ -186,7 +197,7 @@ function showToast(title, subtitle){
     if(!toast){ toast=document.createElement('div'); toast.id='ghost-toast'; toast.style.cssText='position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:2147483648;background:#1a1a0a;border:1px solid #d4af37;color:#fff;padding:8px 14px;border-radius:8px;font-size:10px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.5)'; document.body.appendChild(toast); }
     toast.innerHTML = title+'<br><small style="color:#d4af37">'+subtitle+'</small>';
     toast.style.display='block'; toast.style.opacity='1';
-    setTimeout(()=>{ toast.style.opacity='0'; setTimeout(()=>{toast.style.display='none'},300); },2500);
+    ghTimeout(()=>{ toast.style.opacity='0'; ghTimeout(()=>{toast.style.display='none'},300); },2500);
   }catch(e){}
 }
 // Manual buttons - FIX: 1 Click = 2 Loss bug. Mobile e 1 Tap e touchend + click 2 ta fire hoy, tai shudhu click rakhlam, touchend remove. + 800ms debounce.
@@ -296,10 +307,11 @@ function startResultObserver(){
     if(resultObserver) resultObserver.disconnect();
     // FIX: characterData + attributes o watch - Quotex same node er text change kore, new node add kore na
     resultObserver = new MutationObserver(()=>{
-      setTimeout(()=>detectResultAdvanced(), 400);
-      setTimeout(()=>checkBalanceChange(), 400);
+      ghTimeout(()=>detectResultAdvanced(), 400);
+      ghTimeout(()=>checkBalanceChange(), 400);
     });
     resultObserver.observe(document.body, {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['class','style']});
+    window.__GHOST_OBSERVER__ = resultObserver;
   }catch(e){}
 }
 window.testLoss = ()=>{ register_loss('TEST'); };
@@ -590,7 +602,7 @@ function fetchSignal(forcePair){
     if(j.signal==="UP") j.signal="CALL";
     if(j.signal==="DOWN") j.signal="PUT";
     if(j.status==="EXPIRED"||j.status==="DELETED"||j.is_expired){
-      if(TOKEN){ TOKEN=""; localStorage.removeItem('ghost_premium_token'); setTimeout(()=>fetchSignal(),1000); return; }
+      if(TOKEN){ TOKEN=""; localStorage.removeItem('ghost_premium_token'); ghTimeout(()=>fetchSignal(),1000); return; }
       return;
     }
     if(lockedSignalId && now<lockedUntil && currentSignal){ updateUI(currentSignal); return; }
@@ -625,11 +637,11 @@ function fetchSignal(forcePair){
     }
   }).catch(()=>{});
 }
-setInterval(()=>{
+ghInterval(()=>{
   let rp=getRealPrice();
   if(rp){ let v=parseFloat(rp); if(v){ priceHistory.push(v); if(priceHistory.length>50) priceHistory.shift(); if(priceHistory.length>=4){ let o=priceHistory[priceHistory.length-4]; let c=priceHistory[priceHistory.length-1]; let h=Math.max(...priceHistory.slice(-4)); let l=Math.min(...priceHistory.slice(-4)); candleHistory.push(new Candle(o,h,l,c)); if(candleHistory.length>100) candleHistory.shift(); } } }
 },1000);
-setInterval(()=>{
+ghInterval(()=>{
   // FIX: 2 Loss = DIRECT OFF - interval eo protection check, nahole STOP er majhe UP flicker hoto
   let protI=check_loss_protection();
   if(!protI.allowed){ showSTOP(); return; }
@@ -640,11 +652,11 @@ setInterval(()=>{
   let secEl=document.getElementById("gh-sec");if(secEl) secEl.textContent=rem+"s";
   if(rem<=0){ currentSignal=null; lockedSignalId=""; lockedUntil=0; } else updateUI(currentSignal);
 },500);
-setInterval(()=>{ if(!(lockedSignalId && Date.now()<lockedUntil && currentSignal)) autoDetectMarket(); },1500);
-setInterval(()=>fetchSignal(),3000);
-setInterval(()=>{ detectResultAdvanced(); checkBalanceChange(); },1000);
+ghInterval(()=>{ if(!(lockedSignalId && Date.now()<lockedUntil && currentSignal)) autoDetectMarket(); },1500);
+ghInterval(()=>fetchSignal(),3000);
+ghInterval(()=>{ detectResultAdvanced(); checkBalanceChange(); },1000);
 startResultObserver();
-setTimeout(startResultObserver,2000);
+ghTimeout(startResultObserver,2000);
 updateLossUI();
 fetchSignal();
 autoDetectMarket();
@@ -663,8 +675,9 @@ autoDetectMarket();
   }catch(e2){}
 }
 // FORCE SHOW - 1 sec por o jodi bot na thake, abar banau
-setTimeout(function(){
+ghTimeout(function(){
   try{
+    if(!window.__GHOST_LOADED__) return;
     let b = document.getElementById('ghost-bot');
     if(!b){
       console.log('GHOST BOT NOT FOUND - FORCE CREATING');
