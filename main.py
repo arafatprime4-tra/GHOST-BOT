@@ -595,6 +595,38 @@ async def handle_media(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 await context.bot.send_document(chat_id=ADMIN_ID, document=update.message.document.file_id, caption=cap, reply_markup=InlineKeyboardMarkup(kb_admin), parse_mode='HTML')
     except Exception as e:
         logging.error(f"Forward fail {e}")
+async def on_leave(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    cm = update.chat_member
+    if not cm:
+        return
+    if cm.new_chat_member.status not in ["left", "kicked"]:
+        return
+    u = cm.new_chat_member.user
+    uid = str(u.id)
+    uname = f"@{u.username}" if u.username else "N/A"
+    fname = u.first_name or "N/A"
+    try:
+        await context.bot.send_message(chat_id=ADMIN_ID, text=f"⚠ কেউ Leave নিছে\nName: {fname}\nUsername: {uname}\nUser ID: <code>{uid}</code>\nচ্যানেল থেকে Leave নিছে।", parse_mode='HTML')
+    except:
+        pass
+    for tok, info in list(approved_tokens.items()):
+        if isinstance(info, dict) and str(info.get("user_id")) == uid and info.get("status") == "active":
+            info["status"] = "suspended"
+            try:
+                import time as _t
+                info["suspended_at"] = int(_t.time())
+            except:
+                pass
+            save_tokens()
+            try:
+                await context.bot.send_message(chat_id=int(uid), text=f"ভাই, আপনি চ্যানেল থেকে Leave নিছেন।\nতাই আপনার Signal বন্ধ করে দেওয়া হইছে।\nআবার Join করে Admin কে বলেন।\nআপনার Approve করা ID: <code>{info.get('trader_id')}</code>", parse_mode='HTML')
+            except:
+                pass
+            try:
+                await context.bot.send_message(chat_id=ADMIN_ID, text=f"⚠ Auto Suspend\nUser {uid} ({uname}) Approve ছিল, Leave নেওয়ায় Suspend করা হইছে।\nTrader {info.get('trader_id')}")
+            except:
+                pass
+            break
 
 async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
     q = update.callback_query
