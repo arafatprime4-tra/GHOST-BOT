@@ -693,7 +693,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await q.edit_message_text(f"Fail {e}")
     elif d.startswith("dpn_"):
         trader_id = d.split("_")[2] if len(d.split("_"))>2 else "N/A"
-        await q.edit_message_text(f"🚫 Deposit করেন নাই ID {trader_id} Link: {AFFILIATE_LINK}")", parse_mode='HTML', disable_web_page_preview=True)
+        await q.edit_message_text(f"🚫 Deposit করেন নাই ID {trader_id} Link: {AFFILIATE_LINK}", parse_mode='HTML', disable_web_page_preview=True)
     elif d.startswith("dpyM_"):
         raw = d.replace("dpyM_","")
         sp = raw.split("_")
