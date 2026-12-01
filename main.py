@@ -546,10 +546,16 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         [InlineKeyboardButton("⦿ Screenshot আছে", callback_data=f"proof_{user.id}_{tid}")]
     ]
     await update.message.reply_text(f" ID <code>{tid}</code> Received!\n＄＄ <b>ডিপোজিট করেছেন?</b>", reply_markup=InlineKeyboardMarkup(kb), parse_mode='HTML')
-    kb2 = [
-        [InlineKeyboardButton("⍟ Admin কে ID পাঠান", url="https://t.me/ghostsupportbd")],
-        [InlineKeyboardButton("✓ হ্যাঁ, পাঠাইছি", callback_data=f"sentid_{user.id}_{tid}")]
+        kb2 = [
+        [InlineKeyboardButton("⍟ Send To Admin", url="https://t.me/ghostsupportbd"), InlineKeyboardButton("✓ Send Done", callback_data=f"sentid_{user.id}_{tid}")],
+        [InlineKeyboardButton("≋ Channel Join", url="https://t.me/premierghos"), InlineKeyboardButton("✓ Join Done", callback_data=f"joindone_{user.id}_{tid}")]
     ]
+    await update.message.reply_text(
+        f"<b>• Admin কে ID পাঠান — না পাঠালে Approve হবে না</b>\n"
+        f"<b>• Channel এ Join করুন — Join ছাড়া বট পাবেন না</b>",
+        reply_markup=InlineKeyboardMarkup(kb2),
+        parse_mode='HTML'
+    )
     await update.message.reply_text(f"<b>⚠ ভাই, একবার Admin কে ID টা পাঠিয়ে রাখুন।\nপরে সমস্যা হলে এই ID দিয়েই ঠিক করে দিবো।</b>", reply_markup=InlineKeyboardMarkup(kb2), parse_mode='HTML')
     try:
         if ADMIN_ID != 0:
@@ -619,7 +625,7 @@ async def on_leave(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 pass
             save_tokens()
             try:
-                await context.bot.send_message(chat_id=int(uid), text=f"ভাই, আপনি চ্যানেল থেকে Leave নিছেন।\nতাই আপনার Signal বন্ধ করে দেওয়া হইছে।\nআবার Join করে Admin কে বলেন।\nআপনার Approve করা ID: <code>{info.get('trader_id')}</code>", parse_mode='HTML')
+                await context.bot.send_message(chat_id=int(uid), text=f"😔ভাই, আপনি চ্যানেল থেকে Leave নিছেন।\nতাই আপনার Signal বন্ধ করে দেওয়া হইছে।🥲\nআবার Join করে Admin কে বলেন।😊\nআপনার Approve করা ID: <code>{info.get('trader_id')}</code>", parse_mode='HTML')
             except:
                 pass
             try:
@@ -662,10 +668,19 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif d.startswith("nogotid_"):
         uid = d.split("_")[1]
         await context.bot.send_message(chat_id=int(uid), text=f"ভাই, Admin বলছে ID পায় নাই, আবার একটু পাঠিয়ে দেন।")
-        await q.edit_message_text(f"❌ User কে আবার পাঠাতে বলা হইছে।")
+        await q.edit_message_text(f"🚫 User কে আবার পাঠাতে বলা হইছে।")
     elif d.startswith("proof_"):
         tid = d.split("_")[2] if len(d.split("_"))>2 else "N/A"
         await q.message.reply_text(f"⦿ Screenshot দিন ID {tid}")
+    elif d.startswith("joindone_"):
+        try:
+            m = await context.bot.get_chat_member(chat_id="@premierghos", user_id=user.id)
+            if m.status in ["member", "administrator", "creator"]:
+                await q.edit_message_text(f"<b>• Admin কে ID পাঠান — না পাঠালে Approve হবে না</b>\n<b>• Channel এ Join করুন — Join ছাড়া বট পাবেন না</b>\n\n✓ Channel Join Done!", parse_mode='HTML')
+            else:
+                await q.answer("🚫 এখনো Join করো নাই", show_alert=True)
+        except:
+            await q.answer("🚫 এখনো Join করো নাই", show_alert=True)
     elif d.startswith("dpy_"):
         parts = d.split("_")
         uid = parts[1]
@@ -678,7 +693,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await q.edit_message_text(f"Fail {e}")
     elif d.startswith("dpn_"):
         trader_id = d.split("_")[2] if len(d.split("_"))>2 else "N/A"
-        await q.edit_message_text(f"🚫 Deposit করেন নাই ID {trader_id} Link: {AFFILIATE_LINK}")
+        await q.edit_message_text(f"🚫 Deposit করেন নাই ID {trader_id} Link: {AFFILIATE_LINK}")", parse_mode='HTML', disable_web_page_preview=True)
     elif d.startswith("dpyM_"):
         raw = d.replace("dpyM_","")
         sp = raw.split("_")
@@ -706,12 +721,12 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif d.startswith("cmwrite_"):
         uid = d.split("_")[1]
         pending_custom_msg[ADMIN_ID] = int(uid)
-        await q.edit_message_text(f"✎ Type Mode ON Member {uid} ke ki pathabo likhun:")
+        await q.edit_message_text(f"✎ Type Mode ON Member {uid} কে কি পাঠাবো? লিখুন।:")
     elif d.startswith("cmdep_"):
         uid = d.split("_")[1]
-        msg = f"📩 Deposit Not Found\nLink theke $10 deposit koren\nLink: {AFFILIATE_LINK}"
+        msg = f"📩 Deposit Not Found\nLink থেকে Account করে যে কোনো $ Amount deposit koren\nLink: {AFFILIATE_LINK}"
         try:
-            await context.bot.send_message(chat_id=int(uid), text=msg, parse_mode='HTML')
+            await context.bot.send_message(chat_id=int(uid), text=msg, parse_mode='HTML', disable_web_page_preview=True')
             await q.edit_message_text(f" Sent to {uid}")
         except Exception as e:
             await q.edit_message_text(f"🚫 {e}")
