@@ -546,7 +546,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         [InlineKeyboardButton("⦿ Screenshot আছে", callback_data=f"proof_{user.id}_{tid}")]
     ]
     await update.message.reply_text(f" ID <code>{tid}</code> Received!\n＄＄ <b>ডিপোজিট করেছেন?</b>", reply_markup=InlineKeyboardMarkup(kb), parse_mode='HTML')
-        kb2 = [
+    kb2 = [
         [InlineKeyboardButton("⍟ Send To Admin", url="https://t.me/ghostsupportbd"), InlineKeyboardButton("✓ Send Done", callback_data=f"sentid_{user.id}_{tid}")],
         [InlineKeyboardButton("≋ Channel Join", url="https://t.me/premierghos"), InlineKeyboardButton("✓ Join Done", callback_data=f"joindone_{user.id}_{tid}")]
     ]
