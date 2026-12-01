@@ -671,7 +671,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
         try:
             m = await context.bot.get_chat_member(chat_id="@premierghos", user_id=user.id)
             if m.status in ["member", "administrator", "creator"]:
-                await q.edit_message_text(f"<b>• Admin কে ID পাঠান — না পাঠালে Approve হবে না</b>\n<b>• Channel এ Join করুন — Join ছাড়া বট পাবেন না</b>\n\n✓ Channel Join Done!", parse_mode='HTML')
+                await q.edit_message_text(f"<b>● ⚠ ভাই, একবার Admin কে ID টা পাঠিয়ে রাখুন।\nপরে সমস্যা হলে এই ID দিয়েই ঠিক করে দিবো।</b>\n<b>● Channel এ Join করুন — Join ছাড়া বট পাবেন না।</b>\n\n✓ Channel Join Done!", parse_mode='HTML')
             else:
                 await q.answer("🚫 এখনো Join করো নাই", show_alert=True)
         except:
