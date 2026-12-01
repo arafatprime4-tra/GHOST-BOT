@@ -541,28 +541,17 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         user_username_map[user.id] = {"username": user.username, "first_name": user.first_name}
     except:
         pass
-    kb = [
-        [InlineKeyboardButton(" ✓ হ্যাঁ, করেছি", callback_data=f"dpy_{user.id}_{tid}"), InlineKeyboardButton("⊘ না, করিনি", callback_data=f"dpn_{user.id}_{tid}")],
-        [InlineKeyboardButton("⦿ Screenshot আছে", callback_data=f"proof_{user.id}_{tid}")]
-    ]
-    await update.message.reply_text(f" ID <code>{tid}</code> Received!\n＄＄ <b>ডিপোজিট করেছেন?</b>", reply_markup=InlineKeyboardMarkup(kb), parse_mode='HTML')
+    await update.message.reply_text(f" ID <code>{tid}</code> Received!\n💰 <b>ডিপোজিট করেছেন?</b>", reply_markup=InlineKeyboardMarkup(kb), parse_mode='HTML')     
     kb2 = [
         [InlineKeyboardButton("⍟ Send To Admin", url="https://t.me/ghostsupportbd"), InlineKeyboardButton("✓ Send Done", callback_data=f"sentid_{user.id}_{tid}")],
         [InlineKeyboardButton("≋ Channel Join", url="https://t.me/premierghos"), InlineKeyboardButton("✓ Join Done", callback_data=f"joindone_{user.id}_{tid}")]
     ]
     await update.message.reply_text(
-        f"<b>• Admin কে ID পাঠান — না পাঠালে Approve হবে না</b>\n"
-        f"<b>• Channel এ Join করুন — Join ছাড়া বট পাবেন না</b>",
+        f"<b>● ⚠ ভাই, একবার Admin কে ID টা পাঠিয়ে রাখুন।\nপরে সমস্যা হলে এই ID দিয়েই ঠিক করে দিবো।</b>\n"
+        f"<b>● Channel এ Join করুন — Join ছাড়া বট পাবেন না।</b>",
         reply_markup=InlineKeyboardMarkup(kb2),
         parse_mode='HTML'
     )
-    await update.message.reply_text(f"<b>⚠ ভাই, একবার Admin কে ID টা পাঠিয়ে রাখুন।\nপরে সমস্যা হলে এই ID দিয়েই ঠিক করে দিবো।</b>", reply_markup=InlineKeyboardMarkup(kb2), parse_mode='HTML')
-    try:
-        if ADMIN_ID != 0:
-            kb_admin = [
-                [InlineKeyboardButton("✓✓ Direct Approve", callback_data=f"ap_{user.id}_{tid}"), InlineKeyboardButton("✎ Custom Msg", callback_data=f"cm_{user.id}")],
-                [InlineKeyboardButton("⊘ Reject", callback_data=f"rj_{user.id}")]
-            ]
             await context.bot.send_message(chat_id=ADMIN_ID, text=f"📩 <b>New ID</b>\nTrader ID: <code>{tid}</code>\nUser: <code>{user.id}</code> @{user.username or 'N/A'}", reply_markup=InlineKeyboardMarkup(kb_admin), parse_mode='HTML')
     except Exception as e:
         logging.error(f"Admin notify {e}")
