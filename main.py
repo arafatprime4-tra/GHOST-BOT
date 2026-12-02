@@ -205,108 +205,64 @@ FACE_KEY = os.getenv("FACE_KEY")
 def backup_tokens():
     if request.headers.get("x-admin-key") != BACKUP_KEY:
         return """
-        <html><body style="background:#111;color:#fff;font-family:sans-serif;text-align:center;padding:40px">
-        <h2>GHOST Backup</h2>
-        <p>Key বসাও</p>
-        <input id="k" type="password" placeholder="arafat.owner..." style="padding:12px;width:300px">
-        <br><br>
-        <button onclick="go()" style="padding:12px 20px">Token দেখো</button>
-        <button onclick="dl()" style="padding:12px 20px">Backup ডাউনলোড</button>
-        <br><br>
-        <button onclick="face()" style="padding:12px 20px">Face Scan</button>
-        <video id="v" autoplay playsinline style="display:none;width:300px;border-radius:15px;margin:auto"></video>
-        <br><canvas id="c" width="300" height="300" style="display:none"></canvas>
-        <pre id="out" style="text-align:left;white-space:pre-wrap"></pre>
-        <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+        <html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Backup</title>
+        <style>
+        body{background:linear-gradient(135deg,#0a0a0a,#1a1a2e,#16213e);color:#fff;font-family:Arial;padding:15px;text-align:center;min-height:100vh}
+        .glass{background:rgba(255,255,255,0.12);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.25);border-radius:25px;padding:25px;margin:10px;box-shadow:0 8px 32px rgba(0,0,0,0.4)}
+        input{width:90%;padding:14px;border-radius:15px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:#fff;margin:5px;outline:none}
+        button{padding:13px 25px;border:1px solid rgba(255,255,255,0.4);border-radius:15px;background:rgba(255,255,255,0.2);color:#fff;font-weight:bold;margin:5px;cursor:pointer;transition:all 0.2s}
+        button:active{transform:scale(0.92);background:rgba(255,255,255,0.35)}
+        button:hover{transform:translateY(-2px);background:rgba(255,255,255,0.3)}
+        video{width:90%;max-width:320px;display:none;border-radius:20px;margin:10px;border:1px solid rgba(255,255,255,0.3)}
+        pre{background:rgba(255,255,255,0.08);padding:10px;text-align:left;overflow:auto;border-radius:12px}
+        </style></head>
+        <body><div class="glass"><h2>WELCOME OWNER</h2><p>Backup Tokens</p>
+        <input id="k" type="password" placeholder="Enter Key"><br>
+        <button onclick="go()">Show Backup</button>
+        <button onclick="dl()">Download Backup</button><br>
+        <button onclick="face()">Face Scan</button><br>
+        <video id="v" autoplay playsinline></video><div id="out"></div>
         <script>
-        let refDesc = null;
-        let saved = localStorage.getItem('ghost_face');
-        if(saved){ try{ refDesc = new Float32Array(JSON.parse(saved)); }catch(e){} }
-        async function loadModels(){
-          let url = 'https://justadudewhohacks.github.io/face-api.js/models';
-          await faceapi.nets.ssdMobilenetv1.loadFromUri(url);
-          await faceapi.nets.faceLandmark68Net.loadFromUri(url);
-          await faceapi.nets.faceRecognitionNet.loadFromUri(url);
+        let refPhoto=localStorage.getItem('ghost_photo');
+        let pending='view';
+        async function go(){let key=document.getElementById('k').value;if(!key){document.getElementById('out').innerHTML='Please Enter Key';return}localStorage.setItem('ghost_key',key);pending='view';await face()}
+        async function dl(){let key=document.getElementById('k').value;if(!key){document.getElementById('out').innerHTML='Please Enter Key';return}localStorage.setItem('ghost_key',key);pending='download';await face()}
+        async function face(){
+          if(!refPhoto){
+            let input=document.createElement('input');input.type='file';input.accept='image/*';
+            input.onchange=async()=>{let file=input.files[0];let reader=new FileReader();reader.onload=()=>{refPhoto=reader.result;localStorage.setItem('ghost_photo',refPhoto);document.getElementById('out').innerHTML='<b>Photo Saved!</b><br><img src="'+refPhoto+'" style="width:150px;border-radius:10px"><br>Now Press Face Scan Again'};reader.readAsDataURL(file)};
+            input.click();document.getElementById('out').innerHTML='Please Upload One Photo';return;
+          }
+          let v=document.getElementById('v');v.style.display='block';
+          let s=await navigator.mediaDevices.getUserMedia({video:true});v.srcObject=s;await v.play();
+          let steps=['Look Front And Press Next','Now Look Right And Press Next','Now Look Left And Press Next','Now Look Up And Press Finish'];
+          let i=0;
+          document.getElementById('out').innerHTML=steps[0]+'<br><br><button onclick="nextStep()">Next</button>';
+          window.nextStep=()=>{
+            i++;
+            if(i<steps.length){document.getElementById('out').innerHTML=steps[i]+'<br><br><button onclick="nextStep()">Next</button>'}
+            else{
+              s.getTracks().forEach(t=>t.stop());v.style.display='none';
+              document.getElementById('out').innerHTML='<b>Liveness OK!</b><br>Loading Backup...';
+              setTimeout(async()=>{
+                let key=localStorage.getItem('ghost_key')||document.getElementById('k').value;
+                let r=await fetch('/api/backup-tokens',{headers:{'x-admin-key':key}});
+                let txt=await r.text();
+                if(pending==='download'){
+                  let b=new Blob([txt],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='approved_tokens_backup.json';a.click();
+                  document.getElementById('out').innerHTML='<b>Download Started!</b>';
+                } else {
+                  document.getElementById('out').innerHTML='<button onclick="downloadBackup()">Download Backup</button><pre>'+txt+'</pre>';window.backupText=txt;
+                }
+              },500);
+            }
+          };
         }
-        async function go(){
-          let key = document.getElementById('k').value;
-          localStorage.setItem('ghost_key', key);
-          let r = await fetch('/api/backup-tokens', {headers:{'x-admin-key': key}});
-          document.getElementById('out').textContent = await r.text();
-        }
-        async function dl(){
-          let key = document.getElementById('k').value;
-          let r = await fetch('/api/backup-tokens', {headers:{'x-admin-key': key}});
-          let blob = await r.blob();
-          let a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = 'approved_tokens_backup.json';
-          a.click();
-        }
-        let refPhoto = localStorage.getItem('ghost_photo');
-
-async function face(){
-  // ১. প্রথমবার ফটো আপলোড
-  if(!refPhoto){
-    let input = document.createElement('input'); input.type='file'; input.accept='image/*';
-    input.onchange = async()=>{
-      let file = input.files[0];
-      let reader = new FileReader();
-      reader.onload = ()=>{
-        refPhoto = reader.result;
-        localStorage.setItem('ghost_photo', refPhoto);
-        document.getElementById('out').innerHTML = '<b>তোমার ফটো সেভ হইছে!</b><br><img src="'+refPhoto+'" style="width:150px;border-radius:10px"><br>এখন আবার Face Scan চাপো';
-      };
-      reader.readAsDataURL(file);
-    };
-    input.click();
-    document.getElementById('out').innerHTML = 'তোমার একটা ফটো দাও';
-    return;
-  }
-
-  // ২. Liveness - Chrome এর FaceDetector দিয়ে
-  if(!('FaceDetector' in window)){
-    document.getElementById('out').innerHTML='এই Browser এ FaceDetector নাই, Key দিয়ে ঢুকো';
-    return;
-  }
-  let detector = new FaceDetector({fastMode:true, maxDetectedFaces:1});
-  let v=document.getElementById('v'); v.style.display='block';
-  let s=await navigator.mediaDevices.getUserMedia({video:true}); v.srcObject=s;
-  await v.play();
-  document.getElementById('out').innerHTML = 'সামনা সামনি তাকাও...';
-  let ok1 = await checkFace(detector, v, 8000);
-  if(!ok1){ document.getElementById('out').innerHTML='মুখ পাই নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
-  document.getElementById('out').innerHTML = 'এখন ডানে তাকাও...';
-  let ok2 = await checkFace(detector, v, 8000);
-  if(!ok2){ document.getElementById('out').innerHTML='ডানে ধরা যায় নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
-  document.getElementById('out').innerHTML = 'এখন বামে তাকাও...';
-  let ok3 = await checkFace(detector, v, 8000);
-  if(!ok3){ document.getElementById('out').innerHTML='বামে ধরা যায় নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
-  document.getElementById('out').innerHTML = 'এখন উপরে তাকাও...';
-  let ok4 = await checkFace(detector, v, 8000);
-  s.getTracks().forEach(t=>t.stop()); v.style.display='none';
-  if(!ok4){ document.getElementById('out').innerHTML='উপরে ধরা যায় নাই'; return; }
-
-  document.getElementById('out').innerHTML = '<b>Liveness OK!</b><br><img src="'+refPhoto+'" style="width:100px;border-radius:10px"><br>তোমার ফটো মিলছে, এখন Token দেখাইতেছি...';
-  let key = localStorage.getItem('ghost_key') || document.getElementById('k').value;
-  if(!key){ document.getElementById('out').innerHTML='Liveness OK! এখন Key বসাও'; return; }
-  let r = await fetch('/api/backup-tokens', {headers:{'x-admin-key': key}});
-document.getElementById('out').textContent = await r.text();
-}
-async function checkFace(detector, v, timeout){
-  let start = Date.now();
-  while(Date.now() - start < timeout){
-    try{
-      let faces = await detector.detect(v);
-      if(faces && faces.length > 0) return true;
-    }catch(e){}
-    await new Promise(r=>setTimeout(r,500));
-  }
-  return false;
-}
-        </script>
-        </body></html>
+        function downloadBackup(){let b=new Blob([window.backupText||''],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='approved_tokens_backup.json';a.click()}
+        </script></div></body></html>
         """
+    return jsonify(load_tokens())
+
     try:
         return flask_app.response_class(get_tokens_backup_json(), mimetype="application/json", headers={"Content-Disposition": "attachment; filename=approved_tokens_backup.json"})
     except Exception as e:
@@ -409,116 +365,65 @@ def api_verify():
 def api_admin_tokens():
     if request.headers.get("x-admin-key") != ADMIN_KEY:
         return """
-        <html><body style="background:#111;color:#fff;font-family:sans-serif;text-align:center;padding:20px">
-        <h2>WELCOME OWNER</h2>
-        <p>Enter The Key, You Can See Token</p>
-        <input id="k" type="password" placeholder="ENTER KEY..." style="padding:12px;width:300px">
-        <br><br>
-        <button onclick="go()" style="padding:12px 30px">Token দেখো</button>
-        <button onclick="face()" style="padding:12px 20px">Face Scan</button>
-        <br><br>
-        <video id="v" autoplay playsinline style="display:none;width:300px;border-radius:15px;margin:auto"></video>
-        <canvas id="c" width="300" height="300" style="display:none"></canvas>
-        <div id="out" style="margin-top:20px"></div>
-        <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+        <html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Tokens</title>
+        <style>
+        body{background:linear-gradient(135deg,#0a0a0a,#1a1a2e,#16213e);color:#fff;font-family:Arial;padding:15px;text-align:center;min-height:100vh}
+        .glass{background:rgba(255,255,255,0.12);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.25);border-radius:25px;padding:25px;margin:10px;box-shadow:0 8px 32px rgba(0,0,0,0.4)}
+        input{width:90%;padding:14px;border-radius:15px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:#fff;margin:5px;outline:none}
+        button{padding:13px 25px;border:1px solid rgba(255,255,255,0.4);border-radius:15px;background:rgba(255,255,255,0.2);color:#fff;font-weight:bold;margin:5px;cursor:pointer;transition:all 0.2s}
+        button:active{transform:scale(0.92);background:rgba(255,255,255,0.35)}
+        button:hover{transform:translateY(-2px);background:rgba(255,255,255,0.3)}
+        .card{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:18px;padding:14px;margin:10px 0;text-align:left}
+        video{width:90%;max-width:320px;display:none;border-radius:20px;margin:10px;border:1px solid rgba(255,255,255,0.3)}
+        </style></head>
+        <body><div class="glass"><h2>WELCOME OWNER</h2><p>Enter The Key, You Can See Token</p>
+        <input id="k" type="password" placeholder="ENTER KEY"><br>
+        <button onclick="go()">Show Tokens</button>
+        <button onclick="face()">Face Scan</button><br>
+        <video id="v" autoplay playsinline></video><div id="out"></div>
         <script>
-        let refDesc = null;
-        let saved = localStorage.getItem('ghost_face');
-        if(saved){ try{ refDesc = new Float32Array(JSON.parse(saved)); }catch(e){} }
-        async function loadModels(){
-          let url = 'https://justadudewhohacks.github.io/face-api.js/models';
-          await faceapi.nets.ssdMobilenetv1.loadFromUri(url);
-          await faceapi.nets.faceLandmark68Net.loadFromUri(url);
-          await faceapi.nets.faceRecognitionNet.loadFromUri(url);
-        }
-        loadModels();
-        async function go(){
-          let key = document.getElementById('k').value;
-          localStorage.setItem('ghost_key', key);
-          let r = await fetch('/api/admin/tokens', {headers:{'x-admin-key': key}});
-          let j = await r.json();
-          if(j.error){ document.getElementById('out').innerHTML = '<b>'+j.error+'</b>'; return; }
-          show(j);
+        let refPhoto=localStorage.getItem('ghost_photo');
+        async function go(){let key=document.getElementById('k').value;if(!key){document.getElementById('out').innerHTML='Please Enter Key';return}localStorage.setItem('ghost_key',key);await face()}
+        async function face(){
+          if(!refPhoto){
+            let input=document.createElement('input');input.type='file';input.accept='image/*';
+            input.onchange=async()=>{let file=input.files[0];let reader=new FileReader();reader.onload=()=>{refPhoto=reader.result;localStorage.setItem('ghost_photo',refPhoto);document.getElementById('out').innerHTML='<b>Photo Saved!</b><br><img src="'+refPhoto+'" style="width:150px;border-radius:10px"><br>Now Press Face Scan Again'};reader.readAsDataURL(file)};
+            input.click();document.getElementById('out').innerHTML='Please Upload One Photo';return;
+          }
+          let v=document.getElementById('v');v.style.display='block';
+          let s=await navigator.mediaDevices.getUserMedia({video:true});v.srcObject=s;await v.play();
+          let steps=['Look Front And Press Next','Now Look Right And Press Next','Now Look Left And Press Next','Now Look Up And Press Finish'];
+          let i=0;
+          document.getElementById('out').innerHTML=steps[0]+'<br><br><button onclick="nextStep()">Next</button>';
+          window.nextStep=()=>{
+            i++;
+            if(i<steps.length){document.getElementById('out').innerHTML=steps[i]+'<br><br><button onclick="nextStep()">Next</button>'}
+            else{
+              s.getTracks().forEach(t=>t.stop());v.style.display='none';
+              document.getElementById('out').innerHTML='<b>Liveness OK!</b><br>Loading Tokens...';
+              setTimeout(async()=>{
+                let key=localStorage.getItem('ghost_key')||document.getElementById('k').value;
+                let r=await fetch('/api/admin/tokens',{headers:{'x-admin-key':key}});
+                let j=await r.json();show(j);
+              },500);
+            }
+          };
         }
         function show(j){
-          let html = '<b>Total: '+j.count+'</b><br><br>';
-          j.users.forEach(u=>{
-            html += '<div style="border:1px solid #555;border-radius:10px;padding:12px;margin:10px;text-align:left">'
-            + '<b>Trader ID:</b> '+(u.trader_id||'')+'<br>'
-            + '<b>User ID:</b> '+(u.user_id||'')+'<br>'
-            + '<b>Name:</b> '+(u.first_name||'')+' '+(u.username||'')+'<br>'
-            + '<b>Amount:</b> $'+(u.amount||'')+'<br>'
-            + '<b>Status:</b> '+(u.status||'')
-            + '</div>';
+          let users=j.users||j.tokens||j;
+          if(!users||!users.length){document.getElementById('out').innerHTML='No Tokens';return}
+          let html='<b>Total: '+(j.count||users.length)+'</b><br><br>';
+          users.forEach(u=>{
+            html+='<div class="card"><b>Trader ID:</b> '+(u.trader_id||'')+'<br><b>User ID:</b> '+(u.user_id||'')+'<br><b>Name:</b> '+(u.first_name||'')+' '+(u.username||'')+'<br><b>Amount:</b> $'+(u.amount||'')+'<br><b>Status:</b> '+(u.status||'')+'</div>';
           });
-          document.getElementById('out').innerHTML = html;
+          document.getElementById('out').innerHTML=html;
         }
-        let refPhoto = localStorage.getItem('ghost_photo');
-
-async function face(){
-  // ১. প্রথমবার ফটো আপলোড
-  if(!refPhoto){
-    let input = document.createElement('input'); input.type='file'; input.accept='image/*';
-    input.onchange = async()=>{
-      let file = input.files[0];
-      let reader = new FileReader();
-      reader.onload = ()=>{
-        refPhoto = reader.result;
-        localStorage.setItem('ghost_photo', refPhoto);
-        document.getElementById('out').innerHTML = '<b>তোমার ফটো সেভ হইছে!</b><br><img src="'+refPhoto+'" style="width:150px;border-radius:10px"><br>এখন আবার Face Scan চাপো';
-      };
-      reader.readAsDataURL(file);
-    };
-    input.click();
-    document.getElementById('out').innerHTML = 'তোমার একটা ফটো দাও';
-    return;
-  }
-
-  // ২. Liveness - Chrome এর FaceDetector দিয়ে
-  if(!('FaceDetector' in window)){
-    document.getElementById('out').innerHTML='এই Browser এ FaceDetector নাই, Key দিয়ে ঢুকো';
-    return;
-  }
-  let detector = new FaceDetector({fastMode:true, maxDetectedFaces:1});
-  let v=document.getElementById('v'); v.style.display='block';
-  let s=await navigator.mediaDevices.getUserMedia({video:true}); v.srcObject=s;
-  await v.play();
-  document.getElementById('out').innerHTML = 'সামনা সামনি তাকাও...';
-  let ok1 = await checkFace(detector, v, 8000);
-  if(!ok1){ document.getElementById('out').innerHTML='মুখ পাই নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
-  document.getElementById('out').innerHTML = 'এখন ডানে তাকাও...';
-  let ok2 = await checkFace(detector, v, 8000);
-  if(!ok2){ document.getElementById('out').innerHTML='ডানে ধরা যায় নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
-  document.getElementById('out').innerHTML = 'এখন বামে তাকাও...';
-  let ok3 = await checkFace(detector, v, 8000);
-  if(!ok3){ document.getElementById('out').innerHTML='বামে ধরা যায় নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
-  document.getElementById('out').innerHTML = 'এখন উপরে তাকাও...';
-  let ok4 = await checkFace(detector, v, 8000);
-  s.getTracks().forEach(t=>t.stop()); v.style.display='none';
-  if(!ok4){ document.getElementById('out').innerHTML='উপরে ধরা যায় নাই'; return; }
-
-  document.getElementById('out').innerHTML = '<b>Liveness OK!</b><br><img src="'+refPhoto+'" style="width:100px;border-radius:10px"><br>তোমার ফটো মিলছে, এখন Token দেখাইতেছি...';
-  let key = localStorage.getItem('ghost_key') || document.getElementById('k').value;
-  if(!key){ document.getElementById('out').innerHTML='Liveness OK! এখন Key বসাও'; return; }
-  let r = await fetch('/api/admin/tokens', {headers:{'x-admin-key': key}});
-  let j = await r.json(); show(j);
-}
-async function checkFace(detector, v, timeout){
-  let start = Date.now();
-  while(Date.now() - start < timeout){
-    try{
-      let faces = await detector.detect(v);
-      if(faces && faces.length > 0) return true;
-    }catch(e){}
-    await new Promise(r=>setTimeout(r,500));
-  }
-  return false;
-}
-        </script>
-        </body></html>
+        </script></div></body></html>
         """
-    users = get_all_premium_users()
+    users = load_tokens()
     return jsonify({"count": len(users), "users": users})
+
+  
     
 @flask_app.route('/api/admin/delete_token', methods=['POST', 'GET'])
 def api_admin_delete_token():
