@@ -218,32 +218,36 @@ def backup_tokens():
         <br><canvas id="c" width="300" height="300" style="display:none"></canvas>
         <pre id="out" style="text-align:left;white-space:pre-wrap"></pre>
         <script>
-        async function go(){
-          let key = document.getElementById('k').value;
-          let r = await fetch('/api/backup-tokens', {headers:{'x-admin-key': key}});
-          document.getElementById('out').textContent = await r.text();
-        }
-        async function dl(){
-          let key = document.getElementById('k').value;
-          let r = await fetch('/api/backup-tokens', {headers:{'x-admin-key': key}});
-          let blob = await r.blob();
-          let a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = 'approved_tokens_backup.json';
-          a.click();
-        }
         async function face(){
-          let v=document.getElementById('v'); v.style.display='block';
-          let s=await navigator.mediaDevices.getUserMedia({video:true}); v.srcObject=s;
-          setTimeout(async()=>{
-            let c=document.getElementById('c'); c.getContext('2d').drawImage(v,0,0,300,300);
-            let blob=await new Promise(res=>c.toBlob(res,'image/jpeg'));
-            let fd=new FormData(); fd.append('face', blob, 'face.jpg');
-            let r=await fetch('/api/admin/face-unlock', {method:'POST', body:fd});
-            document.getElementById('out').textContent = await r.text();
-            s.getTracks().forEach(t=>t.stop()); v.style.display='none';
-          }, 2000);
-        }
+  document.getElementById('out').innerHTML = 'Model লোড হইতেছে...';
+  await loadModels();
+  let v=document.getElementById('v'); v.style.display='block';
+  let s=await navigator.mediaDevices.getUserMedia({video:true}); v.srcObject=s;
+  await v.play();
+  document.getElementById('out').innerHTML = 'Camera তে মুখ দেখাও, আলোতে সামনা সামনি তাকাও...';
+  setTimeout(async()=>{
+    try{
+      let c=document.getElementById('c'); c.getContext('2d').drawImage(v,0,0,300,300);
+      let d = await faceapi.detectSingleFace(c, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+      s.getTracks().forEach(t=>t.stop()); v.style.display='none';
+      if(!d){ document.getElementById('out').innerHTML='মুখ পাই নাই, আলোতে আবার চেষ্টা করো'; return; }
+      if(!refDesc){
+        refDesc = d.descriptor;
+        localStorage.setItem('ghost_face', JSON.stringify(Array.from(d.descriptor)));
+        document.getElementById('out').innerHTML='Face সেভ হইছে! এখন আবার Face Scan চাপো';
+        return;
+      }
+      let dist = faceapi.euclideanDistance(refDesc, d.descriptor);
+      if(dist < 0.6){
+        let key = localStorage.getItem('ghost_key') || document.getElementById('k').value;
+        let r = await fetch('/api/admin/tokens', {headers:{'x-admin-key': key}});
+        let j = await r.json(); show(j);
+      } else {
+        document.getElementById('out').innerHTML='Face মিলে নাই';
+      }
+    }catch(e){ document.getElementById('out').innerHTML='Error: '+e.message; }
+  }, 3000);
+}
         </script>
         </body></html>
         """
