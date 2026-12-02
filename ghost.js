@@ -555,7 +555,7 @@ function updateUI(j){
     if(sigEl.className!==wantClass){ sigEl.style.background=""; sigEl.style.backgroundImage=""; sigEl.style.boxShadow=""; sigEl.className=wantClass; }
     if(txtEl.textContent!==wantTxt) txtEl.textContent=wantTxt;
     if(arrowEl && arrowEl.textContent!==wantArrow) arrowEl.textContent=wantArrow;
-    if(reasonEl){ let wantReason = (dir==="CALL"||dir==="UP"||dir==="PUT"||dir==="DOWN") ? (j.reason||"") : (j.reason||"Analyzing..."); if(reasonEl.textContent!==wantReason) reasonEl.textContent=wantReason; }
+    if(reasonEl){ let lp=getRealPrice(); let liveTxt=lp ? 'Live '+lp+' - ' : ''; let wantReason = (dir==="CALL"||dir==="UP"||dir==="PUT"||dir==="DOWN") ? (liveTxt+(j.reason||"")) : (j.reason||"Analyzing..."); if(reasonEl.textContent!==wantReason) reasonEl.textContent=wantReason; }
     if(false){ // old code kept for reference - not executed
     if(dir==="CALL"||dir==="UP"){ sigEl.className="gh-sig up"; txtEl.textContent="▲ UP"; if(arrowEl) arrowEl.textContent="▲"; if(reasonEl) reasonEl.textContent=j.reason||""; }
     else if(dir==="PUT"||dir==="DOWN"){ sigEl.className="gh-sig down"; txtEl.textContent="▼ DOWN"; if(arrowEl) arrowEl.textContent="▼"; if(reasonEl) reasonEl.textContent=j.reason||""; }
