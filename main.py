@@ -346,11 +346,16 @@ def api_admin_tokens():
           let r = await fetch('/api/admin/tokens', {headers:{'x-admin-key': key}});
           let j = await r.json();
           if(j.error){ document.getElementById('out').innerHTML = '<b>'+j.error+'</b>'; return; }
-          let html = '<b>Total: '+j.count+'</b><br><br><table border=1 style="margin:auto;color:#fff;border-collapse:collapse"><tr><th>Trader ID</th><th>User ID</th><th>Name</th><th>Amount</th><th>Status</th></tr>';
+          let html = '<b>Total: '+j.count+'</b><br><br>';
           j.users.forEach(u=>{
-            html += '<tr><td>'+(u.trader_id||'')+'</td><td>'+(u.user_id||'')+'</td><td>'+(u.first_name||'')+' '+(u.username||'')+'</td><td>$'+(u.amount||'')+'</td><td>'+(u.status||'')+'</td></tr>';
+            html += '<div style="border:1px solid #555;border-radius:10px;padding:12px;margin:10px;text-align:left">'
+            + '<b>Trader ID:</b> '+(u.trader_id||'')+'<br>'
+            + '<b>User ID:</b> '+(u.user_id||'')+'<br>'
+            + '<b>Name:</b> '+(u.first_name||'')+' '+(u.username||'')+'<br>'
+            + '<b>Amount:</b> $'+(u.amount||'')+'<br>'
+            + '<b>Status:</b> '+(u.status||'')
+            + '</div>';
           });
-          html += '</table>';
           document.getElementById('out').innerHTML = html;
         }
         </script>
@@ -358,7 +363,7 @@ def api_admin_tokens():
         """
     users = get_all_premium_users()
     return jsonify({"count": len(users), "users": users})
-
+    
 @flask_app.route('/api/admin/delete_token', methods=['POST', 'GET'])
 def api_admin_delete_token():
     token = request.args.get('token','') or (request.json.get('token','') if request.json else '')
