@@ -57,7 +57,7 @@ css.innerHTML=`
 .gh-toggle.off{background:rgba(255,255,255,.05);border-color:#333;color:#666}
 .gh-pair{font-size:8px;font-weight:900;color:#fff;text-align:center;margin:2px 0 1px;letter-spacing:1.4px;text-shadow:0 0 10px rgba(0,240,255,.8)}
 .gh-pair small{display:block;font-size:4.5px;color:#00f0ff;letter-spacing:2px;margin-top:2px;font-weight:700}
-.gh-sig{margin:0 6px;height:30px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.gh-sig{margin:0 6px;height:38px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
 .gh-sig .gh-arrow{font-size:11px;line-height:1;margin-bottom:1px}
 .gh-sig.up .gh-arrow{animation:ghArrowUp .7s ease-in-out infinite}
 .gh-sig.down .gh-arrow{animation:ghArrowDown .7s ease-in-out infinite}
