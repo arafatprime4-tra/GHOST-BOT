@@ -203,22 +203,30 @@ FACE_KEY = os.getenv("FACE_KEY")
 # STABLE: Backup / Restore - flask_app er PORE define korte hobe, nahole NameError: app is not defined
 @flask_app.route("/api/backup-tokens", methods=["GET"])
 def backup_tokens():
-    # ব্রাউজার থেকে আসলে Key Header এ থাকবে না, তাই ফর্ম দেখাবে
     if request.headers.get("x-admin-key") != BACKUP_KEY:
         return """
         <html><body style="background:#111;color:#fff;font-family:sans-serif;text-align:center;padding:40px">
-        <h2>GHOST Admin</h2>
-        <p>Key বসাও, Token দেখবে</p>
+        <h2>GHOST Backup</h2>
+        <p>Key বসাও</p>
         <input id="k" type="password" placeholder="arafat.owner..." style="padding:12px;width:300px">
         <br><br>
-        <button onclick="go()" style="padding:12px 30px">Token দেখো</button>
+        <button onclick="go()" style="padding:12px 20px">Token দেখো</button>
+        <button onclick="dl()" style="padding:12px 20px">Backup ডাউনলোড</button>
         <pre id="out" style="text-align:left;white-space:pre-wrap"></pre>
         <script>
         async function go(){
           let key = document.getElementById('k').value;
           let r = await fetch('/api/backup-tokens', {headers:{'x-admin-key': key}});
-          let t = await r.text();
-          document.getElementById('out').textContent = t;
+          document.getElementById('out').textContent = await r.text();
+        }
+        async function dl(){
+          let key = document.getElementById('k').value;
+          let r = await fetch('/api/backup-tokens', {headers:{'x-admin-key': key}});
+          let blob = await r.blob();
+          let a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'approved_tokens_backup.json';
+          a.click();
         }
         </script>
         </body></html>
@@ -321,24 +329,29 @@ def api_verify():
         return jsonify({"valid": True, "data": data})
     else:
         return jsonify({"valid": False, "reason": "not found"})
-
 @flask_app.route('/api/admin/tokens')
 def api_admin_tokens():
     if request.headers.get("x-admin-key") != ADMIN_KEY:
         return """
-        <html><body style="background:#111;color:#fff;font-family:sans-serif;text-align:center;padding:40px">
+        <html><body style="background:#111;color:#fff;font-family:sans-serif;text-align:center;padding:20px">
         <h2>GHOST Admin</h2>
         <p>Key বসাও, Token দেখবে</p>
         <input id="k" type="password" placeholder="arafat.owner..." style="padding:12px;width:300px">
         <br><br>
         <button onclick="go()" style="padding:12px 30px">Token দেখো</button>
-        <pre id="out" style="text-align:left;white-space:pre-wrap"></pre>
+        <div id="out" style="margin-top:20px"></div>
         <script>
         async function go(){
           let key = document.getElementById('k').value;
           let r = await fetch('/api/admin/tokens', {headers:{'x-admin-key': key}});
-          let t = await r.text();
-          document.getElementById('out').textContent = t;
+          let j = await r.json();
+          if(j.error){ document.getElementById('out').innerHTML = '<b>'+j.error+'</b>'; return; }
+          let html = '<b>Total: '+j.count+'</b><br><br><table border=1 style="margin:auto;color:#fff;border-collapse:collapse"><tr><th>Trader ID</th><th>User ID</th><th>Name</th><th>Amount</th><th>Status</th></tr>';
+          j.users.forEach(u=>{
+            html += '<tr><td>'+(u.trader_id||'')+'</td><td>'+(u.user_id||'')+'</td><td>'+(u.first_name||'')+' '+(u.username||'')+'</td><td>$'+(u.amount||'')+'</td><td>'+(u.status||'')+'</td></tr>';
+          });
+          html += '</table>';
+          document.getElementById('out').innerHTML = html;
         }
         </script>
         </body></html>
