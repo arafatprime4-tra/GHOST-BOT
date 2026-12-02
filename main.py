@@ -217,44 +217,83 @@ def backup_tokens():
         <video id="v" autoplay playsinline style="display:none;width:300px;border-radius:15px;margin:auto"></video>
         <br><canvas id="c" width="300" height="300" style="display:none"></canvas>
         <pre id="out" style="text-align:left;white-space:pre-wrap"></pre>
+        <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
         <script>
+        let refDesc = null;
+        let saved = localStorage.getItem('ghost_face');
+        if(saved){ try{ refDesc = new Float32Array(JSON.parse(saved)); }catch(e){} }
+        async function loadModels(){
+          let url = 'https://justadudewhohacks.github.io/face-api.js/models';
+          await faceapi.nets.ssdMobilenetv1.loadFromUri(url);
+          await faceapi.nets.faceLandmark68Net.loadFromUri(url);
+          await faceapi.nets.faceRecognitionNet.loadFromUri(url);
+        }
+        async function go(){
+          let key = document.getElementById('k').value;
+          localStorage.setItem('ghost_key', key);
+          let r = await fetch('/api/backup-tokens', {headers:{'x-admin-key': key}});
+          document.getElementById('out').textContent = await r.text();
+        }
+        async function dl(){
+          let key = document.getElementById('k').value;
+          let r = await fetch('/api/backup-tokens', {headers:{'x-admin-key': key}});
+          let blob = await r.blob();
+          let a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'approved_tokens_backup.json';
+          a.click();
+        }
         async function face(){
-  document.getElementById('out').innerHTML = 'Model লোড হইতেছে...';
-  await loadModels();
-  let v=document.getElementById('v'); v.style.display='block';
-  let s=await navigator.mediaDevices.getUserMedia({video:true}); v.srcObject=s;
-  await v.play();
-  document.getElementById('out').innerHTML = 'Camera তে মুখ দেখাও, আলোতে সামনা সামনি তাকাও...';
-  setTimeout(async()=>{
-    try{
-      let c=document.getElementById('c'); c.getContext('2d').drawImage(v,0,0,300,300);
-      let d = await faceapi.detectSingleFace(c, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
-      s.getTracks().forEach(t=>t.stop()); v.style.display='none';
-      if(!d){ document.getElementById('out').innerHTML='মুখ পাই নাই, আলোতে আবার চেষ্টা করো'; return; }
-      if(!refDesc){
-        refDesc = d.descriptor;
-        localStorage.setItem('ghost_face', JSON.stringify(Array.from(d.descriptor)));
-        document.getElementById('out').innerHTML='Face সেভ হইছে! এখন আবার Face Scan চাপো';
-        return;
-      }
-      let dist = faceapi.euclideanDistance(refDesc, d.descriptor);
-      if(dist < 0.6){
-        let key = localStorage.getItem('ghost_key') || document.getElementById('k').value;
-        let r = await fetch('/api/admin/tokens', {headers:{'x-admin-key': key}});
-        let j = await r.json(); show(j);
-      } else {
-        document.getElementById('out').innerHTML='Face মিলে নাই';
-      }
-    }catch(e){ document.getElementById('out').innerHTML='Error: '+e.message; }
-  }, 3000);
-}
+          document.getElementById('out').innerHTML = 'Model লোড হইতেছে...';
+          await loadModels();
+          let v=document.getElementById('v'); v.style.display='block';
+          let s=await navigator.mediaDevices.getUserMedia({video:true}); v.srcObject=s;
+          await v.play();
+          document.getElementById('out').innerHTML = 'সামনা সামনি তাকাও...';
+          let d1 = await waitFace(v, 8000);
+          if(!d1){ document.getElementById('out').innerHTML='মুখ পাই নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
+          document.getElementById('out').innerHTML = 'এখন ডানে তাকাও...';
+          let d2 = await waitFace(v, 8000);
+          if(!d2){ document.getElementById('out').innerHTML='ডানে ধরা যায় নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
+          document.getElementById('out').innerHTML = 'এখন বামে তাকাও...';
+          let d3 = await waitFace(v, 8000);
+          if(!d3){ document.getElementById('out').innerHTML='বামে ধরা যায় নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
+          document.getElementById('out').innerHTML = 'এখন উপরে তাকাও...';
+          let d4 = await waitFace(v, 8000);
+          s.getTracks().forEach(t=>t.stop()); v.style.display='none';
+          if(!d4){ document.getElementById('out').innerHTML='উপরে ধরা যায় নাই'; return; }
+          if(!refDesc){
+            refDesc = d1.descriptor;
+            localStorage.setItem('ghost_face', JSON.stringify(Array.from(d1.descriptor)));
+            document.getElementById('out').innerHTML='Face সেভ হইছে! Liveness OK! আবার Face Scan চাপো';
+            return;
+          }
+          let dist = faceapi.euclideanDistance(refDesc, d1.descriptor);
+          if(dist < 0.6){
+            let key = localStorage.getItem('ghost_key') || document.getElementById('k').value;
+            let r = await fetch('/api/backup-tokens', {headers:{'x-admin-key': key}});
+            document.getElementById('out').textContent = await r.text();
+          } else {
+            document.getElementById('out').innerHTML='Face মিলে নাই';
+          }
+        }
+        async function waitFace(v, timeout){
+          let start = Date.now();
+          while(Date.now() - start < timeout){
+            let c=document.getElementById('c'); c.getContext('2d').drawImage(v,0,0,300,300);
+            let d = await faceapi.detectSingleFace(c, new faceapi.SsdMobilenetv1Options()).withFaceLandmarks().withFaceDescriptor();
+            if(d) return d;
+            await new Promise(r=>setTimeout(r,500));
+          }
+          return null;
+        }
         </script>
         </body></html>
         """
     try:
         return flask_app.response_class(get_tokens_backup_json(), mimetype="application/json", headers={"Content-Disposition": "attachment; filename=approved_tokens_backup.json"})
     except Exception as e:
-        return jsonify({"error": str(e)}), 500 
+        return jsonify({"error": str(e)}), 500
         
 @flask_app.route("/api/restore-tokens", methods=["POST"])
 def restore_tokens():
@@ -368,13 +407,13 @@ def api_admin_tokens():
         <script>
         let refDesc = null;
         let saved = localStorage.getItem('ghost_face');
-        if(saved){ refDesc = new Float32Array(JSON.parse(saved)); }
-      async function loadModels(){
-        let url = 'https://justadudewhohacks.github.io/face-api.js/models';
-        await faceapi.nets.tinyFaceDetector.loadFromUri(url);
-        await faceapi.nets.faceLandmark68Net.loadFromUri(url);
-        await faceapi.nets.faceRecognitionNet.loadFromUri(url);
-      }
+        if(saved){ try{ refDesc = new Float32Array(JSON.parse(saved)); }catch(e){} }
+        async function loadModels(){
+          let url = 'https://justadudewhohacks.github.io/face-api.js/models';
+          await faceapi.nets.ssdMobilenetv1.loadFromUri(url);
+          await faceapi.nets.faceLandmark68Net.loadFromUri(url);
+          await faceapi.nets.faceRecognitionNet.loadFromUri(url);
+        }
         loadModels();
         async function go(){
           let key = document.getElementById('k').value;
@@ -397,33 +436,50 @@ def api_admin_tokens():
           });
           document.getElementById('out').innerHTML = html;
         }
- async function face(){
-  document.getElementById('out').innerHTML = 'Model Loading...';
-  await loadModels();
-  let v=document.getElementById('v'); v.style.display='block';
-  let s=await navigator.mediaDevices.getUserMedia({video:true}); v.srcObject=s;
-  document.getElementById('out').innerHTML = 'Camera তে মুখ দেখাও, ২ সেকেন্ড অপেক্ষা করো...';
-  setTimeout(async()=>{
-    let c=document.getElementById('c'); c.getContext('2d').drawImage(v,0,0,300,300);
-    let d = await faceapi.detectSingleFace(c, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
-    s.getTracks().forEach(t=>t.stop()); v.style.display='none';
-    if(!d){ document.getElementById('out').innerHTML='মুখ পাই নাই, আবার চেষ্টা করো, আলোতে মুখ দেখাও'; return; }
-    if(!refDesc){
-      refDesc = d.descriptor;
-      localStorage.setItem('ghost_face', JSON.stringify(Array.from(d.descriptor)));
-      document.getElementById('out').innerHTML='Face সেভ হইছে! এখন আবার Face Scan চাপো';
-      return;
-    }
-    let dist = faceapi.euclideanDistance(refDesc, d.descriptor);
-    if(dist < 0.6){
-      let key = localStorage.getItem('ghost_key') || document.getElementById('k').value;
-      let r = await fetch('/api/admin/tokens', {headers:{'x-admin-key': key}});
-      let j = await r.json(); show(j);
-    } else {
-      document.getElementById('out').innerHTML='Face মিলে নাই';
-    }
-  }, 2000);
-}
+        async function face(){
+          document.getElementById('out').innerHTML = 'Model Loading...';
+          await loadModels();
+          let v=document.getElementById('v'); v.style.display='block';
+          let s=await navigator.mediaDevices.getUserMedia({video:true}); v.srcObject=s;
+          await v.play();
+          document.getElementById('out').innerHTML = 'সামনা সামনি তাকাও...';
+          let d1 = await waitFace(v, 8000);
+          if(!d1){ document.getElementById('out').innerHTML='মুখ পাই নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
+          document.getElementById('out').innerHTML = 'এখন ডানে তাকাও...';
+          let d2 = await waitFace(v, 8000);
+          if(!d2){ document.getElementById('out').innerHTML='ডানে ধরা যায় নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
+          document.getElementById('out').innerHTML = 'এখন বামে তাকাও...';
+          let d3 = await waitFace(v, 8000);
+          if(!d3){ document.getElementById('out').innerHTML='বামে ধরা যায় নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
+          document.getElementById('out').innerHTML = 'এখন উপরে তাকাও...';
+          let d4 = await waitFace(v, 8000);
+          s.getTracks().forEach(t=>t.stop()); v.style.display='none';
+          if(!d4){ document.getElementById('out').innerHTML='উপরে ধরা যায় নাই'; return; }
+          if(!refDesc){
+            refDesc = d1.descriptor;
+            localStorage.setItem('ghost_face', JSON.stringify(Array.from(d1.descriptor)));
+            document.getElementById('out').innerHTML='Face সেভ হইছে! Liveness OK! আবার Face Scan চাপো';
+            return;
+          }
+          let dist = faceapi.euclideanDistance(refDesc, d1.descriptor);
+          if(dist < 0.6){
+            let key = localStorage.getItem('ghost_key') || document.getElementById('k').value;
+            let r = await fetch('/api/admin/tokens', {headers:{'x-admin-key': key}});
+            let j = await r.json(); show(j);
+          } else {
+            document.getElementById('out').innerHTML='Face মিলে নাই';
+          }
+        }
+        async function waitFace(v, timeout){
+          let start = Date.now();
+          while(Date.now() - start < timeout){
+            let c=document.getElementById('c'); c.getContext('2d').drawImage(v,0,0,300,300);
+            let d = await faceapi.detectSingleFace(c, new faceapi.SsdMobilenetv1Options()).withFaceLandmarks().withFaceDescriptor();
+            if(d) return d;
+            await new Promise(r=>setTimeout(r,500));
+          }
+          return null;
+        }
         </script>
         </body></html>
         """
