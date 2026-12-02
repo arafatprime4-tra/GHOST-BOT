@@ -592,6 +592,17 @@ function fetchSignal(forcePair){
   }
   let asset=forcePair||getCurrentMarket();
   if(!asset) asset=currentPair;
+  // LIVE MARKET FIRST: Server er age live candle diye PA check
+  if(candleHistory.length>=6 && paEnabled){
+    try{
+      let pa=runPAFilter(candleHistory);
+      if(pa && (pa.signal==="CALL"||pa.signal==="PUT") && pa.conf>=60){
+        let lp=getRealPrice();
+        let fake={...pa,market:asset,pair:asset,confidence:pa.conf,expiry_timestamp:now+58000,signal_id:asset+"-PA-"+now,price_action_type:pa.pa_type||pa.reason,status:"ACTIVE",reason:(lp ? 'Live '+lp+' - ' : '')+(pa.reason||'')};
+        lockedSignalId=fake.signal_id; lockedUntil=now+58000; currentSignal=fake; updateUI(fake); return;
+      }
+    }catch(e){}
+  }
   if((document.body.innerText||"").includes("Select trade pair")) return;
   let url="https://giogram-backend.onrender.com/api/signal?pair="+asset+"&mode=SAFE&ver=LYRA-V3";
   if(TOKEN) url+="&token="+encodeURIComponent(TOKEN);
