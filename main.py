@@ -656,10 +656,16 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif d.startswith("sentid_"):
         parts = d.split("_")
         uid = parts[1]
-        tid = parts[2] if len(parts)>2 else "N/A"
-        await q.edit_message_text(f"ঠিক আছে ভাই, Admin কে জিজ্ঞেস করতেছি, একটু ওয়েট করেন।")
+        tid = parts[2] if len(parts) > 2 else "N/A"
         kb_admin = [[InlineKeyboardButton("✓ হ্যাঁ, পাইছি", callback_data=f"gotid_{uid}_{tid}"), InlineKeyboardButton("⊘ না, পাই নাই", callback_data=f"nogotid_{uid}_{tid}")]]
         await context.bot.send_message(chat_id=ADMIN_ID, text=f"User বলছে ID পাঠাইছে।\nUser {uid} Trader {tid}\nআপনি কি পাইছেন?", reply_markup=InlineKeyboardMarkup(kb_admin), parse_mode='HTML')
+        # User এর চ্যাটে শুধু Admin এর রো গেলো, লেখা থাকলো, Join এর রো থাকলো
+        kb_join_only = [
+            [InlineKeyboardButton("≋ Channel Join", url="https://t.me/premierghos"), InlineKeyboardButton("✓ Join Done", callback_data=f"joindone_{user.id}_{tid}")]
+        ]
+        await q.edit_message_reply_markup(reply_markup=InlineKeyboardMarkup(kb_join_only))
+        # User কে আলাদা মেসেজে বলবে
+        await q.message.reply_text(f"ঠিক আছে ভাই, Admin কে জিজ্ঞেস করতেছি, একটু Wait করেন।")
     elif d.startswith("gotid_"):
         uid = d.split("_")[1]
         await context.bot.send_message(chat_id=int(uid), text=f"❤️ ভাই, চিন্তা করবেন না।\nID পেয়ে গেছি, ৫ মিনিট ওয়েট করেন, Admin চেক করে Approve করে দিচ্ছে। আপনি আমাদের পরিবারের একজন। 🤲")
@@ -675,11 +681,15 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
         try:
             m = await context.bot.get_chat_member(chat_id="@premierghos", user_id=user.id)
             if m.status in ["member", "administrator", "creator"]:
-                await q.edit_message_text(f"<b>● ⚠ ভাই, একবার Admin কে ID টা পাঠিয়ে রাখুন।\nপরে সমস্যা হলে এই ID দিয়েই ঠিক করে দিবো।</b>\n<b>● Channel এ Join করুন — Join ছাড়া বট পাবেন না।</b>\n\n✓ Channel Join Done!", parse_mode='HTML')
+                await q.edit_message_text(f"<b>● ⚠ ভাই, একবার Admin কে ID টা পাঠিয়ে রাখুন।\nপরে সমস্যা হলে এই ID দিয়েই ঠিক করে দিবো।</b>\n<b>● Channel এ Join করুন — Join ছাড়া বট পাবেন না।</b>\n\n✓ হ্যাঁ আপনি Join হয়েছেন, Admin এর Approved এর জন্য ৫-১০ মিনিট একটু Wait করেন।", parse_mode='HTML')
             else:
-                await q.answer("🚫 এখনো Join করো নাই", show_alert=True)
+                kb_join_only = [
+                    [InlineKeyboardButton("≋ Channel Join", url="https://t.me/premierghos"), InlineKeyboardButton("✓ Join Done", callback_data=f"joindone_{user.id}_{tid}")]
+                ]
+                await q.edit_message_reply_markup(reply_markup=InlineKeyboardMarkup(kb_join_only))
+                await q.answer("🚫 আপনি চ্যানেলে Join হন নাই।", show_alert=True)
         except:
-            await q.answer("🚫 এখনো Join করো নাই", show_alert=True)
+            await q.answer("🚫 আপনি চ্যানেলে Join হন নাই।", show_alert=True)
     elif d.startswith("dpy_"):
         parts = d.split("_")
         uid = parts[1]
