@@ -63,8 +63,8 @@ css.innerHTML=`
 .gh-sig.down .gh-arrow{animation:ghArrowDown .7s ease-in-out infinite}
 .gh-sig b{font-size:11px;font-weight:900;letter-spacing:1.5px;line-height:1;text-shadow:0 0 14px currentColor}
 .gh-sig small{font-size:4px;color:#c8d0dc;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px;position:relative;top:-2px;z-index:2;text-shadow:0 0 3px rgba(0,0,0,.90)}
-.gh-sig.up small{color:#ff2d55}
-.gh-sig.down small{color:#00ff88}
+.gh-sig.up small{color:#ffffff}
+.gh-sig.down small{color:#ffd700}
 .gh-sig .gh-scan{position:absolute;left:0;right:0;height:18px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.18),transparent);animation:ghScan 1.6s linear infinite}
 .gh-sig .gh-shine{position:absolute;top:0;width:40px;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:ghShine 1.8s ease-in-out infinite}
 .gh-sig.up{background:linear-gradient(135deg,rgba(0,255,136,.55),rgba(255,255,255,.18) 45%,rgba(0,255,136,.35));color:#fff;animation:ghGlowGreen 1.1s ease-in-out infinite;border:1px solid rgba(255,255,255,.60);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);box-shadow:inset 0 2px 4px rgba(255,255,255,.60)}
