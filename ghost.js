@@ -475,7 +475,7 @@ function autoDetectMarket(){
   if(Date.now()-pendingPairSince<1600) return currentPair;
   // 2-bar stable - ekhon switch
   pendingPair="";
-  currentPair=newMarket; let mpEl=document.getElementById('gh-pair'); if(mpEl) mpEl.innerHTML=newMarket.replace('OTC',' OTC').replace(/([A-Z]{3})([A-Z]{3})/,'$1/$2')+'<small>GHOST AI</small>'; lockedSignalId=""; lockedUntil=0; currentSignal=null; fetchSignal(newMarket);
+  currentPair=newMarket; let mpEl=document.getElementById('gh-pair'); if(mpEl) mpEl.innerHTML=newMarket.replace('OTC',' OTC').replace(/([A-Z]{3})([A-Z]{3})/,'$1/$2')+'<small>GHOST AI</small>'; lockedSignalId=""; lockedUntil=0; currentSignal=null; priceHistory.length=0; candleHistory.length=0; fetchSignal(newMarket);
   return newMarket;
 }
 function getRealPrice(){
