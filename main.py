@@ -363,6 +363,8 @@ def api_admin_tokens():
         <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
         <script>
         let refDesc = null;
+        let saved = localStorage.getItem('ghost_face');
+        if(saved){ refDesc = new Float32Array(JSON.parse(saved)); }
         async function loadModels(){
           await faceapi.nets.tinyFaceDetector.loadFromUri('https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights');
           await faceapi.nets.faceLandmark68Net.loadFromUri('https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights');
@@ -396,7 +398,7 @@ def api_admin_tokens():
             input.onchange = async()=>{
               let img = await faceapi.bufferToImage(await input.files[0].arrayBuffer());
               let d = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
-              if(d){ refDesc = d.descriptor; alert('Face সেভ হইছে, আবার Face Scan চাপো'); } else { alert('মুখ পাই নাই'); }
+              if(d){ refDesc = d.descriptor; localStorage.setItem('ghost_face', JSON.stringify(Array.from(d.descriptor))); alert('Face সেভ হইছে, আবার Face Scan চাপো'); } else { alert('মুখ পাই নাই'); }
             };
             input.click(); return;
           }
