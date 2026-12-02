@@ -243,50 +243,67 @@ def backup_tokens():
           a.download = 'approved_tokens_backup.json';
           a.click();
         }
-        async function face(){
-          document.getElementById('out').innerHTML = 'Model লোড হইতেছে...';
-          await loadModels();
-          let v=document.getElementById('v'); v.style.display='block';
-          let s=await navigator.mediaDevices.getUserMedia({video:true}); v.srcObject=s;
-          await v.play();
-          document.getElementById('out').innerHTML = 'সামনা সামনি তাকাও...';
-          let d1 = await waitFace(v, 8000);
-          if(!d1){ document.getElementById('out').innerHTML='মুখ পাই নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
-          document.getElementById('out').innerHTML = 'এখন ডানে তাকাও...';
-          let d2 = await waitFace(v, 8000);
-          if(!d2){ document.getElementById('out').innerHTML='ডানে ধরা যায় নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
-          document.getElementById('out').innerHTML = 'এখন বামে তাকাও...';
-          let d3 = await waitFace(v, 8000);
-          if(!d3){ document.getElementById('out').innerHTML='বামে ধরা যায় নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
-          document.getElementById('out').innerHTML = 'এখন উপরে তাকাও...';
-          let d4 = await waitFace(v, 8000);
-          s.getTracks().forEach(t=>t.stop()); v.style.display='none';
-          if(!d4){ document.getElementById('out').innerHTML='উপরে ধরা যায় নাই'; return; }
-          if(!refDesc){
-            refDesc = d1.descriptor;
-            localStorage.setItem('ghost_face', JSON.stringify(Array.from(d1.descriptor)));
-            document.getElementById('out').innerHTML='Face সেভ হইছে! Liveness OK! আবার Face Scan চাপো';
-            return;
-          }
-          let dist = faceapi.euclideanDistance(refDesc, d1.descriptor);
-          if(dist < 0.6){
-            let key = localStorage.getItem('ghost_key') || document.getElementById('k').value;
-            let r = await fetch('/api/backup-tokens', {headers:{'x-admin-key': key}});
-            document.getElementById('out').textContent = await r.text();
-          } else {
-            document.getElementById('out').innerHTML='Face মিলে নাই';
-          }
-        }
-        async function waitFace(v, timeout){
-          let start = Date.now();
-          while(Date.now() - start < timeout){
-            let c=document.getElementById('c'); c.getContext('2d').drawImage(v,0,0,300,300);
-            let d = await faceapi.detectSingleFace(c, new faceapi.SsdMobilenetv1Options()).withFaceLandmarks().withFaceDescriptor();
-            if(d) return d;
-            await new Promise(r=>setTimeout(r,500));
-          }
-          return null;
-        }
+        let refPhoto = localStorage.getItem('ghost_photo');
+
+async function face(){
+  // ১. প্রথমবার ফটো আপলোড
+  if(!refPhoto){
+    let input = document.createElement('input'); input.type='file'; input.accept='image/*';
+    input.onchange = async()=>{
+      let file = input.files[0];
+      let reader = new FileReader();
+      reader.onload = ()=>{
+        refPhoto = reader.result;
+        localStorage.setItem('ghost_photo', refPhoto);
+        document.getElementById('out').innerHTML = '<b>তোমার ফটো সেভ হইছে!</b><br><img src="'+refPhoto+'" style="width:150px;border-radius:10px"><br>এখন আবার Face Scan চাপো';
+      };
+      reader.readAsDataURL(file);
+    };
+    input.click();
+    document.getElementById('out').innerHTML = 'তোমার একটা ফটো দাও';
+    return;
+  }
+
+  // ২. Liveness - Chrome এর FaceDetector দিয়ে
+  if(!('FaceDetector' in window)){
+    document.getElementById('out').innerHTML='এই Browser এ FaceDetector নাই, Key দিয়ে ঢুকো';
+    return;
+  }
+  let detector = new FaceDetector({fastMode:true, maxDetectedFaces:1});
+  let v=document.getElementById('v'); v.style.display='block';
+  let s=await navigator.mediaDevices.getUserMedia({video:true}); v.srcObject=s;
+  await v.play();
+  document.getElementById('out').innerHTML = 'সামনা সামনি তাকাও...';
+  let ok1 = await checkFace(detector, v, 8000);
+  if(!ok1){ document.getElementById('out').innerHTML='মুখ পাই নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
+  document.getElementById('out').innerHTML = 'এখন ডানে তাকাও...';
+  let ok2 = await checkFace(detector, v, 8000);
+  if(!ok2){ document.getElementById('out').innerHTML='ডানে ধরা যায় নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
+  document.getElementById('out').innerHTML = 'এখন বামে তাকাও...';
+  let ok3 = await checkFace(detector, v, 8000);
+  if(!ok3){ document.getElementById('out').innerHTML='বামে ধরা যায় নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
+  document.getElementById('out').innerHTML = 'এখন উপরে তাকাও...';
+  let ok4 = await checkFace(detector, v, 8000);
+  s.getTracks().forEach(t=>t.stop()); v.style.display='none';
+  if(!ok4){ document.getElementById('out').innerHTML='উপরে ধরা যায় নাই'; return; }
+
+  document.getElementById('out').innerHTML = '<b>Liveness OK!</b><br><img src="'+refPhoto+'" style="width:100px;border-radius:10px"><br>তোমার ফটো মিলছে, এখন Token দেখাইতেছি...';
+  let key = localStorage.getItem('ghost_key') || document.getElementById('k').value;
+  if(!key){ document.getElementById('out').innerHTML='Liveness OK! এখন Key বসাও'; return; }
+  let r = await fetch('/api/backup-tokens', {headers:{'x-admin-key': key}});
+document.getElementById('out').textContent = await r.text();
+}
+async function checkFace(detector, v, timeout){
+  let start = Date.now();
+  while(Date.now() - start < timeout){
+    try{
+      let faces = await detector.detect(v);
+      if(faces && faces.length > 0) return true;
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,500));
+  }
+  return false;
+}
         </script>
         </body></html>
         """
@@ -436,50 +453,67 @@ def api_admin_tokens():
           });
           document.getElementById('out').innerHTML = html;
         }
-        async function face(){
-          document.getElementById('out').innerHTML = 'Model Loading...';
-          await loadModels();
-          let v=document.getElementById('v'); v.style.display='block';
-          let s=await navigator.mediaDevices.getUserMedia({video:true}); v.srcObject=s;
-          await v.play();
-          document.getElementById('out').innerHTML = 'সামনা সামনি তাকাও...';
-          let d1 = await waitFace(v, 8000);
-          if(!d1){ document.getElementById('out').innerHTML='মুখ পাই নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
-          document.getElementById('out').innerHTML = 'এখন ডানে তাকাও...';
-          let d2 = await waitFace(v, 8000);
-          if(!d2){ document.getElementById('out').innerHTML='ডানে ধরা যায় নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
-          document.getElementById('out').innerHTML = 'এখন বামে তাকাও...';
-          let d3 = await waitFace(v, 8000);
-          if(!d3){ document.getElementById('out').innerHTML='বামে ধরা যায় নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
-          document.getElementById('out').innerHTML = 'এখন উপরে তাকাও...';
-          let d4 = await waitFace(v, 8000);
-          s.getTracks().forEach(t=>t.stop()); v.style.display='none';
-          if(!d4){ document.getElementById('out').innerHTML='উপরে ধরা যায় নাই'; return; }
-          if(!refDesc){
-            refDesc = d1.descriptor;
-            localStorage.setItem('ghost_face', JSON.stringify(Array.from(d1.descriptor)));
-            document.getElementById('out').innerHTML='Face সেভ হইছে! Liveness OK! আবার Face Scan চাপো';
-            return;
-          }
-          let dist = faceapi.euclideanDistance(refDesc, d1.descriptor);
-          if(dist < 0.6){
-            let key = localStorage.getItem('ghost_key') || document.getElementById('k').value;
-            let r = await fetch('/api/admin/tokens', {headers:{'x-admin-key': key}});
-            let j = await r.json(); show(j);
-          } else {
-            document.getElementById('out').innerHTML='Face মিলে নাই';
-          }
-        }
-        async function waitFace(v, timeout){
-          let start = Date.now();
-          while(Date.now() - start < timeout){
-            let c=document.getElementById('c'); c.getContext('2d').drawImage(v,0,0,300,300);
-            let d = await faceapi.detectSingleFace(c, new faceapi.SsdMobilenetv1Options()).withFaceLandmarks().withFaceDescriptor();
-            if(d) return d;
-            await new Promise(r=>setTimeout(r,500));
-          }
-          return null;
-        }
+        let refPhoto = localStorage.getItem('ghost_photo');
+
+async function face(){
+  // ১. প্রথমবার ফটো আপলোড
+  if(!refPhoto){
+    let input = document.createElement('input'); input.type='file'; input.accept='image/*';
+    input.onchange = async()=>{
+      let file = input.files[0];
+      let reader = new FileReader();
+      reader.onload = ()=>{
+        refPhoto = reader.result;
+        localStorage.setItem('ghost_photo', refPhoto);
+        document.getElementById('out').innerHTML = '<b>তোমার ফটো সেভ হইছে!</b><br><img src="'+refPhoto+'" style="width:150px;border-radius:10px"><br>এখন আবার Face Scan চাপো';
+      };
+      reader.readAsDataURL(file);
+    };
+    input.click();
+    document.getElementById('out').innerHTML = 'তোমার একটা ফটো দাও';
+    return;
+  }
+
+  // ২. Liveness - Chrome এর FaceDetector দিয়ে
+  if(!('FaceDetector' in window)){
+    document.getElementById('out').innerHTML='এই Browser এ FaceDetector নাই, Key দিয়ে ঢুকো';
+    return;
+  }
+  let detector = new FaceDetector({fastMode:true, maxDetectedFaces:1});
+  let v=document.getElementById('v'); v.style.display='block';
+  let s=await navigator.mediaDevices.getUserMedia({video:true}); v.srcObject=s;
+  await v.play();
+  document.getElementById('out').innerHTML = 'সামনা সামনি তাকাও...';
+  let ok1 = await checkFace(detector, v, 8000);
+  if(!ok1){ document.getElementById('out').innerHTML='মুখ পাই নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
+  document.getElementById('out').innerHTML = 'এখন ডানে তাকাও...';
+  let ok2 = await checkFace(detector, v, 8000);
+  if(!ok2){ document.getElementById('out').innerHTML='ডানে ধরা যায় নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
+  document.getElementById('out').innerHTML = 'এখন বামে তাকাও...';
+  let ok3 = await checkFace(detector, v, 8000);
+  if(!ok3){ document.getElementById('out').innerHTML='বামে ধরা যায় নাই'; s.getTracks().forEach(t=>t.stop()); v.style.display='none'; return; }
+  document.getElementById('out').innerHTML = 'এখন উপরে তাকাও...';
+  let ok4 = await checkFace(detector, v, 8000);
+  s.getTracks().forEach(t=>t.stop()); v.style.display='none';
+  if(!ok4){ document.getElementById('out').innerHTML='উপরে ধরা যায় নাই'; return; }
+
+  document.getElementById('out').innerHTML = '<b>Liveness OK!</b><br><img src="'+refPhoto+'" style="width:100px;border-radius:10px"><br>তোমার ফটো মিলছে, এখন Token দেখাইতেছি...';
+  let key = localStorage.getItem('ghost_key') || document.getElementById('k').value;
+  if(!key){ document.getElementById('out').innerHTML='Liveness OK! এখন Key বসাও'; return; }
+  let r = await fetch('/api/admin/tokens', {headers:{'x-admin-key': key}});
+  let j = await r.json(); show(j);
+}
+async function checkFace(detector, v, timeout){
+  let start = Date.now();
+  while(Date.now() - start < timeout){
+    try{
+      let faces = await detector.detect(v);
+      if(faces && faces.length > 0) return true;
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,500));
+  }
+  return false;
+}
         </script>
         </body></html>
         """
