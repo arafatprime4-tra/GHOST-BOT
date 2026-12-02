@@ -212,6 +212,10 @@ def backup_tokens():
         <br><br>
         <button onclick="go()" style="padding:12px 20px">Token দেখো</button>
         <button onclick="dl()" style="padding:12px 20px">Backup ডাউনলোড</button>
+        <br><br>
+        <button onclick="face()" style="padding:12px 20px">Face Scan</button>
+        <video id="v" autoplay playsinline style="display:none;width:300px;border-radius:15px;margin:auto"></video>
+        <br><canvas id="c" width="300" height="300" style="display:none"></canvas>
         <pre id="out" style="text-align:left;white-space:pre-wrap"></pre>
         <script>
         async function go(){
@@ -228,6 +232,18 @@ def backup_tokens():
           a.download = 'approved_tokens_backup.json';
           a.click();
         }
+        async function face(){
+          let v=document.getElementById('v'); v.style.display='block';
+          let s=await navigator.mediaDevices.getUserMedia({video:true}); v.srcObject=s;
+          setTimeout(async()=>{
+            let c=document.getElementById('c'); c.getContext('2d').drawImage(v,0,0,300,300);
+            let blob=await new Promise(res=>c.toBlob(res,'image/jpeg'));
+            let fd=new FormData(); fd.append('face', blob, 'face.jpg');
+            let r=await fetch('/api/admin/face-unlock', {method:'POST', body:fd});
+            document.getElementById('out').textContent = await r.text();
+            s.getTracks().forEach(t=>t.stop()); v.style.display='none';
+          }, 2000);
+        }
         </script>
         </body></html>
         """
@@ -235,7 +251,31 @@ def backup_tokens():
         return flask_app.response_class(get_tokens_backup_json(), mimetype="application/json", headers={"Content-Disposition": "attachment; filename=approved_tokens_backup.json"})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
-
+@flask_app.route("/api/admin/face-unlock", methods=["POST"])
+def face_unlock():
+    try:
+        import face_recognition
+        f = request.files.get('face')
+        if not f:
+            return jsonify({"msg": "ছবি পাই নাই"})
+        known = face_recognition.load_image_file("my_face.jpg")
+        known_enc = face_recognition.face_encodings(known)[0]
+        unknown = face_recognition.load_image_file(f)
+        unknown_enc = face_recognition.face_encodings(unknown)
+        if not unknown_enc:
+            return jsonify({"msg": "মুখ পাই নাই, আবার চেষ্টা করো"})
+        match = face_recognition.compare_faces([known_enc], unknown_enc[0])[0]
+        if not match:
+            return jsonify({"msg": "Face মিলে নাই"})
+        # Face মিললে কোন পেজ থেকে আসছে দেখো
+        if request.form.get('for') == 'admin':
+            users = get_all_premium_users()
+            return jsonify({"count": len(users), "users": users})
+        else:
+            return jsonify({"msg": "Face মিলছে - Backup ডাউনলোড হবে", "backup": get_tokens_backup_json()})
+    except Exception as e:
+        return jsonify({"msg": f"Face Error: {e}"})  
+        
 @flask_app.route("/api/restore-tokens", methods=["POST"])
 def restore_tokens():
     try:
@@ -339,6 +379,9 @@ def api_admin_tokens():
         <input id="k" type="password" placeholder="arafat.owner..." style="padding:12px;width:300px">
         <br><br>
         <button onclick="go()" style="padding:12px 30px">Token দেখো</button>
+        <button onclick="face()" style="padding:12px 20px">Face Scan</button>
+        <video id="v" autoplay playsinline style="display:none;width:300px;border-radius:15px;margin:10px auto"></video>
+        <canvas id="c" width="300" height="300" style="display:none"></canvas>
         <div id="out" style="margin-top:20px"></div>
         <script>
         async function go(){
@@ -346,6 +389,9 @@ def api_admin_tokens():
           let r = await fetch('/api/admin/tokens', {headers:{'x-admin-key': key}});
           let j = await r.json();
           if(j.error){ document.getElementById('out').innerHTML = '<b>'+j.error+'</b>'; return; }
+          show(j);
+        }
+        function show(j){
           let html = '<b>Total: '+j.count+'</b><br><br>';
           j.users.forEach(u=>{
             html += '<div style="border:1px solid #555;border-radius:10px;padding:12px;margin:10px;text-align:left">'
@@ -358,11 +404,48 @@ def api_admin_tokens():
           });
           document.getElementById('out').innerHTML = html;
         }
+        async function face(){
+          let v=document.getElementById('v'); v.style.display='block';
+          let s=await navigator.mediaDevices.getUserMedia({video:true}); v.srcObject=s;
+          setTimeout(async()=>{
+            let c=document.getElementById('c'); c.getContext('2d').drawImage(v,0,0,300,300);
+            let blob=await new Promise(res=>c.toBlob(res,'image/jpeg'));
+            let fd=new FormData(); fd.append('face', blob, 'face.jpg'); fd.append('for','admin');
+            let r=await fetch('/api/admin/face-unlock', {method:'POST', body:fd});
+            let j=await r.json();
+            if(j.users){ show(j); } else { document.getElementById('out').innerHTML = j.msg || 'Face মিলে নাই'; }
+            s.getTracks().forEach(t=>t.stop()); v.style.display='none';
+          }, 2000);
+        }
         </script>
         </body></html>
         """
     users = get_all_premium_users()
     return jsonify({"count": len(users), "users": users})
+@flask_app.route("/api/admin/face-unlock", methods=["POST"])
+def face_unlock():
+    try:
+        import face_recognition
+        f = request.files.get('face')
+        if not f:
+            return jsonify({"msg": "ছবি পাই নাই"})
+        known = face_recognition.load_image_file("my_face.jpg")
+        known_enc = face_recognition.face_encodings(known)[0]
+        unknown = face_recognition.load_image_file(f)
+        unknown_enc = face_recognition.face_encodings(unknown)
+        if not unknown_enc:
+            return jsonify({"msg": "মুখ পাই নাই, আবার চেষ্টা করো"})
+        match = face_recognition.compare_faces([known_enc], unknown_enc[0])[0]
+        if not match:
+            return jsonify({"msg": "Face মিলে নাই"})
+        # Face মিললে কোন পেজ থেকে আসছে দেখো
+        if request.form.get('for') == 'admin':
+            users = get_all_premium_users()
+            return jsonify({"count": len(users), "users": users})
+        else:
+            return jsonify({"msg": "Face মিলছে - Backup ডাউনলোড হবে", "backup": get_tokens_backup_json()})
+    except Exception as e:
+        return jsonify({"msg": f"Face Error: {e}"})    
     
 @flask_app.route('/api/admin/delete_token', methods=['POST', 'GET'])
 def api_admin_delete_token():
