@@ -393,7 +393,9 @@ def api_admin_tokens():
           document.getElementById('out').innerHTML = html;
         }
         async function face(){
-          if(!refDesc){
+            document.getElementById('out').innerHTML = 'Model লোড হইতেছে, একটু অপেক্ষা করো...';
+            await loadModels();
+            if(!refDesc){
             let input = document.createElement('input'); input.type='file'; input.accept='image/*';
             input.onchange = async()=>{
               let img = await faceapi.bufferToImage(await input.files[0].arrayBuffer());
