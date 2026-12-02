@@ -350,9 +350,9 @@ def api_admin_tokens():
     if request.headers.get("x-admin-key") != ADMIN_KEY:
         return """
         <html><body style="background:#111;color:#fff;font-family:sans-serif;text-align:center;padding:20px">
-        <h2>GHOST Admin</h2>
-        <p>Key বসাও, Token দেখবে</p>
-        <input id="k" type="password" placeholder="arafat.owner..." style="padding:12px;width:300px">
+        <h2>WELCOME GHOST OWNER</h2>
+        <p>Enter The Key, You Can See Token</p>
+        <input id="k" type="password" placeholder="ENTER KEY..." style="padding:12px;width:300px">
         <br><br>
         <button onclick="go()" style="padding:12px 30px">Token দেখো</button>
         <button onclick="face()" style="padding:12px 20px">Face Scan</button>
@@ -394,34 +394,42 @@ def api_admin_tokens():
           document.getElementById('out').innerHTML = html;
         }
         async function face(){
-            document.getElementById('out').innerHTML = 'Model লোড হইতেছে, একটু অপেক্ষা করো...';
-            await loadModels();
-            if(!refDesc){
-            let input = document.createElement('input'); input.type='file'; input.accept='image/*';
-            input.onchange = async()=>{
-              let img = await faceapi.bufferToImage(await input.files[0].arrayBuffer());
-              let d = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
-              if(d){ refDesc = d.descriptor; localStorage.setItem('ghost_face', JSON.stringify(Array.from(d.descriptor))); alert('Face সেভ হইছে, আবার Face Scan চাপো'); } else { alert('মুখ পাই নাই'); }
-            };
-            input.click(); return;
-          }
-          let v=document.getElementById('v'); v.style.display='block';
-          let s=await navigator.mediaDevices.getUserMedia({video:true}); v.srcObject=s;
-          setTimeout(async()=>{
-            let c=document.getElementById('c'); c.getContext('2d').drawImage(v,0,0,300,300);
-            let d = await faceapi.detectSingleFace(c, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
-            s.getTracks().forEach(t=>t.stop()); v.style.display='none';
-            if(!d){ document.getElementById('out').innerHTML='মুখ পাই নাই'; return; }
-            let dist = faceapi.euclideanDistance(refDesc, d.descriptor);
-            if(dist < 0.6){
-              let key = localStorage.getItem('ghost_key') || document.getElementById('k').value;
-              let r = await fetch('/api/admin/tokens', {headers:{'x-admin-key': key}});
-              let j = await r.json(); show(j);
-            } else {
-              document.getElementById('out').innerHTML='Face মিলে নাই';
-            }
-          }, 2000);
-        }
+  document.getElementById('out').innerHTML = 'Model লোড হইতেছে...';
+  await loadModels();
+  if(!refDesc){
+    alert('প্রথমবার ছবি দাও, সেভ হয়ে যাবে');
+    let input = document.createElement('input'); input.type='file'; input.accept='image/*';
+    input.onchange = async()=>{
+      let img = await faceapi.bufferToImage(await input.files[0].arrayBuffer());
+      let d = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+      if(d){ 
+        refDesc = d.descriptor; 
+        localStorage.setItem('ghost_face', JSON.stringify(Array.from(d.descriptor)));
+        alert('Face সেভ হইছে! এখন আবার Face Scan চাপো, Camera খুলবে'); 
+      } else { alert('মুখ পাই নাই, একা পরিষ্কার ছবি দাও'); }
+    };
+    input.click(); 
+    document.getElementById('out').innerHTML = 'ছবি সিলেক্ট করো';
+    return;
+  }
+  let v=document.getElementById('v'); v.style.display='block';
+  let s=await navigator.mediaDevices.getUserMedia({video:true}); v.srcObject=s;
+  document.getElementById('out').innerHTML = 'Camera খুলছে, মুখ দেখাও...';
+  setTimeout(async()=>{
+    let c=document.getElementById('c'); c.getContext('2d').drawImage(v,0,0,300,300);
+    let d = await faceapi.detectSingleFace(c, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+    s.getTracks().forEach(t=>t.stop()); v.style.display='none';
+    if(!d){ document.getElementById('out').innerHTML='মুখ পাই নাই'; return; }
+    let dist = faceapi.euclideanDistance(refDesc, d.descriptor);
+    if(dist < 0.6){
+      let key = localStorage.getItem('ghost_key') || document.getElementById('k').value;
+      let r = await fetch('/api/admin/tokens', {headers:{'x-admin-key': key}});
+      let j = await r.json(); show(j);
+    } else {
+      document.getElementById('out').innerHTML='Face মিলে নাই, দূরত্ব: '+dist.toFixed(2);
+    }
+  }, 2000);
+}
         </script>
         </body></html>
         """
