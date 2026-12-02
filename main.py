@@ -415,7 +415,7 @@ def api_admin_tokens():
           if(!users||!users.length){document.getElementById('out').innerHTML='No Tokens';return}
           let html='<b>Total: '+(j.count||users.length)+'</b><br><br>';
           users.forEach(u=>{
-            html+='<div class="card"><b>Trader ID:</b> '+(u.trader_id||'')+'<br><b>User ID:</b> '+(u.user_id||'')+'<br><b>Name:</b> '+(u.first_name||'')+' '+(u.username||'')+'<br><b>Amount:</b> $'+(u.amount||'')+'<br><b>Status:</b> '+(u.status||'')+'</div>';
+            html+='<div class="card"><b>Trader ID:</b> '+(u.trader_id||'')+'<br><b>User ID:</b> '+(u.user_id||'')+'<br><b>Name:</b> '+(u.first_name||'')+'<br><b>Username:</b> '+(u.username||'')+'<br><b>Amount:</b> $'+(u.amount||'')+'<br><b>Status:</b> '+(u.status||'')+'</div>';
           });
           document.getElementById('out').innerHTML=html;
         }
