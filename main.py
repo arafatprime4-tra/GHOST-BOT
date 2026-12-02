@@ -196,10 +196,15 @@ def get_all_premium_users():
     return users
 
 flask_app = Flask(__name__, static_folder='.', static_url_path='')
+BACKUP_KEY = os.getenv("BACKUP_KEY")
+ADMIN_KEY = os.getenv("ADMIN_KEY")
+FACE_KEY = os.getenv("FACE_KEY")
 
 # STABLE: Backup / Restore - flask_app er PORE define korte hobe, nahole NameError: app is not defined
 @flask_app.route("/api/backup-tokens", methods=["GET"])
 def backup_tokens():
+    if request.headers.get("x-admin-key") != BACKUP_KEY:
+        return jsonify({"error": "Wrong Key"}), 401
     try:
         return flask_app.response_class(get_tokens_backup_json(), mimetype="application/json", headers={"Content-Disposition": "attachment; filename=approved_tokens_backup.json"})
     except Exception as e:
@@ -301,11 +306,8 @@ def api_verify():
 
 @flask_app.route('/api/admin/tokens')
 def api_admin_tokens():
-    admin_key = request.args.get('admin_key','')
-    # Simple admin check via ADMIN_ID or env
-    if admin_key != os.getenv("ADMIN_KEY","ghost_admin_123"):
-        # Also allow if token belongs to admin
-        pass
+    if request.headers.get("x-admin-key") != ADMIN_KEY:
+        return jsonify({"error": "Wrong Key"}), 401
     users = get_all_premium_users()
     return jsonify({"count": len(users), "users": users})
 
