@@ -203,8 +203,26 @@ FACE_KEY = os.getenv("FACE_KEY")
 # STABLE: Backup / Restore - flask_app er PORE define korte hobe, nahole NameError: app is not defined
 @flask_app.route("/api/backup-tokens", methods=["GET"])
 def backup_tokens():
+    # ব্রাউজার থেকে আসলে Key Header এ থাকবে না, তাই ফর্ম দেখাবে
     if request.headers.get("x-admin-key") != BACKUP_KEY:
-        return jsonify({"error": "Wrong Key"}), 401
+        return """
+        <html><body style="background:#111;color:#fff;font-family:sans-serif;text-align:center;padding:40px">
+        <h2>GHOST Admin</h2>
+        <p>Key বসাও, Token দেখবে</p>
+        <input id="k" type="password" placeholder="arafat.owner..." style="padding:12px;width:300px">
+        <br><br>
+        <button onclick="go()" style="padding:12px 30px">Token দেখো</button>
+        <pre id="out" style="text-align:left;white-space:pre-wrap"></pre>
+        <script>
+        async function go(){
+          let key = document.getElementById('k').value;
+          let r = await fetch('/api/backup-tokens', {headers:{'x-admin-key': key}});
+          let t = await r.text();
+          document.getElementById('out').textContent = t;
+        }
+        </script>
+        </body></html>
+        """
     try:
         return flask_app.response_class(get_tokens_backup_json(), mimetype="application/json", headers={"Content-Disposition": "attachment; filename=approved_tokens_backup.json"})
     except Exception as e:
@@ -307,7 +325,24 @@ def api_verify():
 @flask_app.route('/api/admin/tokens')
 def api_admin_tokens():
     if request.headers.get("x-admin-key") != ADMIN_KEY:
-        return jsonify({"error": "Wrong Key"}), 401
+        return """
+        <html><body style="background:#111;color:#fff;font-family:sans-serif;text-align:center;padding:40px">
+        <h2>GHOST Admin</h2>
+        <p>Key বসাও, Token দেখবে</p>
+        <input id="k" type="password" placeholder="arafat.owner..." style="padding:12px;width:300px">
+        <br><br>
+        <button onclick="go()" style="padding:12px 30px">Token দেখো</button>
+        <pre id="out" style="text-align:left;white-space:pre-wrap"></pre>
+        <script>
+        async function go(){
+          let key = document.getElementById('k').value;
+          let r = await fetch('/api/admin/tokens', {headers:{'x-admin-key': key}});
+          let t = await r.text();
+          document.getElementById('out').textContent = t;
+        }
+        </script>
+        </body></html>
+        """
     users = get_all_premium_users()
     return jsonify({"count": len(users), "users": users})
 
