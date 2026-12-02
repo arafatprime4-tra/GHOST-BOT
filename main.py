@@ -648,11 +648,11 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
         try:
             member = await context.bot.get_chat_member(chat_id=CHANNEL_USERNAME, user_id=int(uid))
             if member.status in ["left", "kicked"]:
-                await q.edit_message_text(f"ভাই, এখনো Join হন নাই।\nআগে চ্যানেলে Join করেন।")
+                await q.edit_message_text(f"🥲ভাই, এখনো Join হন নাই।\n😊আগে চ্যানেলে Join করেন।")
             else:
                 await q.edit_message_text(f"✅ Join Done ভাই।\nএখন আবার আপনার Trader ID টা পাঠান: <code>{tid}</code>")
         except Exception as e:
-            await q.edit_message_text(f"চেক করতে পারতেছি না, Admin কে বলেন।")
+            await q.edit_message_text(f"🤖 আমি চেক করতে পারতেছি না,🥲 Admin কে বলেন।👉 @ghostsupportbd")
     elif d.startswith("sentid_"):
         parts = d.split("_")
         uid = parts[1]
@@ -665,14 +665,14 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
         ]
         await q.edit_message_reply_markup(reply_markup=InlineKeyboardMarkup(kb_join_only))
         # User কে আলাদা মেসেজে বলবে
-        await q.message.reply_text(f"ঠিক আছে ভাই, Admin কে জিজ্ঞেস করতেছি, একটু Wait করেন।")
+        await q.message.reply_text(f"👍ঠিক আছে ভাই, Admin কে জিজ্ঞেস করতেছি,👉 একটু Wait করেন।")
     elif d.startswith("gotid_"):
         uid = d.split("_")[1]
         await context.bot.send_message(chat_id=int(uid), text=f"❤️ ভাই, চিন্তা করবেন না।\nID পেয়ে গেছি, ৫ মিনিট ওয়েট করেন, Admin চেক করে Approve করে দিচ্ছে। আপনি আমাদের পরিবারের একজন। 🤲")
         await q.edit_message_text(f"✅ Confirm করা হইছে, User কে জানানো হইছে।")
     elif d.startswith("nogotid_"):
         uid = d.split("_")[1]
-        await context.bot.send_message(chat_id=int(uid), text=f"ভাই, Admin বলছে ID পায় নাই, আবার একটু পাঠিয়ে দেন।")
+        await context.bot.send_message(chat_id=int(uid), text=f"🥲ভাই, Admin বলছে ID পায় নাই,😔 একটু পাঠিয়ে দেন,😊 পাঠিয়ে ID টা আবার আমাকে দিন।")
         await q.edit_message_text(f"🚫 User কে আবার পাঠাতে বলা হইছে।")
     elif d.startswith("proof_"):
         tid = d.split("_")[2] if len(d.split("_"))>2 else "N/A"
@@ -736,15 +736,15 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
         msg = f"📩 Deposit Not Found\nLink থেকে Account করে যে কোনো $ Amount deposit koren\nLink: {AFFILIATE_LINK}"
         try:
             await context.bot.send_message(chat_id=int(uid), text=msg, parse_mode='HTML', disable_web_page_preview=True)
-            await q.edit_message_text(f" Sent to {uid}")
+            await q.edit_message_text(f"📤 Sent to {uid}")
         except Exception as e:
             await q.edit_message_text(f"🚫 {e}")
     elif d.startswith("cmnolink_"):
         uid = d.split("_")[1]
         msg = f"🚫 Link theke na\nNew account khulun: {AFFILIATE_LINK}"
         try:
-            await context.bot.send_message(chat_id=int(uid), text=msg, parse_mode='HTML')
-            await q.edit_message_text(f"📤 Sent to {uid}")
+            await context.bot.send_message(chat_id=int(uid), text=msg, parse_mode='HTML', disable_web_page_preview=True)
+            await q.edit_message_text(f"👻 Sent to {uid}")
         except Exception as e:
             await q.edit_message_text(f"🚫 {e}")
     elif d.startswith("cmscreen_"):
