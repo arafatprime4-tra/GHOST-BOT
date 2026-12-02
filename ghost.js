@@ -27,7 +27,7 @@ try{
   if(_old) _old.remove();
   let _box = document.createElement('div');
   _box.id = 'ghost-bot';
-  _box.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:2147483647;width:208px;background:rgba(255,255,255,.10);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.65);border-radius:16px;color:#fff;font-family:sans-serif;text-align:center;padding:5px;box-shadow:0 8px 32px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.70)';
+  _box.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:2147483647;width:208px;background:rgba(255,255,255,.06);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.65);border-radius:26px;color:#fff;font-family:sans-serif;text-align:center;padding:5px;box-shadow:0 8px 32px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.70)';
   _box.innerHTML = '<div style="font-size:6px;letter-spacing:1px;color:#00f0ff">GHOST AI</div><div style="font-size:9px;font-weight:900;margin:2px 0">LOADING...</div><div style="font-size:8px;color:#00ff88">Bot Ashtese...</div>';
   (document.body || document.documentElement).appendChild(_box);
   console.log('👻 GHOST BOT BOX CREATED - FIRST');
@@ -36,8 +36,8 @@ try{
 let css=document.createElement("style");
 css.innerHTML=`
 /* ===== GHOST FUTURISTIC HUD - v2 FIXED LOSS ===== */
-#ghost-bot{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:2147483647;width:208px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.40);border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.50);backdrop-filter:blur(32px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);font-family:'Segoe UI',Inter,sans-serif;color:#fff;overflow:hidden;user-select:none}
-#ghost-bot::before{content:'';position:absolute;top:0;left:0;right:0;height:1.5px;background:linear-gradient(90deg,transparent,#00f0ff,#7b2fff,#00ff88,transparent);animation:ghBorderFlow 2.4s linear infinite;background-size:200% 100%}
+#ghost-bot{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:2147483647;width:208px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.40);border-radius:26px;box-shadow:0 8px 32px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.50);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);font-family:'Segoe UI',Inter,sans-serif;color:#fff;overflow:hidden;user-select:none}
+#ghost-bot::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#00f0ff,#7b2fff,#00ff88,transparent);animation:ghBorderFlow 2.4s linear infinite;background-size:200% 100%}
 @keyframes ghBorderFlow{0%{background-position:0% 0}100%{background-position:200% 0}}
 @keyframes ghPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.85)}}
 @keyframes ghBlink{0%,100%{opacity:1}50%{opacity:.25}}
@@ -66,8 +66,8 @@ css.innerHTML=`
 .gh-sig .gh-scan{position:absolute;left:0;right:0;height:18px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.18),transparent);animation:ghScan 1.6s linear infinite}
 .gh-sig .gh-shine{position:absolute;top:0;width:40px;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:ghShine 1.8s ease-in-out infinite}
 .gh-sig.up{background:linear-gradient(135deg,rgba(0,255,136,.55),rgba(255,255,255,.18) 45%,rgba(0,255,136,.35));color:#fff;animation:ghGlowGreen 1.1s ease-in-out infinite;border:1px solid rgba(255,255,255,.60);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);box-shadow:inset 0 2px 4px rgba(255,255,255,.60)}
-.gh-sig.down{background:linear-gradient(135deg,rgba(255,45,85,.55),rgba(255,255,255,.18) 45%,rgba(255,45,85,.35));color:#fff;animation:ghGlowRed 1.1s ease-in-out infinite;border:1px solid rgba(255,255,255,.60);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);box-shadow:inset 0 2px 4px rgba(255,255,255,.60)}
-.gh-sig.wait{background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.07));color:#fff;border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 2px 4px rgba(255,255,255,.60)}
+.gh-sig.down{background:linear-gradient(135deg,rgba(255,45,85,.28),rgba(255,255,255,.18) 45%,rgba(255,45,85,.35));color:#fff;animation:ghGlowRed 1.1s ease-in-out infinite;border:1px solid rgba(255,255,255,.60);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);box-shadow:inset 0 2px 4px rgba(255,255,255,.60)}
+.gh-sig.wait{background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.07));color:#fff;border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 2px 4px rgba(255,255,255,.60)}
 .gh-sig.off{background:linear-gradient(145deg,#330000,#1a0000);color:#ffb3c2;border:1px solid rgba(255,45,85,.5)}
 .gh-bar{height:2px;margin:2px 6px 0;border-radius:10px;background:rgba(255,255,255,.08);overflow:hidden}
 .gh-bar-fill{height:100%;width:0%;border-radius:10px;background:linear-gradient(90deg,#00f0ff,#00ff88);transition:width .5s linear}
