@@ -62,9 +62,9 @@ css.innerHTML=`
 .gh-sig.up .gh-arrow{animation:ghArrowUp .7s ease-in-out infinite}
 .gh-sig.down .gh-arrow{animation:ghArrowDown .7s ease-in-out infinite}
 .gh-sig b{font-size:11px;font-weight:900;letter-spacing:1.5px;line-height:1;text-shadow:0 0 14px currentColor}
-#gh-reason{display:block;text-align:center;font-size:8px;font-weight:700;margin:4px 6px 0;line-height:1.3;white-space:normal;word-break:break-word}
-#gh-sig.up + #gh-reason{color:#ff2d55}
-#gh-sig.down + #gh-reason{color:#00ff88}
+.gh-sig small{font-size:4px;color:#c8d0dc;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px;position:relative;top:-2px;z-index:2;text-shadow:0 0 3px rgba(0,0,0,.90)}
+.gh-sig.up small{color:#ff2d55}
+.gh-sig.down small{color:#00ff88}
 .gh-sig .gh-scan{position:absolute;left:0;right:0;height:18px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.18),transparent);animation:ghScan 1.6s linear infinite}
 .gh-sig .gh-shine{position:absolute;top:0;width:40px;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:ghShine 1.8s ease-in-out infinite}
 .gh-sig.up{background:linear-gradient(135deg,rgba(0,255,136,.55),rgba(255,255,255,.18) 45%,rgba(0,255,136,.35));color:#fff;animation:ghGlowGreen 1.1s ease-in-out infinite;border:1px solid rgba(255,255,255,.60);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);box-shadow:inset 0 2px 4px rgba(255,255,255,.60)}
@@ -99,7 +99,7 @@ box.innerHTML=`
 <div class="gh-corner tl"></div><div class="gh-corner tr"></div><div class="gh-corner bl"></div><div class="gh-corner br"></div>
 <div class="gh-h" id="gh-h"><div class="gh-h-left"><div class="gh-dot"></div><b>𝐆𝐇𝐎𝐒𝐓 <span>𝐏𝐑𝐄𝐌𝐈𝐔𝐌</span></b><span class="gh-live">● ʟɪᴠᴇ</span></div><div class="gh-toggle" id="gh-toggle">PA ON</div></div>
 <div class="gh-pair" id="gh-pair">GBP/USD<small>𝙂𝙃𝙊𝙎𝙏 𝘼𝙄</small></div>
-<div class="gh-sig wait" id="gh-sig"><div class="gh-scan"></div><div class="gh-shine"></div><div class="gh-arrow" id="gh-arrow">◉</div><b id="gh-txt">WAIT</b></div><small id="gh-reason">GHOST AI Analyzing...</small>
+<div class="gh-sig wait" id="gh-sig"><div class="gh-scan"></div><div class="gh-shine"></div><div class="gh-arrow" id="gh-arrow">◉</div><b id="gh-txt">WAIT</b><small id="gh-reason">GHOST AI Analyzing...</small></div>
 <div class="gh-bar"><div class="gh-bar-fill" id="gh-bar"></div></div>
 <div class="gh-meta" id="gh-meta">SAFE 1M • <b><span id="gh-sec">--s</span></b> • 1% RISK • <span id="gh-pa" style="color:#00f0ff;font-size:5.5px">PA: READY</span> • <span class="gh-conf" id="gh-conf">--%</span> • <span id="gh-loss-info" style="color:#ff5a7a">Loss: 0/2</span></div>
 <div class="gh-protect" id="gh-protect">🛑 2 LOSS - 30 MIN OFF - NO SIGNAL</div>
