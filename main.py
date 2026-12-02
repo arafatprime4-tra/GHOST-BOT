@@ -422,30 +422,6 @@ def api_admin_tokens():
         """
     users = get_all_premium_users()
     return jsonify({"count": len(users), "users": users})
-@flask_app.route("/api/admin/face-unlock", methods=["POST"])
-def face_unlock():
-    try:
-        import face_recognition
-        f = request.files.get('face')
-        if not f:
-            return jsonify({"msg": "ছবি পাই নাই"})
-        known = face_recognition.load_image_file("my_face.jpg")
-        known_enc = face_recognition.face_encodings(known)[0]
-        unknown = face_recognition.load_image_file(f)
-        unknown_enc = face_recognition.face_encodings(unknown)
-        if not unknown_enc:
-            return jsonify({"msg": "মুখ পাই নাই, আবার চেষ্টা করো"})
-        match = face_recognition.compare_faces([known_enc], unknown_enc[0])[0]
-        if not match:
-            return jsonify({"msg": "Face মিলে নাই"})
-        # Face মিললে কোন পেজ থেকে আসছে দেখো
-        if request.form.get('for') == 'admin':
-            users = get_all_premium_users()
-            return jsonify({"count": len(users), "users": users})
-        else:
-            return jsonify({"msg": "Face মিলছে - Backup ডাউনলোড হবে", "backup": get_tokens_backup_json()})
-    except Exception as e:
-        return jsonify({"msg": f"Face Error: {e}"})    
     
 @flask_app.route('/api/admin/delete_token', methods=['POST', 'GET'])
 def api_admin_delete_token():
