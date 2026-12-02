@@ -365,11 +365,12 @@ def api_admin_tokens():
         let refDesc = null;
         let saved = localStorage.getItem('ghost_face');
         if(saved){ refDesc = new Float32Array(JSON.parse(saved)); }
-        async function loadModels(){
-          await faceapi.nets.tinyFaceDetector.loadFromUri('https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights');
-          await faceapi.nets.faceLandmark68Net.loadFromUri('https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights');
-          await faceapi.nets.faceRecognitionNet.loadFromUri('https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights');
-        }
+      async function loadModels(){
+        let url = 'https://justadudewhohacks.github.io/face-api.js/models';
+        await faceapi.nets.tinyFaceDetector.loadFromUri(url);
+        await faceapi.nets.faceLandmark68Net.loadFromUri(url);
+        await faceapi.nets.faceRecognitionNet.loadFromUri(url);
+      }
         loadModels();
         async function go(){
           let key = document.getElementById('k').value;
