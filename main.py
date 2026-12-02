@@ -208,11 +208,11 @@ def backup_tokens():
         <html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Backup</title>
         <style>
         body{background:linear-gradient(135deg,#0a0a0a,#1a1a2e,#16213e);color:#fff;font-family:Arial;padding:15px;text-align:center;min-height:100vh}
-        .glass{background:rgba(255,255,255,0.12);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.25);border-radius:25px;padding:25px;margin:10px;box-shadow:0 8px 32px rgba(0,0,0,0.4)}
+        .glass{background:rgba(255,255,255,0.07);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.25);border-radius:25px;padding:25px;margin:10px;box-shadow:0 8px 32px rgba(0,0,0,0.4)}
         input{width:90%;padding:14px;border-radius:15px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:#fff;margin:5px;outline:none}
-        button{padding:13px 25px;border:1px solid rgba(255,255,255,0.4);border-radius:15px;background:rgba(255,255,255,0.2);color:#fff;font-weight:bold;margin:5px;cursor:pointer;transition:all 0.2s}
-        button:active{transform:scale(0.92);background:rgba(255,255,255,0.35)}
-        button:hover{transform:translateY(-2px);background:rgba(255,255,255,0.3)}
+        button{padding:14px 30px;border:1px solid rgba(255,255,255,0.4);border-radius:50px;background:rgba(255,255,255,0.08);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);color:#fff;font-weight:bold;margin:5px;cursor:pointer;transition:all 0.25s ease;box-shadow:inset 0 1px 0 rgba(255,255,255,0.7),inset 0 -1px 0 rgba(255,255,255,0.1),0 4px 20px rgba(0,0,0,0.2)}
+        button:active{transform:scale(0.93);background:rgba(255,255,255,0.15)}
+        button:hover{transform:translateY(-2px);background:rgba(255,255,255,0.12)}
         video{width:90%;max-width:320px;display:none;border-radius:20px;margin:10px;border:1px solid rgba(255,255,255,0.3)}
         pre{background:rgba(255,255,255,0.08);padding:10px;text-align:left;overflow:auto;border-radius:12px}
         </style></head>
@@ -261,7 +261,7 @@ def backup_tokens():
         function downloadBackup(){let b=new Blob([window.backupText||''],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='approved_tokens_backup.json';a.click()}
         </script></div></body></html>
         """
-    return jsonify(load_tokens())
+    return flask_app.response_class(get_tokens_backup_json(), mimetype='application/json')
 
     try:
         return flask_app.response_class(get_tokens_backup_json(), mimetype="application/json", headers={"Content-Disposition": "attachment; filename=approved_tokens_backup.json"})
@@ -368,11 +368,11 @@ def api_admin_tokens():
         <html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Tokens</title>
         <style>
         body{background:linear-gradient(135deg,#0a0a0a,#1a1a2e,#16213e);color:#fff;font-family:Arial;padding:15px;text-align:center;min-height:100vh}
-        .glass{background:rgba(255,255,255,0.12);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.25);border-radius:25px;padding:25px;margin:10px;box-shadow:0 8px 32px rgba(0,0,0,0.4)}
+        .glass{background:rgba(255,255,255,0.07);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.25);border-radius:25px;padding:25px;margin:10px;box-shadow:0 8px 32px rgba(0,0,0,0.4)}
         input{width:90%;padding:14px;border-radius:15px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:#fff;margin:5px;outline:none}
-        button{padding:13px 25px;border:1px solid rgba(255,255,255,0.4);border-radius:15px;background:rgba(255,255,255,0.2);color:#fff;font-weight:bold;margin:5px;cursor:pointer;transition:all 0.2s}
-        button:active{transform:scale(0.92);background:rgba(255,255,255,0.35)}
-        button:hover{transform:translateY(-2px);background:rgba(255,255,255,0.3)}
+        button{padding:14px 30px;border:1px solid rgba(255,255,255,0.4);border-radius:50px;background:rgba(255,255,255,0.08);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);color:#fff;font-weight:bold;margin:5px;cursor:pointer;transition:all 0.25s ease;box-shadow:inset 0 1px 0 rgba(255,255,255,0.7),inset 0 -1px 0 rgba(255,255,255,0.1),0 4px 20px rgba(0,0,0,0.2)}
+        button:active{transform:scale(0.93);background:rgba(255,255,255,0.15)}
+        button:hover{transform:translateY(-2px);background:rgba(255,255,255,0.12)}
         .card{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:18px;padding:14px;margin:10px 0;text-align:left}
         video{width:90%;max-width:320px;display:none;border-radius:20px;margin:10px;border:1px solid rgba(255,255,255,0.3)}
         </style></head>
