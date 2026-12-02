@@ -194,7 +194,8 @@ function register_win(src){
 function showToast(title, subtitle){
   try{
     let toast = document.getElementById('ghost-toast');
-    if(!toast){ toast=document.createElement('div'); toast.id='ghost-toast'; toast.style.cssText='position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:2147483648;background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.08) 45%,rgba(255,255,255,.18));border:1px solid rgba(255,255,255,.55);color:#fff;padding:10px 18px;border-radius:999px;font-size:10px;font-weight:700;text-align:center;box-shadow:inset 0 1px 1px rgba(255,255,255,.70),inset 0 -1px 1px rgba(255,255,255,.15),0 12px 32px rgba(0,0,0,.25);backdrop-filter:blur(20px) saturate(180%) brightness(1.15);-webkit-backdrop-filter:blur(20px) saturate(180%) brightness(1.15)'; document.body.appendChild(toast);}
+    if(!toast){ toast=document.createElement('div'); toast.id='ghost-toast'; document.body.appendChild(toast);}
+    toast.style.cssText='position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:2147483648;background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.08) 45%,rgba(255,255,255,.18));border:1px solid rgba(255,255,255,.55);color:#fff;padding:10px 18px;border-radius:999px;font-size:10px;font-weight:700;text-align:center;box-shadow:inset 0 1px 1px rgba(255,255,255,.70),inset 0 -1px 1px rgba(255,255,255,.15),0 12px 32px rgba(0,0,0,.25);backdrop-filter:blur(20px) saturate(180%) brightness(1.15);-webkit-backdrop-filter:blur(20px) saturate(180%) brightness(1.15)';
     toast.innerHTML = title+'<br><small style="color:#ffd700">'+subtitle+'</small>';
     toast.style.display='block'; toast.style.opacity='1';
     ghTimeout(()=>{ toast.style.opacity='0'; ghTimeout(()=>{toast.style.display='none'},300); },2500);
