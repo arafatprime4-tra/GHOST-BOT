@@ -57,12 +57,14 @@ css.innerHTML=`
 .gh-toggle.off{background:rgba(255,255,255,.05);border-color:#333;color:#666}
 .gh-pair{font-size:8px;font-weight:900;color:#fff;text-align:center;margin:2px 0 1px;letter-spacing:1.4px;text-shadow:0 0 10px rgba(0,240,255,.8)}
 .gh-pair small{display:block;font-size:4.5px;color:#00f0ff;letter-spacing:2px;margin-top:2px;font-weight:700}
-.gh-sig{margin:0 6px;height:36px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.gh-sig{margin:0 6px;min-height:58px;padding:6px 6px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
 .gh-sig .gh-arrow{font-size:11px;line-height:1;margin-bottom:1px}
 .gh-sig.up .gh-arrow{animation:ghArrowUp .7s ease-in-out infinite}
 .gh-sig.down .gh-arrow{animation:ghArrowDown .7s ease-in-out infinite}
 .gh-sig b{font-size:11px;font-weight:900;letter-spacing:1.5px;line-height:1;text-shadow:0 0 14px currentColor}
-.gh-sig small{font-size:4.5px;color:#c8d0dc;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+.gh-sig small{font-size:4.5px;color:#c8d0dc;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px;position:relative;top:-3px;z-index:2;background:rgba(255,255,255,.95);padding:1px 5px;border-radius:999px;text-shadow:none}
+.gh-sig.up small{color:#ff2d55}
+.gh-sig.down small{color:#00b35e}
 .gh-sig .gh-scan{position:absolute;left:0;right:0;height:18px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.18),transparent);animation:ghScan 1.6s linear infinite}
 .gh-sig .gh-shine{position:absolute;top:0;width:40px;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:ghShine 1.8s ease-in-out infinite}
 .gh-sig.up{background:linear-gradient(135deg,rgba(0,255,136,.55),rgba(255,255,255,.18) 45%,rgba(0,255,136,.35));color:#fff;animation:ghGlowGreen 1.1s ease-in-out infinite;border:1px solid rgba(255,255,255,.60);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);box-shadow:inset 0 2px 4px rgba(255,255,255,.60)}
