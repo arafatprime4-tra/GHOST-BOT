@@ -194,7 +194,8 @@ def get_all_premium_users():
         if data.get("status") != "deleted":
             users.append({"token": token, **data})
     return users
-
+def load_tokens():
+    return get_all_premium_users()
 flask_app = Flask(__name__, static_folder='.', static_url_path='')
 BACKUP_KEY = os.getenv("BACKUP_KEY")
 ADMIN_KEY = os.getenv("ADMIN_KEY")
