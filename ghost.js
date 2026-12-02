@@ -194,7 +194,7 @@ function register_win(src){
 function showToast(title, subtitle){
   try{
     let toast = document.getElementById('ghost-toast');
-    if(!toast){ toast=document.createElement('div'); toast.id='ghost-toast'; toast.style.cssText='position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:2147483648;background:#1a1a0a;border:1px solid #d4af37;color:#fff;padding:8px 14px;border-radius:8px;font-size:10px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.5)'; document.body.appendChild(toast); }
+    if(!toast){ toast=document.createElement('div'); toast.id='ghost-toast'; toast.style.cssText='position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:2147483648;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.40);color:#fff;padding:8px 14px;border-radius:26px;font-size:10px;font-weight:700;box-shadow:0 8px 32px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,50)';backdrop-filter:blur(18px) saturate(180%)'; document.body.appendChild(toast);}
     toast.innerHTML = title+'<br><small style="color:#d4af37">'+subtitle+'</small>';
     toast.style.display='block'; toast.style.opacity='1';
     ghTimeout(()=>{ toast.style.opacity='0'; ghTimeout(()=>{toast.style.display='none'},300); },2500);
