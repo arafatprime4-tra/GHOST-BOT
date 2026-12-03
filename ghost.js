@@ -53,11 +53,13 @@ css.innerHTML=`
 .gh-h b{font-size:6.5px;color:#fff;letter-spacing:1.2px;font-weight:900}
 .gh-h b span{background:linear-gradient(90deg,#00f0ff,#7b2fff,#00ff88);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .gh-live{font-size:4.5px;background:#ff2d55;color:#fff;padding:2px 5px;border-radius:20px;font-weight:900;letter-spacing:.6px;animation:ghBlink 1s infinite}
-.gh-live-toggle{font-size:4.5px;padding:2px 8px;border-radius:20px;cursor:pointer;font-weight:900;letter-spacing:.6px;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.08));backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 12px rgba(0,240,255,.25);position:relative;overflow:hidden;transition:transform .2s,background .3s,box-shadow .3s}
-.gh-live-toggle::before{content:'';position:absolute;top:0;left:10%;right:10%;height:50%;background:linear-gradient(180deg,rgba(255,255,255,.7),transparent);border-radius:20px}
-.gh-live-toggle:active{transform:scale(.92)}
-.gh-live-toggle.on{background:linear-gradient(180deg,rgba(0,240,255,.5),rgba(0,255,136,.25));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 14px rgba(0,255,136,.5)}
-.gh-live-toggle.off{background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.05));color:#8a9ab5;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.gh-capsule{width:36px;height:18px;border-radius:20px;cursor:pointer;position:relative;flex-shrink:0;background:rgba(255,255,255,.85);backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 8px rgba(0,0,0,.2);transition:background .3s}
+.gh-capsule .gh-capsule-knob{width:14px;height:14px;border-radius:50%;background:linear-gradient(180deg,#fff,#e8e8e8);box-shadow:0 1px 4px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.9);position:absolute;top:2px;left:2px;transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.gh-capsule.on{background:linear-gradient(90deg,#34c759,#2eb84f)}
+.gh-capsule.on .gh-capsule-knob{transform:translateX(18px)}
+.gh-capsule.off{background:rgba(255,255,255,.85)}
+.gh-capsule.off .gh-capsule-knob{transform:translateX(0)}
+.gh-capsule-label{font-size:4.5px;font-weight:900;color:#fff;letter-spacing:.6px}
 .gh-toggle{font-size:4.5px;background:rgba(0,240,255,.12);border:1px solid rgba(0,240,255,.5);color:#00f0ff;padding:2px 5px;border-radius:20px;cursor:pointer;font-weight:800}
 .gh-toggle.off{background:rgba(255,255,255,.05);border-color:#333;color:#666}
 .gh-pair{font-size:8px;font-weight:900;color:#fff;text-align:center;margin:2px 0 1px;letter-spacing:1.4px;text-shadow:0 0 10px rgba(0,240,255,.8)}
@@ -102,7 +104,7 @@ if(!box){ box=document.createElement("div"); box.id="ghost-bot"; }
 // Reuse first box - remove korbo na, taile LOADING box haray jabe na
 box.innerHTML=`
 <div class="gh-corner tl"></div><div class="gh-corner tr"></div><div class="gh-corner bl"></div><div class="gh-corner br"></div>
-<div class="gh-h" id="gh-h"><div class="gh-h-left"><div class="gh-dot"></div><b>𝐆𝐇𝐎𝐒𝐓 <span>𝐏𝐑𝐄𝐌𝐈𝐔𝐌</span></b><span class="gh-live">● ʟɪᴠᴇ</span></div><div style="display:flex;gap:4px"><div class="gh-live-toggle on" id="gh-live-toggle">LIVE</div><div class="gh-toggle" id="gh-toggle">PA ON</div></div></div>
+<div class="gh-h" id="gh-h"><div class="gh-h-left"><div class="gh-dot"></div><b>𝐆𝐇𝐎𝐒𝐓 <span>𝐏𝐑𝐄𝐌𝐈𝐔𝐌</span></b><span class="gh-live">● ʟɪᴠᴇ</span></div><div style="display:flex;gap:4px;align-items:center"><div style="display:flex;gap:3px;align-items:center"><div class="gh-capsule on" id="gh-live-toggle"><div class="gh-capsule-knob"></div></div><span class="gh-capsule-label" id="gh-live-label">LIVE</span></div><div class="gh-toggle" id="gh-toggle">PA ON</div></div></div>
 <div class="gh-pair" id="gh-pair">GBP/USD<small>𝙂𝙃𝙊𝙎𝙏 𝘼𝙄</small></div>
 <div class="gh-sig wait" id="gh-sig"><div class="gh-scan"></div><div class="gh-shine"></div><div class="gh-arrow" id="gh-arrow">◉</div><b id="gh-txt">WAIT</b><small id="gh-reason">GHOST AI Analyzing...</small></div>
 <div class="gh-bar"><div class="gh-bar-fill" id="gh-bar"></div></div>
@@ -118,8 +120,8 @@ let liveMode=true;
 let toggleEl=document.getElementById("gh-toggle");
 toggleEl.addEventListener("click",e=>{e.stopPropagation();paEnabled=!paEnabled;toggleEl.textContent=paEnabled?"PA ON":"PA OFF";toggleEl.className=paEnabled?"gh-toggle":"gh-toggle off";localStorage.setItem("ghost_pa_enabled", paEnabled?"1":"0");});
 let savedPA=localStorage.getItem("ghost_pa_enabled");if(savedPA==="0"){paEnabled=false;toggleEl.textContent="PA OFF";toggleEl.className="gh-toggle off";}
-let liveTog=document.getElementById("gh-live-toggle");
-if(liveTog){ let savedLive=localStorage.getItem("ghost_live_mode"); if(savedLive==="0"){ liveMode=false; liveTog.textContent="SERVER"; liveTog.className="gh-live-toggle off"; } liveTog.addEventListener("click",e=>{ e.stopPropagation(); liveMode=!liveMode; liveTog.textContent=liveMode?"LIVE":"SERVER"; liveTog.className=liveMode?"gh-live-toggle on":"gh-live-toggle off"; localStorage.setItem("ghost_live_mode", liveMode?"1":"0"); lockedSignalId=""; lockedUntil=0; currentSignal=null; fetchSignal(); }); }  
+let liveTog=document.getElementById("gh-live-toggle"); let liveLabel=document.getElementById("gh-live-label");
+if(liveTog){ let savedLive=localStorage.getItem("ghost_live_mode"); if(savedLive==="0"){ liveMode=false; liveTog.className="gh-capsule off"; if(liveLabel) liveLabel.textContent="SERVER"; } liveTog.addEventListener("click",e=>{ e.stopPropagation(); liveMode=!liveMode; liveTog.className=liveMode?"gh-capsule on":"gh-capsule off"; if(liveLabel) liveLabel.textContent=liveMode?"LIVE":"SERVER"; localStorage.setItem("ghost_live_mode", liveMode?"1":"0"); lockedSignalId=""; lockedUntil=0; currentSignal=null; fetchSignal(); }); }
 document.getElementById("gh-close").addEventListener("click",e=>{e.stopPropagation(); if(window.__GHOST_STOP__) window.__GHOST_STOP__(); else { box.remove(); window.__GHOST_LOADED__=false; }});
 let isDrag=false,sx=0,sy=0,il=0,it=0;let hd=document.getElementById("gh-h");
 function getPos(){let r=box.getBoundingClientRect();return{left:r.left,top:r.top};}
