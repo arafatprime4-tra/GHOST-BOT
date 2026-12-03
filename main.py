@@ -30,6 +30,7 @@ CHANNEL_LINK = os.getenv("CHANNEL_LINK","https://t.me/premierghos")
 CHANNEL_USERNAME = "@premierghos"
 ACADEMY_LINK = os.getenv("ACADEMY_LINK","https://t.me/premierghos")
 APP_LINK = os.getenv("APP_LINK","https://giogram-backend.onrender.com")
+OWNER_FACE_KEY = os.getenv("OWNER_FACE_KEY","").strip()
 
 PAIRS = ["EURUSD","GBPUSD","USDJPY","AUDUSD","USDCAD","USDCHF","NZDUSD","EURJPY","EURGBP","EURAUD","EURCAD","GBPJPY","GBPAUD","GBPCAD","AUDJPY","AUDCAD","CADJPY","CHFJPY","GBPCHF","EURCHF","AUDCHF","CADCHF","NZDJPY","EURNZD","GBPNZD","AUDNZD","NZDCAD","USDBRL","EURBRL","GBPBRL","USDMXN","USDINR","USDTRY","USDPKR","USDZAR","USDCOP","USDCLP","USDPEN","USDEGP","USDNGN","USDKES","USDPHP","USDTHB","USDVND","USDMYR","USDIDR","USDCNH","EURMXN"]
 
@@ -225,6 +226,9 @@ def backup_tokens():
         <video id="v" autoplay playsinline></video><div id="out"></div>
         <script>
         let refPhoto=localStorage.getItem('ghost_photo');
+        function getGrayFromVideo(){let c=document.createElement('canvas');c.width=64;c.height=64;let ctx=c.getContext('2d');ctx.drawImage(document.getElementById('v'),0,0,64,64);let d=ctx.getImageData(0,0,64,64).data;let g=[];for(let i=0;i<64*64;i++){g.push(Math.round((d[i*4]+d[i*4+1]+d[i*4+2])/3));}return g;}
+        function getGrayFromPhoto(photoData){return new Promise((res)=>{let img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=64;c.height=64;let ctx=c.getContext('2d');ctx.drawImage(img,0,0,64,64);let d=ctx.getImageData(0,0,64,64).data;let g=[];for(let i=0;i<64*64;i++){g.push(Math.round((d[i*4]+d[i*4+1]+d[i*4+2])/3));}res(g);};img.src=photoData;});}
+        function similarity(a,b){let diff=0;for(let i=0;i<a.length;i++){diff+=Math.abs(a[i]-b[i]);}return 100-((diff/a.length)/255*100);}
         let pending='view';
         async function go(){let key=document.getElementById('k').value;if(!key){document.getElementById('out').innerHTML='Please Enter Key';return}localStorage.setItem('ghost_key',key);pending='view';await face()}
         async function dl(){let key=document.getElementById('k').value;if(!key){document.getElementById('out').innerHTML='Please Enter Key';return}localStorage.setItem('ghost_key',key);pending='download';await face()}
@@ -239,8 +243,15 @@ def backup_tokens():
           let steps=['Look Front And Press Next','Now Look Right And Press Next','Now Look Left And Press Next','Now Look Up And Press Finish'];
           let i=0;
           document.getElementById('out').innerHTML=steps[0]+'<br><br><button onclick="nextStep()">Next</button>';
-          window.nextStep=()=>{
-            i++;
+          window.nextStep=async()=>{
+  let liveGray = getGrayFromVideo();
+  let refGray = await getGrayFromPhoto(refPhoto);
+  let sim = similarity(refGray, liveGray);
+  if(sim < 75){
+    document.getElementById('out').innerHTML = '✕ Face Mismatch - Match: ' + sim.toFixed(1) + '%';
+    return;
+  }
+  i++;
             if(i<steps.length){document.getElementById('out').innerHTML=steps[i]+'<br><br><button onclick="nextStep()">Next</button>'}
             else{
               s.getTracks().forEach(t=>t.stop());v.style.display='none';
@@ -384,6 +395,9 @@ def api_admin_tokens():
         <video id="v" autoplay playsinline></video><div id="out"></div>
         <script>
         let refPhoto=localStorage.getItem('ghost_photo');
+        function getGrayFromVideo(){...}
+        function getGrayFromPhoto(photoData){...}
+        function similarity(a,b){...}
         async function go(){let key=document.getElementById('k').value;if(!key){document.getElementById('out').innerHTML='Please Enter Key';return}localStorage.setItem('ghost_key',key);await face()}
         async function face(){
           if(!refPhoto){
@@ -396,8 +410,15 @@ def api_admin_tokens():
           let steps=['Look Front And Press Next','Now Look Right And Press Next','Now Look Left And Press Next','Now Look Up And Press Finish'];
           let i=0;
           document.getElementById('out').innerHTML=steps[0]+'<br><br><button onclick="nextStep()">Next</button>';
-          window.nextStep=()=>{
-            i++;
+          window.nextStep=async()=>{
+  let liveGray = getGrayFromVideo();
+  let refGray = await getGrayFromPhoto(refPhoto);
+  let sim = similarity(refGray, liveGray);
+  if(sim < 75){
+    document.getElementById('out').innerHTML = '✕ Face Mismatch - Match: ' + sim.toFixed(1) + '%';
+    return;
+  }
+  i++;
             if(i<steps.length){document.getElementById('out').innerHTML=steps[i]+'<br><br><button onclick="nextStep()">Next</button>'}
             else{
               s.getTracks().forEach(t=>t.stop());v.style.display='none';
