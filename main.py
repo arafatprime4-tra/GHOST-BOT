@@ -450,7 +450,6 @@ if(!j.match){
         """
     users = load_tokens()
     return jsonify({"count": len(users), "users": users})
-
   
 @flask_app.route('/api/verify_face', methods=['POST'])
 def verify_face():
