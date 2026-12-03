@@ -459,7 +459,7 @@ def verify_face():
             return jsonify({"match": False, "sim": 0})
         import base64, io
         from PIL import Image
-                def to_gray(b64):
+        def to_gray(b64):
             if ',' in b64: b64 = b64.split(',',1)[1]
             img = Image.open(io.BytesIO(base64.b64decode(b64))).convert('L')
             w,h = img.size
