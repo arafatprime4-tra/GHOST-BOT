@@ -121,7 +121,6 @@ let toggleEl=document.getElementById("gh-toggle");
 toggleEl.addEventListener("click",e=>{e.stopPropagation();paEnabled=!paEnabled;toggleEl.textContent=paEnabled?"PA ON":"PA OFF";toggleEl.className=paEnabled?"gh-toggle":"gh-toggle off";localStorage.setItem("ghost_pa_enabled", paEnabled?"1":"0");});
 let savedPA=localStorage.getItem("ghost_pa_enabled");if(savedPA==="0"){paEnabled=false;toggleEl.textContent="PA OFF";toggleEl.className="gh-toggle off";}
 let liveTog=document.getElementById("gh-live-toggle"); let liveLabel=document.getElementById("gh-live-label");
-let liveTog=document.getElementById("gh-live-toggle"); let liveLabel=document.getElementById("gh-live-label");
 if(liveTog){ let savedLive=localStorage.getItem("ghost_live_mode"); if(savedLive==="0"){ liveMode=false; liveTog.className="gh-capsule off"; if(liveLabel) liveLabel.textContent="SERVER"; } liveTog.addEventListener("click",e=>{ e.stopPropagation(); liveMode=!liveMode; liveTog.className=liveMode?"gh-capsule on":"gh-capsule off"; if(liveLabel) liveLabel.textContent=liveMode?"LIVE":"SERVER"; localStorage.setItem("ghost_live_mode", liveMode?"1":"0"); lockedSignalId=""; lockedUntil=0; currentSignal=null; fetchSignal(); }); }
 }
 document.getElementById("gh-close").addEventListener("click",e=>{e.stopPropagation(); if(window.__GHOST_STOP__) window.__GHOST_STOP__(); else { box.remove(); window.__GHOST_LOADED__=false; }}); 
