@@ -603,6 +603,9 @@ function fetchSignal(forcePair){
       }
     }catch(e){}
   }
+    // LIVE ONLY: Server fetch bondho - live PA na paile WAIT
+  let waitSig={signal:"WAIT",confidence:0,reason:"Collecting live data...",price_action_type:"Loading",market:asset,pair:asset,expiry_timestamp:now+5000,signal_id:"WAIT-"+now,status:"WAITING"};
+  updateUI(waitSig); return;
   if((document.body.innerText||"").includes("Select trade pair")) return;
   let url="https://giogram-backend.onrender.com/api/signal?pair="+asset+"&mode=SAFE&ver=LYRA-V3";
   if(TOKEN) url+="&token="+encodeURIComponent(TOKEN);
