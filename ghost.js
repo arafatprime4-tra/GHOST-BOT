@@ -126,11 +126,11 @@ let ctx=cvs.getContext("2d");
 let knobX=liveMode?54:18; let targetX=knobX;
 function drawCapsule(){
   ctx.clearRect(0,0,72,36);
-  ctx.beginPath(); ctx.roundRect(1,1,70,34,17);
+  ctx.beginPath(); ctx.moveTo(18,1); ctx.arcTo(71,1,71,35,17); ctx.arcTo(71,35,1,35,17); ctx.arcTo(1,35,1,1,17); ctx.arcTo(1,1,71,1,17); ctx.closePath();
   let g=ctx.createLinearGradient(0,0,0,36);
   if(liveMode){ g.addColorStop(0,"#4cd964"); g.addColorStop(1,"#2eb84f"); } else { g.addColorStop(0,"#ffffff"); g.addColorStop(1,"#d9d9d9"); }
   ctx.fillStyle=g; ctx.fill();
-  ctx.beginPath(); ctx.roundRect(6,2,60,12,10);
+  ctx.beginPath(); ctx.moveTo(16,2); ctx.arcTo(66,2,66,14,6); ctx.arcTo(66,14,6,14,6); ctx.arcTo(6,14,6,2,6); ctx.arcTo(6,2,66,2,6); ctx.closePath();
   let hg=ctx.createLinearGradient(0,2,0,14); hg.addColorStop(0,"rgba(255,255,255,.95)"); hg.addColorStop(1,"rgba(255,255,255,0)");
   ctx.fillStyle=hg; ctx.fill();
   knobX+=(targetX-knobX)*0.2;
@@ -143,6 +143,7 @@ if(cvs){
   cvs.addEventListener("click",e=>{ e.stopPropagation(); liveMode=!liveMode; targetX=liveMode?54:18; let ll=document.getElementById("gh-live-label"); if(ll) ll.textContent=liveMode?"LIVE":"SERVER"; localStorage.setItem("ghost_live_mode", liveMode?"1":"0"); lockedSignalId=""; lockedUntil=0; currentSignal=null; fetchSignal(); drawCapsule(); });
   drawCapsule();
 }
+document.getElementById("gh-close").addEventListener("click",e=>{e.stopPropagation(); if(window.__GHOST_STOP__) window.__GHOST_STOP__(); else { box.remove(); window.__GHOST_LOADED__=false; }}); 
 let isDrag=false,sx=0,sy=0,il=0,it=0;let hd=document.getElementById("gh-h");
 function getPos(){let r=box.getBoundingClientRect();return{left:r.left,top:r.top};}
 function ds(e){if(e.target.closest("#gh-close")||e.target.closest("#gh-toggle")||e.target.closest("#gh-live-canvas")||e.target.closest("#gh-live-toggle")||e.target.closest(".gh-loss-btn")) return; isDrag=true;let cx=e.touches?e.touches[0].clientX:e.clientX,cy=e.touches?e.touches[0].clientY:e.clientY;sx=cx;sy=cy;let p=getPos();il=p.left;it=p.top;box.style.left=p.left+"px";box.style.right="auto";box.style.bottom="auto";box.style.transform="none";e.preventDefault();}
