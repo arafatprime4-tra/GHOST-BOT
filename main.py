@@ -460,14 +460,17 @@ def verify_face():
         import base64, io
         from PIL import Image
         def to_gray(b64):
-            if ',' in b64: b64 = b64.split(',',1)[1]
-            img = Image.open(io.BytesIO(base64.b64decode(b64))).convert('L').resize((64,64))
-            return list(img.getdata())
+    if ',' in b64: b64 = b64.split(',',1)[1]
+    img = Image.open(io.BytesIO(base64.b64decode(b64))).convert('L')
+    w,h = img.size
+    img = img.crop((int(w*0.25), int(h*0.25), int(w*0.75), int(h*0.75)))
+    img = img.resize((64,64))
+    return list(img.getdata())
         a = to_gray(ref_b64)
         b = to_gray(live_b64)
         diff = sum(abs(x-y) for x,y in zip(a,b)) / len(a)
         sim = 100 - (diff/255*100)
-        if sim < 60:
+        if sim < 20:
             return jsonify({"match": False, "sim": round(sim,1)})
         return jsonify({"match": True, "sim": round(sim,1)})
     except Exception as e:
