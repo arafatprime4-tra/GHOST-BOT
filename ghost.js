@@ -53,11 +53,14 @@ css.innerHTML=`
 .gh-h b{font-size:6.5px;color:#fff;letter-spacing:1.2px;font-weight:900}
 .gh-h b span{background:linear-gradient(90deg,#00f0ff,#7b2fff,#00ff88);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .gh-live{font-size:4.5px;background:#ff2d55;color:#fff;padding:2px 5px;border-radius:20px;font-weight:900;letter-spacing:.6px;animation:ghBlink 1s infinite}
-.gh-capsule{width:48px;height:20px;border-radius:20px;cursor:pointer;position:relative;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(52,199,89,.95),rgba(20,140,50,.9));backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 2px rgba(0,0,0,.25),0 2px 8px rgba(0,0,0,.3);transition:background .3s}
-.gh-capsule::before{content:"";position:absolute;top:1px;left:10%;right:10%;height:45%;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0));pointer-events:none}
+.gh-capsule{width:36px;height:36px;border-radius:50%;cursor:pointer;position:relative;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(0,220,180,.95),rgba(0,150,130,.9));backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 2px 2px rgba(255,255,255,.95),inset 0 -2px 4px rgba(0,0,0,.25),0 0 18px rgba(0,255,180,.45);border:1px solid rgba(255,255,255,.7);transition:background .3s}
+.gh-capsule::before{content:"";position:absolute;top:3px;left:12%;right:12%;height:40%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.95),rgba(255,255,255,0));pointer-events:none}
 .gh-capsule .gh-capsule-knob{display:none}
-.gh-capsule.on{background:linear-gradient(180deg,rgba(52,199,89,.95),rgba(20,140,50,.9))}
+.gh-capsule.on{background:linear-gradient(180deg,rgba(0,220,180,.95),rgba(0,150,130,.9))}
 .gh-capsule.off{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(200,200,200,.8))}
+.gh-capsule-label{font-size:7px;font-weight:900;color:#fff;letter-spacing:.8px;position:relative;z-index:2;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.gh-toggle{width:36px;height:36px;border-radius:50%;font-size:6px;background:rgba(0,0,0,.3);border:1.5px solid rgba(0,240,255,.8);color:#00f0ff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:900;backdrop-filter:blur(10px)}
+.gh-toggle.off{background:rgba(255,255,255,.05);border-color:#333;color:#666}
 .gh-capsule-label{font-size:6px;font-weight:900;color:#fff;letter-spacing:.8px;position:relative;z-index:2;text-shadow:0 1px 2px rgba(0,0,0,.3)}
 .gh-capsule-label{font-size:4.5px;font-weight:900;color:#fff;letter-spacing:.6px}
 .gh-toggle{font-size:4.5px;background:rgba(0,240,255,.12);border:1px solid rgba(0,240,255,.5);color:#00f0ff;padding:2px 5px;border-radius:20px;cursor:pointer;font-weight:800}
@@ -104,7 +107,7 @@ if(!box){ box=document.createElement("div"); box.id="ghost-bot"; }
 // Reuse first box - remove korbo na, taile LOADING box haray jabe na
 box.innerHTML=`
 <div class="gh-corner tl"></div><div class="gh-corner tr"></div><div class="gh-corner bl"></div><div class="gh-corner br"></div>
-<div class="gh-h" id="gh-h"><div class="gh-h-left"><div class="gh-dot"></div><b>𝐆𝐇𝐎𝐒𝐓 <span>𝐏𝐑𝐄𝐌𝐈𝐔𝐌</span></b><span class="gh-live">● ʟɪᴠᴇ</span></div><div style="display:flex;gap:4px;align-items:center"><div style="display:flex;gap:3px;align-items:center"><div class="gh-capsule on" id="gh-live-toggle"><div class="gh-capsule-knob"></div></div><span class="gh-capsule-label" id="gh-live-label">LIVE</span></div><div class="gh-toggle" id="gh-toggle">PA ON</div></div></div>
+<div class="gh-h" id="gh-h"><div class="gh-h-left"><div class="gh-dot"></div><b>𝐆𝐇𝐎𝐒𝐓 <span>𝐏𝐑𝐄𝐌𝐈𝐔𝐌</span></b><span class="gh-live">● ʟɪᴠᴇ</span></div><div style="display:flex;gap:4px;align-items:center"><div class="gh-capsule on" id="gh-live-toggle"><span class="gh-capsule-label" id="gh-live-label">LIVE</span><div class="gh-capsule-knob"></div></div><div class="gh-toggle" id="gh-toggle">PA ON</div></div></div>
 <div class="gh-pair" id="gh-pair">GBP/USD<small>𝙂𝙃𝙊𝙎𝙏 𝘼𝙄</small></div>
 <div class="gh-sig wait" id="gh-sig"><div class="gh-scan"></div><div class="gh-shine"></div><div class="gh-arrow" id="gh-arrow">◉</div><b id="gh-txt">WAIT</b><small id="gh-reason">GHOST AI Analyzing...</small></div>
 <div class="gh-bar"><div class="gh-bar-fill" id="gh-bar"></div></div>
