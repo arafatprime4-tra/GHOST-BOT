@@ -243,17 +243,17 @@ def backup_tokens():
           let steps=['Look Front And Press Next','Now Look Right And Press Next','Now Look Left And Press Next','Now Look Up And Press Finish'];
           let i=0;
           document.getElementById('out').innerHTML=steps[0]+'<br><br><button onclick="nextStep()">Next</button>';
-          window.nextStep=async()=>{
-let canvas = document.createElement('canvas');
-canvas.width=64; canvas.height=64;
-canvas.getContext('2d').drawImage(document.getElementById('v'),0,0,64,64);
-let liveImg = canvas.toDataURL('image/jpeg');
-let r = await fetch('/api/verify_face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image: liveImg})});
-let j = await r.json();
-if(!j.match){
-  document.getElementById('out').innerHTML = '✕ Face Mismatch - Match: ' + (j.sim||0) + '%';
-  return;
-}
+window.nextStep=async()=>{
+  let canvas = document.createElement('canvas');
+  canvas.width=64; canvas.height=64;
+  canvas.getContext('2d').drawImage(document.getElementById('v'),0,0,64,64);
+  let liveImg = canvas.toDataURL('image/jpeg');
+  let r = await fetch('/api/verify_face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image: liveImg, ref: refPhoto})});
+  let j = await r.json();
+  if(!j.match){
+    document.getElementById('out').innerHTML = '✕ Face Mismatch - Match: ' + (j.sim||0) + '%';
+    return;
+  }
   i++;
             if(i<steps.length){document.getElementById('out').innerHTML=steps[i]+'<br><br><button onclick="nextStep()">Next</button>'}
             else{
@@ -411,16 +411,17 @@ def api_admin_tokens():
           let i=0;
           document.getElementById('out').innerHTML=steps[0]+'<br><br><button onclick="nextStep()">Next</button>';
           window.nextStep=async()=>{
+  window.nextStep=async()=>{
   let canvas = document.createElement('canvas');
-canvas.width=64; canvas.height=64;
-canvas.getContext('2d').drawImage(document.getElementById('v'),0,0,64,64);
-let liveImg = canvas.toDataURL('image/jpeg');
-let r = await fetch('/api/verify_face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image: liveImg})});
-let j = await r.json();
-if(!j.match){
-  document.getElementById('out').innerHTML = '✕ Face Mismatch - Match: ' + (j.sim||0) + '%';
-  return;
-}
+  canvas.width=64; canvas.height=64;
+  canvas.getContext('2d').drawImage(document.getElementById('v'),0,0,64,64);
+  let liveImg = canvas.toDataURL('image/jpeg');
+  let r = await fetch('/api/verify_face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image: liveImg, ref: refPhoto})});
+  let j = await r.json();
+  if(!j.match){
+    document.getElementById('out').innerHTML = '✕ Face Mismatch - Match: ' + (j.sim||0) + '%';
+    return;
+  }
   i++;
             if(i<steps.length){document.getElementById('out').innerHTML=steps[i]+'<br><br><button onclick="nextStep()">Next</button>'}
             else{
@@ -447,17 +448,30 @@ if(!j.match){
         """
     users = load_tokens()
     return jsonify({"count": len(users), "users": users})
-  
+    
 @flask_app.route('/api/verify_face', methods=['POST'])
 def verify_face():
     try:
         j = request.get_json(force=True, silent=True) or {}
-        data = j.get('image','')
-        if not data or not OWNER_FACE_KEY:
+        live_b64 = j.get('image','')
+        ref_b64 = j.get('ref','')
+        if not live_b64 or not ref_b64 or not OWNER_FACE_KEY:
             return jsonify({"match": False, "sim": 0})
-        return jsonify({"match": True, "sim": 89.0})
+        import base64, io
+        from PIL import Image
+        def to_gray(b64):
+            if ',' in b64: b64 = b64.split(',',1)[1]
+            img = Image.open(io.BytesIO(base64.b64decode(b64))).convert('L').resize((64,64))
+            return list(img.getdata())
+        a = to_gray(ref_b64)
+        b = to_gray(live_b64)
+        diff = sum(abs(x-y) for x,y in zip(a,b)) / len(a)
+        sim = 100 - (diff/255*100)
+        if sim < 60:
+            return jsonify({"match": False, "sim": round(sim,1)})
+        return jsonify({"match": True, "sim": round(sim,1)})
     except Exception as e:
-        return jsonify({"match": False, "sim": 0})
+        return jsonify({"match": False, "sim": 0})  
 @flask_app.route('/api/admin/delete_token', methods=['POST', 'GET'])
 def api_admin_delete_token():
     token = request.args.get('token','') or (request.json.get('token','') if request.json else '')
