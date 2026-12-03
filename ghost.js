@@ -53,12 +53,12 @@ css.innerHTML=`
 .gh-h b{font-size:6.5px;color:#fff;letter-spacing:1.2px;font-weight:900}
 .gh-h b span{background:linear-gradient(90deg,#00f0ff,#7b2fff,#00ff88);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .gh-live{font-size:4.5px;background:#ff2d55;color:#fff;padding:2px 5px;border-radius:20px;font-weight:900;letter-spacing:.6px;animation:ghBlink 1s infinite}
-.gh-capsule{width:36px;height:18px;border-radius:20px;cursor:pointer;position:relative;flex-shrink:0;background:rgba(255,255,255,.85);backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 8px rgba(0,0,0,.2);transition:background .3s}
-.gh-capsule .gh-capsule-knob{width:14px;height:14px;border-radius:50%;background:linear-gradient(180deg,#fff,#e8e8e8);box-shadow:0 1px 4px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.9);position:absolute;top:2px;left:2px;transition:transform .3s cubic-bezier(.4,0,.2,1)}
-.gh-capsule.on{background:linear-gradient(90deg,#34c759,#2eb84f)}
-.gh-capsule.on .gh-capsule-knob{transform:translateX(18px)}
-.gh-capsule.off{background:rgba(255,255,255,.85)}
-.gh-capsule.off .gh-capsule-knob{transform:translateX(0)}
+.gh-capsule{width:48px;height:20px;border-radius:20px;cursor:pointer;position:relative;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(52,199,89,.95),rgba(20,140,50,.9));backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 2px rgba(0,0,0,.25),0 2px 8px rgba(0,0,0,.3);transition:background .3s}
+.gh-capsule::before{content:"";position:absolute;top:1px;left:10%;right:10%;height:45%;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0));pointer-events:none}
+.gh-capsule .gh-capsule-knob{display:none}
+.gh-capsule.on{background:linear-gradient(180deg,rgba(52,199,89,.95),rgba(20,140,50,.9))}
+.gh-capsule.off{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(200,200,200,.8))}
+.gh-capsule-label{font-size:6px;font-weight:900;color:#fff;letter-spacing:.8px;position:relative;z-index:2;text-shadow:0 1px 2px rgba(0,0,0,.3)}
 .gh-capsule-label{font-size:4.5px;font-weight:900;color:#fff;letter-spacing:.6px}
 .gh-toggle{font-size:4.5px;background:rgba(0,240,255,.12);border:1px solid rgba(0,240,255,.5);color:#00f0ff;padding:2px 5px;border-radius:20px;cursor:pointer;font-weight:800}
 .gh-toggle.off{background:rgba(255,255,255,.05);border-color:#333;color:#666}
