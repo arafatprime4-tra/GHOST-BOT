@@ -411,7 +411,6 @@ def api_admin_tokens():
           let i=0;
           document.getElementById('out').innerHTML=steps[0]+'<br><br><button onclick="nextStep()">Next</button>';
           window.nextStep=async()=>{
-  window.nextStep=async()=>{
   let canvas = document.createElement('canvas');
   canvas.width=64; canvas.height=64;
   canvas.getContext('2d').drawImage(document.getElementById('v'),0,0,64,64);
