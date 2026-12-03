@@ -104,7 +104,7 @@ if(!box){ box=document.createElement("div"); box.id="ghost-bot"; }
 // Reuse first box - remove korbo na, taile LOADING box haray jabe na
 box.innerHTML=`
 <div class="gh-corner tl"></div><div class="gh-corner tr"></div><div class="gh-corner bl"></div><div class="gh-corner br"></div>
-<div class="gh-h" id="gh-h"><div class="gh-h-left"><div class="gh-dot"></div><b>𝐆𝐇𝐎𝐒𝐓 <span>𝐏𝐑𝐄𝐌𝐈𝐔𝐌</span></b><span class="gh-live">● ʟɪᴠᴇ</span></div><div style="display:flex;gap:4px;align-items:center"><div style="display:flex;gap:3px;align-items:center"><canvas id="gh-live-canvas" width="72" height="36" style="width:36px;height:18px;cursor:pointer"></canvas><span class="gh-capsule-label" id="gh-live-label">LIVE</span></div><div class="gh-toggle" id="gh-toggle">PA ON</div></div></div>
+<div class="gh-h" id="gh-h"><div class="gh-h-left"><div class="gh-dot"></div><b>𝐆𝐇𝐎𝐒𝐓 <span>𝐏𝐑𝐄𝐌𝐈𝐔𝐌</span></b><span class="gh-live">● ʟɪᴠᴇ</span></div><div style="display:flex;gap:4px;align-items:center"><div style="display:flex;gap:3px;align-items:center"><div class="gh-capsule on" id="gh-live-toggle"><div class="gh-capsule-knob"></div></div><span class="gh-capsule-label" id="gh-live-label">LIVE</span></div><div class="gh-toggle" id="gh-toggle">PA ON</div></div></div>
 <div class="gh-pair" id="gh-pair">GBP/USD<small>𝙂𝙃𝙊𝙎𝙏 𝘼𝙄</small></div>
 <div class="gh-sig wait" id="gh-sig"><div class="gh-scan"></div><div class="gh-shine"></div><div class="gh-arrow" id="gh-arrow">◉</div><b id="gh-txt">WAIT</b><small id="gh-reason">GHOST AI Analyzing...</small></div>
 <div class="gh-bar"><div class="gh-bar-fill" id="gh-bar"></div></div>
@@ -121,27 +121,8 @@ let toggleEl=document.getElementById("gh-toggle");
 toggleEl.addEventListener("click",e=>{e.stopPropagation();paEnabled=!paEnabled;toggleEl.textContent=paEnabled?"PA ON":"PA OFF";toggleEl.className=paEnabled?"gh-toggle":"gh-toggle off";localStorage.setItem("ghost_pa_enabled", paEnabled?"1":"0");});
 let savedPA=localStorage.getItem("ghost_pa_enabled");if(savedPA==="0"){paEnabled=false;toggleEl.textContent="PA OFF";toggleEl.className="gh-toggle off";}
 let liveTog=document.getElementById("gh-live-toggle"); let liveLabel=document.getElementById("gh-live-label");
-let cvs=document.getElementById("gh-live-canvas");
-let ctx=cvs.getContext("2d");
-let knobX=liveMode?54:18; let targetX=knobX;
-function drawCapsule(){
-  ctx.clearRect(0,0,72,36);
-  ctx.beginPath(); ctx.moveTo(18,1); ctx.arcTo(71,1,71,35,17); ctx.arcTo(71,35,1,35,17); ctx.arcTo(1,35,1,1,17); ctx.arcTo(1,1,71,1,17); ctx.closePath();
-  let g=ctx.createLinearGradient(0,0,0,36);
-  if(liveMode){ g.addColorStop(0,"#4cd964"); g.addColorStop(1,"#2eb84f"); } else { g.addColorStop(0,"#ffffff"); g.addColorStop(1,"#d9d9d9"); }
-  ctx.fillStyle=g; ctx.fill();
-  ctx.beginPath(); ctx.moveTo(16,2); ctx.arcTo(66,2,66,14,6); ctx.arcTo(66,14,6,14,6); ctx.arcTo(6,14,6,2,6); ctx.arcTo(6,2,66,2,6); ctx.closePath();
-  let hg=ctx.createLinearGradient(0,2,0,14); hg.addColorStop(0,"rgba(255,255,255,.95)"); hg.addColorStop(1,"rgba(255,255,255,0)");
-  ctx.fillStyle=hg; ctx.fill();
-  knobX+=(targetX-knobX)*0.2;
-  let ng=ctx.createRadialGradient(knobX-4,12,2,knobX,18,14); ng.addColorStop(0,"#ffffff"); ng.addColorStop(1,"#d9d9d9");
-  ctx.beginPath(); ctx.arc(knobX,18,13,0,Math.PI*2); ctx.fillStyle=ng; ctx.fill();
-  ctx.beginPath(); ctx.arc(knobX-3,13,4,0,Math.PI*2); ctx.fillStyle="rgba(255,255,255,.9)"; ctx.fill();
-  if(Math.abs(targetX-knobX)>0.5) requestAnimationFrame(drawCapsule);
-}
-if(cvs){
-  cvs.addEventListener("click",e=>{ e.stopPropagation(); liveMode=!liveMode; targetX=liveMode?54:18; let ll=document.getElementById("gh-live-label"); if(ll) ll.textContent=liveMode?"LIVE":"SERVER"; localStorage.setItem("ghost_live_mode", liveMode?"1":"0"); lockedSignalId=""; lockedUntil=0; currentSignal=null; fetchSignal(); drawCapsule(); });
-  drawCapsule();
+let liveTog=document.getElementById("gh-live-toggle"); let liveLabel=document.getElementById("gh-live-label");
+if(liveTog){ let savedLive=localStorage.getItem("ghost_live_mode"); if(savedLive==="0"){ liveMode=false; liveTog.className="gh-capsule off"; if(liveLabel) liveLabel.textContent="SERVER"; } liveTog.addEventListener("click",e=>{ e.stopPropagation(); liveMode=!liveMode; liveTog.className=liveMode?"gh-capsule on":"gh-capsule off"; if(liveLabel) liveLabel.textContent=liveMode?"LIVE":"SERVER"; localStorage.setItem("ghost_live_mode", liveMode?"1":"0"); lockedSignalId=""; lockedUntil=0; currentSignal=null; fetchSignal(); }); }
 }
 document.getElementById("gh-close").addEventListener("click",e=>{e.stopPropagation(); if(window.__GHOST_STOP__) window.__GHOST_STOP__(); else { box.remove(); window.__GHOST_LOADED__=false; }}); 
 let isDrag=false,sx=0,sy=0,il=0,it=0;let hd=document.getElementById("gh-h");
