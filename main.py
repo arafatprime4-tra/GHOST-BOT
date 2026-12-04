@@ -243,12 +243,23 @@ def backup_tokens():
           let steps=['Look Front And Press Next','Now Look Right And Press Next','Now Look Left And Press Next','Now Look Up And Press Finish'];
           let i=0;
           document.getElementById('out').innerHTML=steps[0]+'<br><br><button onclick="nextStep()">Next</button>';
-window.nextStep=async()=>{
+          window.nextStep=async()=>{
+  // 1. Browser ei mukh ache kina - server er agei atkao
+  try{
+    let fd = new FaceDetector({fastMode:true});
+    let faces = await fd.detect(document.getElementById('v'));
+    if(!faces || faces.length==0){
+      document.getElementById('out').innerHTML = '✕ Face Mismatch - Mukh Paoa Jay Nai';
+      return;
+    }
+  }catch(e){
+    // FaceDetector support na thakle server e pathao
+  }
   let canvas = document.createElement('canvas');
   canvas.width=320; canvas.height=240;
   canvas.getContext('2d').drawImage(document.getElementById('v'),0,0,320,240);
   let liveImg = canvas.toDataURL('image/jpeg');
-  let r=await fetch('/api/verify_face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image: liveImg})});
+  let r = await fetch('/api/verify_face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image: liveImg})}); 
   let j = await r.json();
   if(!j.match){
     document.getElementById('out').innerHTML = '✕ Face Mismatch - Match: ' + (j.sim||0) + '%';
@@ -466,6 +477,17 @@ def api_admin_tokens():
           let i=0;
           document.getElementById('out').innerHTML=steps[0]+'<br><br><button onclick="nextStep()">Next</button>';
           window.nextStep=async()=>{
+  // 1. Browser ei mukh ache kina - server er agei atkao
+  try{
+    let fd = new FaceDetector({fastMode:true});
+    let faces = await fd.detect(document.getElementById('v'));
+    if(!faces || faces.length==0){
+      document.getElementById('out').innerHTML = '✕ Face Mismatch - Mukh Paoa Jay Nai';
+      return;
+    }
+  }catch(e){
+    // FaceDetector support na thakle server e pathao
+  }
   let canvas = document.createElement('canvas');
   canvas.width=320; canvas.height=240;
   canvas.getContext('2d').drawImage(document.getElementById('v'),0,0,320,240);
@@ -612,7 +634,7 @@ async def admin_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def myid(update: Update, context: ContextTypes.DEFAULT_TYPE):
     u = update.effective_user
     match = "☑︎ You Are The Admin - /start Panel Will Come" if u.id == ADMIN_ID else "🚫 You Are NOT Admin - ADMIN_ID Is Incorrect."
-    await update.message.reply_text(f"ⒾⒹ Your ID: <code>{u.id}</code>\n@{u.username or 'N/A'}\nADMIN_ID: <code>{ADMIN_ID}</code>\n\n{match}", parse_mode='HTML')
+    await update.message.reply_text(f"🆔️ Your ID: <code>{u.id}</code>\n@{u.username or 'N/A'}\nADMIN_ID: <code>{ADMIN_ID}</code>\n\n{match}", parse_mode='HTML')
 
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     text = update.message.text.strip()
@@ -627,7 +649,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             trader = str(u.get("trader_id", ""))
             uid = str(u.get("user_id", ""))
             uname = str(u.get("username") or "")
-            fname = str(u.get("first_name") or "")
+            fname = str(u.get("full_name") or "")
             if q == trader or q == uid:
                 matched.append(u)
             elif q_low and (q_low == uname.lower().lstrip("@") or q_low in uname.lower().lstrip("@") or q_low in fname.lower()):
@@ -644,7 +666,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             amount = u.get("amount", "0")
             status = u.get("status", "active")
             uname = u.get("username") or "-"
-            fname = u.get("first_name") or "-"
+            fname = u.get("full_name") or "-"
             token_short = u["token"][:8]
             txt_search += f"{idx+1}. ID:{trader} | User:{user_id} | Name:{fname} | @{uname} | ${amount} | {status} | {token_short}...\n"
             kb_search_res.append([
