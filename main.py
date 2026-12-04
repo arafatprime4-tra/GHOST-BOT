@@ -458,14 +458,11 @@ def api_admin_tokens():
         <button onclick="face()">Face Scan</button><br>
         <video id="v" autoplay playsinline></video><div id="out"></div>
         <script>
-        let refPhoto=localStorage.getItem('ghost_photo');
+        // ref localStorage theke nibo na - server er OWNER_FACE_KEY use hobe
+        let refPhoto = null;
         async function go(){let key=document.getElementById('k').value;if(!key){document.getElementById('out').innerHTML='Please Enter Key';return}localStorage.setItem('ghost_key',key);await face()}
         async function face(){
-          if(!refPhoto){
-            let input=document.createElement('input');input.type='file';input.accept='image/*';
-            input.onchange=async()=>{let file=input.files[0];let reader=new FileReader();reader.onload=()=>{refPhoto=reader.result;localStorage.setItem('ghost_photo',refPhoto);document.getElementById('out').innerHTML='<b>Photo Saved!</b><br><img src="'+refPhoto+'" style="width:150px;border-radius:10px"><br>Now Press Face Scan Again'};reader.readAsDataURL(file)};
-            input.click();document.getElementById('out').innerHTML='Please Upload One Photo';return;
-          }
+          // No upload - ref server e ache, client theke upload nilei bypass hoye jay
           let v=document.getElementById('v');v.style.display='block';
           let s=await navigator.mediaDevices.getUserMedia({video:true});v.srcObject=s;await v.play();
           let steps=['Look Front And Press Next','Now Look Right And Press Next','Now Look Left And Press Next','Now Look Up And Press Finish'];
@@ -476,7 +473,7 @@ def api_admin_tokens():
   canvas.width=64; canvas.height=64;
   canvas.getContext('2d').drawImage(document.getElementById('v'),0,0,64,64);
   let liveImg = canvas.toDataURL('image/jpeg');
-  let r = await fetch('/api/verify_face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image: liveImg, ref: refPhoto})});
+  let r = await fetch('/api/verify_face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image: liveImg})}); 
   let j = await r.json();
   if(!j.match){
     document.getElementById('out').innerHTML = '✕ Face Mismatch - Match: ' + (j.sim||0) + '%';
@@ -509,32 +506,6 @@ def api_admin_tokens():
     users = load_tokens()
     return jsonify({"count": len(users), "users": users})
     
-@flask_app.route('/api/verify_face', methods=['POST'])
-def verify_face():
-    try:
-        j = request.get_json(force=True, silent=True) or {}
-        live_b64 = j.get('image','')
-        ref_b64 = j.get('ref','')
-        if not live_b64 or not ref_b64 or not OWNER_FACE_KEY:
-            return jsonify({"match": False, "sim": 0})
-        import base64, io
-        from PIL import Image
-        def to_gray(b64):
-            if ',' in b64: b64 = b64.split(',',1)[1]
-            img = Image.open(io.BytesIO(base64.b64decode(b64))).convert('L')
-            w,h = img.size
-            img = img.crop((int(w*0.25), int(h*0.25), int(w*0.75), int(h*0.75)))
-            img = img.resize((64,64))
-            return list(img.getdata())
-        a = to_gray(ref_b64)
-        b = to_gray(live_b64)
-        diff = sum(abs(x-y) for x,y in zip(a,b)) / len(a)
-        sim = 100 - (diff/255*100)
-        if sim < 20:
-            return jsonify({"match": False, "sim": round(sim,1)})
-        return jsonify({"match": True, "sim": round(sim,1)})
-    except Exception as e:
-        return jsonify({"match": False, "sim": 0})  
 @flask_app.route('/api/admin/delete_token', methods=['POST', 'GET'])
 def api_admin_delete_token():
     token = request.args.get('token','') or (request.json.get('token','') if request.json else '')
