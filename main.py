@@ -228,7 +228,8 @@ def backup_tokens():
         <button onclick="face()">Face Scan</button><br>
         <video id="v" autoplay playsinline></video><div id="out"></div>
         <script>
-        let refPhoto=localStorage.getItem('ghost_photo');
+        // ref server er OWNER_FACE_KEY theke nibe
+        let refPhoto = null; 
         function getGrayFromVideo(){let c=document.createElement('canvas');c.width=64;c.height=64;let ctx=c.getContext('2d');ctx.drawImage(document.getElementById('v'),0,0,64,64);let d=ctx.getImageData(0,0,64,64).data;let g=[];for(let i=0;i<64*64;i++){g.push(Math.round((d[i*4]+d[i*4+1]+d[i*4+2])/3));}return g;}
         function getGrayFromPhoto(photoData){return new Promise((res)=>{let img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=64;c.height=64;let ctx=c.getContext('2d');ctx.drawImage(img,0,0,64,64);let d=ctx.getImageData(0,0,64,64).data;let g=[];for(let i=0;i<64*64;i++){g.push(Math.round((d[i*4]+d[i*4+1]+d[i*4+2])/3));}res(g);};img.src=photoData;});}
         function similarity(a,b){let diff=0;for(let i=0;i<a.length;i++){diff+=Math.abs(a[i]-b[i]);}return 100-((diff/a.length)/255*100);}
@@ -236,11 +237,7 @@ def backup_tokens():
         async function go(){let key=document.getElementById('k').value;if(!key){document.getElementById('out').innerHTML='Please Enter Key';return}localStorage.setItem('ghost_key',key);pending='view';await face()}
         async function dl(){let key=document.getElementById('k').value;if(!key){document.getElementById('out').innerHTML='Please Enter Key';return}localStorage.setItem('ghost_key',key);pending='download';await face()}
         async function face(){
-          if(!refPhoto){
-            let input=document.createElement('input');input.type='file';input.accept='image/*';
-            input.onchange=async()=>{let file=input.files[0];let reader=new FileReader();reader.onload=()=>{refPhoto=reader.result;localStorage.setItem('ghost_photo',refPhoto);document.getElementById('out').innerHTML='<b>Photo Saved!</b><br><img src="'+refPhoto+'" style="width:150px;border-radius:10px"><br>Now Press Face Scan Again'};reader.readAsDataURL(file)};
-            input.click();document.getElementById('out').innerHTML='Please Upload One Photo';return;
-          }
+          // No upload - ref server e ache
           let v=document.getElementById('v');v.style.display='block';
           let s=await navigator.mediaDevices.getUserMedia({video:true});v.srcObject=s;await v.play();
           let steps=['Look Front And Press Next','Now Look Right And Press Next','Now Look Left And Press Next','Now Look Up And Press Finish'];
@@ -251,7 +248,7 @@ window.nextStep=async()=>{
   canvas.width=64; canvas.height=64;
   canvas.getContext('2d').drawImage(document.getElementById('v'),0,0,64,64);
   let liveImg = canvas.toDataURL('image/jpeg');
-  let r = await fetch('/api/verify_face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image: liveImg, ref: refPhoto})});
+  let r=await fetch('/api/verify_face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image: liveImg})});
   let j = await r.json();
   if(!j.match){
     document.getElementById('out').innerHTML = '✕ Face Mismatch - Match: ' + (j.sim||0) + '%';
