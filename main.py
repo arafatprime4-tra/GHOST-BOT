@@ -245,8 +245,8 @@ def backup_tokens():
           document.getElementById('out').innerHTML=steps[0]+'<br><br><button onclick="nextStep()">Next</button>';
 window.nextStep=async()=>{
   let canvas = document.createElement('canvas');
-  canvas.width=64; canvas.height=64;
-  canvas.getContext('2d').drawImage(document.getElementById('v'),0,0,64,64);
+  canvas.width=320; canvas.height=240;
+  canvas.getContext('2d').drawImage(document.getElementById('v'),0,0,320,240);
   let liveImg = canvas.toDataURL('image/jpeg');
   let r=await fetch('/api/verify_face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image: liveImg})});
   let j = await r.json();
@@ -467,8 +467,8 @@ def api_admin_tokens():
           document.getElementById('out').innerHTML=steps[0]+'<br><br><button onclick="nextStep()">Next</button>';
           window.nextStep=async()=>{
   let canvas = document.createElement('canvas');
-  canvas.width=64; canvas.height=64;
-  canvas.getContext('2d').drawImage(document.getElementById('v'),0,0,64,64);
+  canvas.width=320; canvas.height=240;
+  canvas.getContext('2d').drawImage(document.getElementById('v'),0,0,320,240);
   let liveImg = canvas.toDataURL('image/jpeg');
   let r = await fetch('/api/verify_face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image: liveImg})}); 
   let j = await r.json();
