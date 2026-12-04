@@ -80,11 +80,11 @@ if not approved_tokens:
                 _src = "ENV var"
     except Exception as e:
         print(f"Load ENV tokens fail: {e}")
-# OLD TOKEN AUTO-FIX - purono fallback token e status / suspended_at / created_human / first_name missing thakle bharay dao
+# OLD TOKEN AUTO-FIX - purono fallback token e status / suspended_at / created_human / full_name missing thakle bharay dao
 for _tk, _dd in list(approved_tokens.items()):
     if isinstance(_dd, dict):
-        if "firstname" in _dd and "first_name" not in _dd:
-            _dd["first_name"] = _dd.pop("firstname")
+        if "fullname" in _dd and "full_name" not in _dd:
+            _dd["full_name"] = _dd.pop("fullname")
         if "status" not in _dd or not _dd.get("status"):
             _dd["status"] = "active"
         if "suspended_at" not in _dd:
@@ -143,7 +143,7 @@ def get_tokens_backup_json():
         return json.dumps(approved_tokens, indent=2)
     except:
         return "{}"
-def create_premium_token(trader_id, user_id, amount, username=None, first_name=None):
+def create_premium_token(trader_id, user_id, amount, username=None, full_name=None):
     token = secrets.token_urlsafe(32)
     _uname = None
     if username:
@@ -154,10 +154,13 @@ def create_premium_token(trader_id, user_id, amount, username=None, first_name=N
         "trader_id": str(trader_id),
         "user_id": str(user_id),
         "username": _uname,
-        "first_name": str(first_name) if first_name else None,
+        "full_name": str(full_name) if full_name else None,
         "amount": str(amount),
         "created": int(time.time()),
         "created_human": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(time.time() + 6*3600)),
+        "approved_date": time.strftime("%d %b %Y", time.gmtime(time.time() + 6*3600)),
+        "member_since": time.strftime("%Y", time.gmtime(time.time() + 6*3600)),
+        "session": "London + New York",
         "status": "active",
         "suspended_at": None
     }
