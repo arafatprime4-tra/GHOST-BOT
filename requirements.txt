@@ -3,3 +3,4 @@ Flask==2.3.3
 requests
 websocket-client
 Pillow 
+opencv-python-headless
