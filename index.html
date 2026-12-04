@@ -434,6 +434,117 @@ input:focus, select:focus {
 .center { text-align: center; }
 .cta { padding: 44px 24px; text-align: center; }
 
+/* Updated Liquid Glass Member Card Styles */
+.ghost-member-card {
+  padding: 22px;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(0, 212, 255, 0.22), transparent 48%),
+    radial-gradient(circle at 15% 15%, rgba(124, 58, 237, 0.18), transparent 45%),
+    linear-gradient(155deg, rgba(16, 32, 54, 0.78), rgba(8, 17, 32, 0.88));
+  border: 1px solid rgba(165, 235, 255, 0.28);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+    0 24px 50px rgba(0, 0, 0, 0.55);
+}
+.member-top-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.member-logo-box {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(165, 235, 255, 0.45);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+  background: rgba(5, 12, 24, 0.8);
+}
+.member-logo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.member-title-group h3 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+.member-approved-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  color: #30d158;
+  font-size: 14px;
+  font-weight: 600;
+}
+.member-rows-stack {
+  display: grid;
+  gap: 10px;
+}
+.member-data-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.member-data-row span {
+  color: rgba(226, 232, 240, 0.72);
+  font-size: 15px;
+  font-weight: 500;
+}
+.member-data-row strong {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: right;
+  word-break: break-word;
+}
+.member-status-box {
+  margin-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: rgba(255, 214, 10, 0.08);
+  border: 1px solid rgba(255, 214, 10, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.member-status-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+}
+.member-premium-pill {
+  background: #f5b82e;
+  color: #111827;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.6px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  box-shadow: 0 6px 18px rgba(245, 184, 46, 0.35);
+}
+
 /* 5 Instruction Glass Pills */
 .rule-item {
   position: relative;
@@ -629,6 +740,8 @@ footer {
   .navlinks.open { display: flex; }
   .nav > .primary { display: none; }
   .cards, .education-grid, .price-grid { grid-template-columns: 1fr; }
+  .member-title-group h3 { font-size: 20px; }
+  .member-data-row span, .member-data-row strong { font-size: 14px; }
 }
 </style>
 </head>
@@ -773,7 +886,7 @@ footer {
         <p class="section-intro">90% eka hare, amra chai apni 10% winner er moddhe thaken. Bot free, kintu sothik pothe.</p>
         <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
           <a class="btn premium" href="https://t.me/ghostfuturebot" target="_blank">Telegram Bot — GHOST PREMIUM</a>
-          <a class="btn primary" href="https://t.me/premierghos" target="_blank">→ Join Ghost Trader</a>
+          <a class="btn primary" href="https://t.me/premierghos" target="_blank">→ Join Premier Ghost</a>
         </div>
         <p style="margin-top:15px;font-size:12px;color:var(--muted)">Bot ta 1 jaigai thake na — drag kore move kora jay. 1 SSID diye sob market real price.</p>
       </div>
@@ -853,28 +966,70 @@ footer {
       <p class="section-intro">We Don't Sell Bot. We Give FREE To Our Referral Members!</p>
       <div class="price-grid">
         <div class="price-card lg-glass"><span class="real-tag">REAL SSID</span><h3>Free Premium</h3><div class="price">$0 — Lifetime</div><ul><li>1 SSID = All Market real price</li><li>Draggable bot — move anywhere</li><li>Real market analysis — jekono pair</li><li>Heart touching welcome + smart ID check</li><li>Congratulations with deposit info</li><li>Academy + Website + App Link</li></ul><a class="btn premium" href="https://qxbroker.com/en/sign-up/?lid=123456" target="_blank">Create QX Account — FREE</a></div>
-        <div class="price-card lg-glass" style="border-color:rgba(191,90,242,0.6)"><span class="real-tag">GHOST PREMIUM</span><h3>Approved Member</h3><div class="price">Approved Only</div><ul><li>Trader ID + Total Deposit info</li><li>Website — 1 Click Copy Bot</li><li>Academy Link — Sikhte Thakun</li><li>Signal Bot Bookmark — Draggable</li><li>App Link — Mobile</li><li>Channel + Admin Support</li></ul><a class="btn primary" href="https://t.me/Qx_ghost_bot" target="_blank">Telegram Bot — Get ID</a></div>
+        <div class="price-card lg-glass" style="border-color:rgba(191,90,242,0.6)"><span class="real-tag">GHOST PREMIUM</span><h3>Approved Member</h3><div class="price">Approved Only</div><ul><li>Trader ID + Total Deposit info</li><li>Website — 1 Click Copy Bot</li><li>Academy Link — Sikhte Thakun</li><li>Signal Bot Bookmark — Draggable</li><li>App Link — Mobile</li><li>Channel + Admin Support</li></ul><a class="btn primary" href="https://t.me/ghostfuturebot" target="_blank">Telegram Bot — Get ID</a></div>
       </div>
       <p style="font-size:12px;color:var(--muted);margin-top:15px">No Bot Gives 100% Win — Use 1% Risk. 1 SSID = All Market real price.</p>
     </div>
   </section>
 
+  <!-- UPDATED PROFILE MEMBER CARD SECTION -->
   <section class="content app-page" id="profilePage" data-page="profile" style="display:none">
     <div class="container">
-      <div class="app-yt-card lg-glass">
-        <div class="yt-head"><b>Profile - Premium Status</b><span style="background:rgba(48,209,88,0.85)">MEMBER</span></div>
-        <p style="color:var(--muted);font-size:13px">Approved link diye dhukle ekhane tomar Trader ID, Deposit, Status dekhabe. Normal link e lock dekhabe.</p>
-        <div id="profileInfo" style="margin-top:14px;display:grid;gap:10px">
-          <div class="stat" style="display:flex;justify-content:space-between"><span>Trader ID</span><b id="profileTraderId">-</b></div>
-          <div class="stat" style="display:flex;justify-content:space-between"><span>Deposit</span><b id="profileDeposit">-</b></div>
-          <div class="stat" style="display:flex;justify-content:space-between"><span>Status</span><b id="profileStatus" style="color:var(--green)">-</b></div>
+      <div class="ghost-member-card lg-glass">
+        <div class="member-top-row">
+          <div class="member-logo-box">
+            <img src="image_generation_content/12031617794469843751" alt="GHOST TRADER Logo">
+          </div>
+          <div class="member-title-group">
+            <h3>GHOST TRADER</h3>
+            <div class="member-approved-sub">
+              <span>✓</span>
+              <span id="memberApprovedBadge">Approved Member</span>
+            </div>
+          </div>
         </div>
-        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+
+        <div class="member-rows-stack">
+          <div class="member-data-row">
+            <span>Member Name</span>
+            <strong id="profileMemberName">-</strong>
+          </div>
+          <div class="member-data-row">
+            <span>Trader ID</span>
+            <strong id="profileTraderId">-</strong>
+          </div>
+          <div class="member-data-row">
+            <span>Approved Date</span>
+            <strong id="profileApprovedDate">-</strong>
+          </div>
+          <div class="member-data-row">
+            <span>Deposit</span>
+            <strong id="profileDeposit">-</strong>
+          </div>
+          <div class="member-data-row">
+            <span>Member since</span>
+            <strong id="profileMemberSince">-</strong>
+          </div>
+          <div class="member-data-row">
+            <span>Session</span>
+            <strong id="profileSession">-</strong>
+          </div>
+        </div>
+
+        <div class="member-status-box">
+          <div class="member-status-left">
+            <span>👑</span>
+            <span>Status</span>
+          </div>
+          <span class="member-premium-pill" id="profileStatus">PREMIUM</span>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
           <a class="btn premium" href="https://t.me/ghostfuturebot" target="_blank">Telegram Bot</a>
           <a class="btn" href="https://t.me/premierghos" target="_blank">Join Channel</a>
           <button class="btn" id="logoutBtn" onclick="localStorage.removeItem('ghost_premium_token'); window.location.href=window.location.origin+window.location.pathname; return false;">Logout - Locked Dekho</button>
         </div>
-        <p style="font-size:12px;color:var(--muted);margin-top:10px">Admin Tip: Premium link diye dhukar por normal link e gele ekhon lock dekhabe. Purono browser e jodi premium dekhay, ekbar Logout chap dao ba link er ?access= ongsho kete normal link e dhuko.</p>
+        <p style="font-size:12px;color:var(--muted);margin-top:12px">Admin Tip: Premium link diye dhukar por normal link e gele ekhon lock dekhabe. Purono browser e jodi premium dekhay, ekbar Logout chap dao ba link er ?access= ongsho kete normal link e dhuko.</p>
       </div>
     </div>
   </section>
@@ -1051,10 +1206,37 @@ if (_db) _db.addEventListener("click", async () => {
 setInterval(updateDashboard, 8000);
 setInterval(updateMarketWatch, 10000);
 
-// 7. Premium Gate Check
+// 7. Premium Gate & Dynamic Profile Card Hydration from Backend
 function getToken() {
   const params = new URLSearchParams(window.location.search);
   return params.get('access') || params.get('token') || params.get('premium') || params.get('id') || "";
+}
+
+function hydrateProfileCard(userData) {
+  const d = userData || {};
+  const nameVal = d.name || d.member_name || d.full_name || d.username || '-';
+  const idVal = d.trader_id || d.id || '-';
+  const approvedDateVal = d.approved_date || d.date || d.created_at || '-';
+  const amountVal = d.amount !== undefined && d.amount !== null ? '$' + d.amount : '-';
+  const sinceVal = d.member_since || d.since || '-';
+  const sessionVal = d.session || '-';
+  const statusVal = (d.status || 'PREMIUM').toUpperCase();
+
+  const nameEl = document.getElementById('profileMemberName');
+  const tidEl = document.getElementById('profileTraderId');
+  const dateEl = document.getElementById('profileApprovedDate');
+  const depEl = document.getElementById('profileDeposit');
+  const sinceEl = document.getElementById('profileMemberSince');
+  const sessEl = document.getElementById('profileSession');
+  const stEl = document.getElementById('profileStatus');
+
+  if (nameEl) nameEl.textContent = nameVal;
+  if (tidEl) tidEl.textContent = idVal;
+  if (dateEl) dateEl.textContent = approvedDateVal;
+  if (depEl) depEl.textContent = amountVal;
+  if (sinceEl) sinceEl.textContent = sinceVal;
+  if (sessEl) sessEl.textContent = sessionVal;
+  if (stEl) stEl.textContent = statusVal;
 }
 
 async function checkPremium() {
@@ -1074,11 +1256,10 @@ async function checkPremium() {
     if (j.valid) {
       body.classList.add('premium-unlocked');
       body.classList.remove('premium-locked');
+      const info = j.data || {};
       const b = document.getElementById('premiumBanner');
-      if (b) b.innerHTML = `PREMIUM UNLOCKED — ID ${j.data.trader_id} — Deposit $${j.data.amount} — Full Access`;
-      const tidEl = document.getElementById('profileTraderId'); if (tidEl) tidEl.textContent = j.data.trader_id || '-';
-      const depEl = document.getElementById('profileDeposit'); if (depEl) depEl.textContent = '$' + (j.data.amount || '0');
-      const stEl = document.getElementById('profileStatus'); if (stEl) stEl.textContent = 'PREMIUM APPROVED';
+      if (b) b.innerHTML = `PREMIUM UNLOCKED — ID ${info.trader_id || '-'} — Deposit $${info.amount ?? '0'} — Full Access`;
+      hydrateProfileCard(info);
     } else {
       body.classList.add('premium-locked');
       body.classList.remove('premium-unlocked');
