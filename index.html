@@ -461,7 +461,10 @@ input:focus, select:focus {
   flex-shrink: 0;
   border: 1.5px solid rgba(165, 235, 255, 0.45);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.5);
-  background: rgba(5, 12, 24, 0.8);
+  background: linear-gradient(145deg, #0b1c36, #132c52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .member-logo-box img {
   width: 100%;
@@ -977,8 +980,21 @@ footer {
     <div class="container">
       <div class="ghost-member-card lg-glass">
         <div class="member-top-row">
-          <div class="member-logo-box">
-            <img src="image_generation_content/12031617794469843751" alt="GHOST TRADER Logo">
+          <div class="member-logo-box" aria-label="GHOST TRADER Logo">
+            <img src="https://i.postimg.cc/Hk38J3s9/file-000000003edc8208a0aaf89b3df9ff4f.png" alt="GHOST TRADER Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <svg style="display:none;width:46px;height:46px;" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="ghostBodyGrad" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="65%" stop-color="#bae6fd"/>
+                  <stop offset="100%" stop-color="#38bdf8"/>
+                </linearGradient>
+              </defs>
+              <path d="M32 9C20.4 9 12 17.8 12 29.8V53L18.5 48.5L25 53L32 48L39 53L45.5 48.5L52 53V29.8C52 17.8 43.6 9 32 9Z" fill="url(#ghostBodyGrad)"/>
+              <circle cx="25.5" cy="28.5" r="3.6" fill="#071324"/>
+              <circle cx="38.5" cy="28.5" r="3.6" fill="#071324"/>
+              <ellipse cx="32" cy="36.5" rx="3.2" ry="4.5" fill="#071324"/>
+            </svg>
           </div>
           <div class="member-title-group">
             <h3>GHOST TRADER</h3>
@@ -1214,10 +1230,11 @@ function getToken() {
 
 function hydrateProfileCard(userData) {
   const d = userData || {};
-  const nameVal = d.name || d.member_name || d.full_name || d.username || '-';
+  const combinedName = [d.first_name, d.last_name].filter(Boolean).join(' ').trim();
+  const realName = d.full_name || d.first_name || combinedName || '-';
   const idVal = d.trader_id || d.id || '-';
-  const approvedDateVal = d.approved_date || d.date || d.created_at || '-';
-  const amountVal = d.amount !== undefined && d.amount !== null ? '$' + d.amount : '-';
+  const approvedDateVal = d.approved_date || d.approve_date || d.date || d.created_at || '-';
+  const amountVal = (d.amount !== undefined && d.amount !== null && d.amount !== '') ? '$' + d.amount : '-';
   const sinceVal = d.member_since || d.since || '-';
   const sessionVal = d.session || '-';
   const statusVal = (d.status || 'PREMIUM').toUpperCase();
@@ -1230,7 +1247,7 @@ function hydrateProfileCard(userData) {
   const sessEl = document.getElementById('profileSession');
   const stEl = document.getElementById('profileStatus');
 
-  if (nameEl) nameEl.textContent = nameVal;
+  if (nameEl) nameEl.textContent = realName;
   if (tidEl) tidEl.textContent = idVal;
   if (dateEl) dateEl.textContent = approvedDateVal;
   if (depEl) depEl.textContent = amountVal;
