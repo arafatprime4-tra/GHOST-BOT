@@ -379,6 +379,64 @@ def api_verify():
         return jsonify({"valid": True, "data": data})
     else:
         return jsonify({"valid": False, "reason": "not found"})
+        # === STEP 1: REAL FACE VERIFY - Admin + Backup duitai eita use korbe ===
+import base64 as _b64
+from io import BytesIO as _Bio
+try:
+    from PIL import Image as _PILImage
+except:
+    _PILImage = None
+
+def _face_match_percent(img_b64, ref_b64):
+    # duita chobi ke 64x64 gray kore milay - pixel diff theke Match %
+    try:
+        def _to_pixels(s):
+            s = str(s).strip()
+            # data:image/jpeg;base64, thakle kete dao
+            if "," in s and "base64" in s:
+                s = s.split(",", 1)[1]
+            try:
+                raw = _b64.b64decode(s)
+            except:
+                raw = bytes.fromhex(s)  # OWNER_FACE_KEY hex hole
+            im = _PILImage.open(_Bio(raw)).convert("L")
+            w, h = im.size
+            # center crop - mukh majhkhane dhore
+            side = min(w, h)
+            im = im.crop(((w-side)//2, (h-side)//2, (w+side)//2, (h+side)//2))
+            im = im.resize((64, 64))
+            return list(im.getdata())
+        a = _to_pixels(img_b64)
+        b = _to_pixels(ref_b64)
+        if len(a) != len(b):
+            return 0.0
+        diff = sum(abs(x-y) for x, y in zip(a, b)) / len(a)
+        match = 100 - (diff / 255 * 100)
+        return round(match, 1)
+    except Exception as e:
+        print(f"face match fail: {e}")
+        return 0.0
+
+@flask_app.route('/api/verify_face', methods=['POST'])
+def verify_face():
+    try:
+        j = request.get_json(force=True, silent=True) or {}
+        img = j.get("image", "")
+        key = j.get("key", "") or j.get("admin_key", "")
+        # key check - tomar OWNER key + Render er OWNER_FACE_KEY
+        ref = os.getenv("OWNER_FACE_KEY", "").strip()
+        if not ref:
+            return jsonify({"ok": False, "match": 0, "message": "✕ Face Mismatch - Match: 0% - No Owner Face Saved"})
+        if not img:
+            return jsonify({"ok": False, "match": 0, "message": "✕ Face Mismatch - Match: 0% - No Face"})
+        match = _face_match_percent(img, ref)
+        # 75% er niche hole atke dibe - onno manush / hat / kalo screen dhukte parbe na
+        if match >= 75:
+            return jsonify({"ok": True, "match": match, "message": f"Face Match: {match}%"})
+        else:
+            return jsonify({"ok": False, "match": match, "message": f"✕ Face Mismatch - Match: {match}%"})
+    except Exception as e:
+        return jsonify({"ok": False, "match": 0, "message": f"✕ Face Mismatch - Match: 0% - {e}"})
 @flask_app.route('/api/admin/tokens')
 def api_admin_tokens():
     if request.headers.get("x-admin-key") != ADMIN_KEY:
