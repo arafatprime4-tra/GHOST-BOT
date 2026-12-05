@@ -206,427 +206,128 @@ ADMIN_KEY = os.getenv("ADMIN_KEY")
 FACE_KEY = os.getenv("FACE_KEY")
 
 # STABLE: Backup / Restore - flask_app er PORE define korte hobe, nahole NameError: app is not defined
-# Backup - Admin er moto CLEAR. BACKUP_KEY na, ADMIN_KEY diyei check - karon ADMIN_KEY e Render e set ache.
 @flask_app.route("/api/backup-tokens", methods=["GET"])
 def backup_tokens():
-    if request.headers.get("x-admin-key") != ADMIN_KEY:
-        return """<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Backup Tokens — Liquid Glass Vault</title>
-<link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Black+Ops+One&family=Archivo:wght@700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    if request.headers.get("x-admin-key") != BACKUP_KEY:
+        return """
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backup Tokens - GHOST</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{
-  --lg-surface:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 52%,rgba(255,255,255,.08));
-  --lg-border:rgba(255,255,255,.24);
-  --lg-spec-top:rgba(255,255,255,.55);
-  --lg-spec-bot:rgba(255,255,255,.15);
-  --lg-gold-tint:linear-gradient(145deg,rgba(255,214,10,.26),rgba(255,159,10,.08) 55%,rgba(255,214,10,.18));
-  --lg-gold-border:rgba(255,214,10,.48);
-  --water-spring:cubic-bezier(.22,1.68,.36,1);
-  --water-glide:cubic-bezier(.16,1,.3,1);
-}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{
-  min-height:100vh;color:#fff;padding:16px 14px 44px;
-  font-family:"Archivo",sans-serif;background:#040811;overflow-x:hidden;
-  -webkit-font-smoothing:antialiased;
-}
-.mesh{
-  position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:
-    radial-gradient(700px 500px at 0% 0%,rgba(255,214,10,.24) 0%,transparent 58%),
-    radial-gradient(700px 500px at 100% 0%,rgba(48,209,88,.22) 0%,transparent 58%),
-    radial-gradient(800px 600px at 50% 110%,rgba(0,199,190,.24) 0%,transparent 62%),
-    #040811;
-}
-.orb{position:absolute;border-radius:50%;filter:blur(85px);opacity:.48;pointer-events:none}
-.o1{width:300px;height:300px;left:-80px;top:-40px;background:rgba(255,214,10,.55);animation:f1 12s ease-in-out infinite alternate}
-.o2{width:280px;height:280px;right:-70px;top:140px;background:rgba(48,209,88,.45);animation:f2 14s ease-in-out infinite alternate}
-.o3{width:340px;height:340px;left:50%;bottom:-140px;transform:translateX(-50%);background:rgba(0,199,190,.5);animation:f1 16s ease-in-out infinite alternate-reverse}
-@keyframes f1{to{transform:translate(25px,30px) scale(1.08)}}
-@keyframes f2{to{transform:translate(-25px,25px) scale(.95)}}
-.container{max-width:520px;margin:0 auto;position:relative;z-index:1}
-.glass{
-  position:relative;
-  background:var(--lg-surface);
-  backdrop-filter:blur(32px) saturate(210%) brightness(1.06);
-  -webkit-backdrop-filter:blur(32px) saturate(210%) brightness(1.06);
-  border:1px solid var(--lg-border);
-  border-radius:26px;
-  box-shadow:
-    inset 0 1.5px 1px var(--lg-spec-top),
-    inset 0 -1px 1px var(--lg-spec-bot),
-    0 22px 48px rgba(0,0,0,.48);
-  overflow:hidden;
-  transition:transform .52s var(--water-spring),border-color .35s;
-}
-.glass::before{
-  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
-  background:radial-gradient(260px circle at var(--x,50%) var(--y,0%),rgba(255,255,255,.24),transparent 72%);
-  opacity:0;transition:opacity .35s;
-}
-.glass:hover::before{opacity:1}
-.glass>*{position:relative;z-index:3}
-.stencil{font-family:"Saira Stencil One",sans-serif;letter-spacing:1px;text-transform:uppercase}
-.stencil-bold{font-family:"Black Ops One",sans-serif;letter-spacing:1px;text-transform:uppercase}
-.mono{font-family:"JetBrains Mono",monospace}
-.top-bar{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 16px}
-.logo{font-family:"Black Ops One",sans-serif;font-size:21px;letter-spacing:.6px}
-.logo span{color:#FFD60A;text-shadow:0 0 18px rgba(255,214,10,.45)}
-.badge{
-  background:var(--lg-gold-tint);
-  backdrop-filter:blur(24px) saturate(200%);
-  -webkit-backdrop-filter:blur(24px) saturate(200%);
-  border:1px solid var(--lg-gold-border);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 18px rgba(0,0,0,.35);
-  color:#FFE875;padding:7px 14px;border-radius:100px;
-  font-family:"Saira Stencil One",sans-serif;font-size:11px;letter-spacing:1.2px;
-}
-.main{padding:26px 20px 22px;text-align:center}
-.main h1{font-size:38px;line-height:.96;text-shadow:0 2px 24px rgba(0,0,0,.45)}
-.main h1 span{color:transparent;-webkit-text-stroke:1.5px #FFD60A}
-.sub{
-  margin:14px 0 20px;font-family:"Saira Stencil One",sans-serif;
-  font-size:12px;letter-spacing:1.5px;color:rgba(255,255,255,.72);
-}
-input{
-  width:100%;padding:16px 18px;border-radius:100px;outline:none;text-align:center;
-  font-family:"Archivo",sans-serif;font-size:15px;font-weight:800;color:#fff;letter-spacing:2px;
-  background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02));
-  border:1px solid rgba(255,255,255,.26);
-  backdrop-filter:blur(24px) saturate(190%);
-  -webkit-backdrop-filter:blur(24px) saturate(190%);
-  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.35),inset 0 -1px 1px rgba(255,255,255,.1);
-  transition:border-color .3s,box-shadow .3s,transform .45s var(--water-spring);
-}
-input::placeholder{color:rgba(255,255,255,.45)}
-input:focus{
-  border-color:rgba(255,214,10,.65);
-  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.5),0 0 0 4px rgba(255,214,10,.14);
-}
-.btn-row{display:flex;gap:10px;margin-top:14px}
-.btn,.small-btn,.download-all{
-  position:relative;overflow:hidden;cursor:pointer;
-  will-change:transform,box-shadow,filter;
-  transition:
-    transform .58s var(--water-spring),
-    box-shadow .42s var(--water-glide),
-    border-color .35s ease,
-    filter .35s ease;
-}
-.btn::after,.small-btn::after,.download-all::after{
-  content:'';position:absolute;top:-50%;left:-75%;width:55%;height:200%;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.34),transparent);
-  transform:rotate(24deg);pointer-events:none;opacity:0;
-  transition:left .75s var(--water-glide),opacity .3s;
-}
-.btn:hover::after,.small-btn:hover::after,.download-all:hover::after{
-  left:135%;opacity:1;
-}
-.btn{
-  flex:1;padding:15px 12px;border-radius:100px;
-  font-family:"Saira Stencil One",sans-serif;font-size:13.5px;letter-spacing:1px;
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  backdrop-filter:blur(30px) saturate(215%) brightness(1.08);
-  -webkit-backdrop-filter:blur(30px) saturate(215%) brightness(1.08);
-}
-.btn:hover{transform:translateY(-2.5px) scale(1.015)}
-.btn:active,.btn.water-press{
-  transform:scaleX(1.055) scaleY(.905);
-  filter:brightness(1.16) saturate(1.25);
-  box-shadow:
-    inset 0 2px 6px rgba(255,255,255,.65),
-    inset 0 -2px 6px rgba(255,255,255,.25),
-    0 4px 14px rgba(0,0,0,.3);
-}
-.btn-gold{
-  background:var(--lg-gold-tint);
-  border:1px solid var(--lg-gold-border);
-  color:#FFE875;
-  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,214,10,.2),0 10px 24px rgba(0,0,0,.38);
-}
-.btn-glass{
-  background:linear-gradient(165deg,rgba(255,255,255,.15),rgba(255,255,255,.04));
-  border:1px solid rgba(255,255,255,.32);
-  color:#fff;
-  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.5),inset 0 -1px 1px rgba(255,255,255,.15),0 10px 24px rgba(0,0,0,.35);
-}
-.water-drop{
-  position:absolute;width:26px;height:26px;border-radius:50%;pointer-events:none;
-  transform:translate(-50%,-50%) scale(.15);
-  background:radial-gradient(circle,rgba(255,255,255,.78) 0%,rgba(255,255,255,.26) 38%,rgba(125,211,252,.18) 62%,transparent 80%);
-  box-shadow:0 0 14px rgba(255,255,255,.55),inset 0 0 8px rgba(255,255,255,.8);
-  animation:waterSpread .88s var(--water-glide) forwards;z-index:20;
-}
-.water-ring{
-  position:absolute;width:24px;height:24px;border-radius:50%;pointer-events:none;
-  transform:translate(-50%,-50%) scale(.25);
-  border:1.5px solid rgba(255,255,255,.72);
-  box-shadow:0 0 10px rgba(255,255,255,.35);
-  animation:ringWave 1.05s var(--water-glide) forwards;z-index:19;
-}
-@keyframes waterSpread{
-  0%{opacity:.95;transform:translate(-50%,-50%) scale(.18) scaleX(1.1) scaleY(.9)}
-  42%{opacity:.78;transform:translate(-50%,-50%) scale(4.4) scaleX(.94) scaleY(1.06)}
-  100%{opacity:0;transform:translate(-50%,-50%) scale(8.2)}
-}
-@keyframes ringWave{
-  0%{opacity:.85;transform:translate(-50%,-50%) scale(.2)}
-  55%{opacity:.45;transform:translate(-50%,-50%) scale(5.6) scaleX(1.04) scaleY(.96)}
-  100%{opacity:0;transform:translate(-50%,-50%) scale(9.4)}
-}
-.camera{margin-top:14px;padding:12px;border-radius:20px;display:none;border-color:rgba(255,255,255,.28)}
-.camera.show{display:block}
-.cam-head{display:flex;justify-content:space-between;padding:2px 4px 8px}
-.cam-head span{font-family:"Saira Stencil One",sans-serif;font-size:11px;letter-spacing:1px;color:rgba(255,255,255,.78)}
-video{width:100%;height:200px;object-fit:cover;border-radius:15px;background:rgba(0,0,0,.45)}
-.scan-line{position:absolute;left:16px;right:16px;height:2px;background:#FFD60A;box-shadow:0 0 14px #FFD60A;z-index:4;animation:scan 2s ease-in-out infinite alternate}
-@keyframes scan{from{top:52px}to{top:210px}}
-.download-all{
-  margin:18px 0 4px;padding:16px;border-radius:22px;text-align:center;
-  background:var(--lg-gold-tint);
-  border:1px solid var(--lg-gold-border);
-  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.45),0 14px 32px rgba(0,0,0,.4);
-  display:flex;align-items:center;justify-content:center;gap:12px;
-}
-.download-all:hover{transform:translateY(-2px) scale(1.01)}
-.download-all:active,.download-all.water-press{
-  transform:scaleX(1.03) scaleY(.93);
-  filter:brightness(1.14);
-}
-.download-all .icon{
-  width:42px;height:42px;min-width:42px;border-radius:50%;
-  background:rgba(255,214,10,.22);border:1px solid rgba(255,214,10,.55);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
-  display:flex;align-items:center;justify-content:center;
-}
-.download-all b{font-family:"Black Ops One",sans-serif;font-size:16px;letter-spacing:1px;color:#FFD60A;display:block;text-align:left}
-.download-all p{font-family:"JetBrains Mono",monospace;font-size:11px;color:rgba(255,255,255,.68);margin-top:4px;text-align:left}
-.backup-info{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
-.box{padding:16px;text-align:center;border-radius:22px}
-.box b{font-size:20px;display:block}
-.box span{font-family:"Saira Stencil One",sans-serif;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,.65)}
-.progress{height:6px;background:rgba(255,255,255,.12);border-radius:100px;overflow:hidden;margin-top:10px}
-.progress div{height:100%;width:92%;background:linear-gradient(90deg,#FFD60A,#30D158);border-radius:100px}
-.b-card{padding:18px;margin-bottom:14px}
-.b-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
-.b-top h3{font-family:"Saira Stencil One",sans-serif;font-size:17px;letter-spacing:.6px}
-.b-top .file{font-family:"JetBrains Mono",monospace;font-size:11px;color:#FFD60A;margin-top:4px}
-.b-top .date{font-family:"JetBrains Mono",monospace;font-size:11px;color:rgba(255,255,255,.68);text-align:right;line-height:1.5}
-.json-stream{
-  background:rgba(0,0,0,.34);
-  border:1px solid rgba(255,255,255,.14);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
-  border-radius:18px;
-  padding:14px 16px;
-  margin-bottom:14px;
-  font-family:"JetBrains Mono",monospace;
-  font-size:12.5px;
-  line-height:1.75;
-  overflow-x:auto;
-  white-space:pre;
-  color:rgba(255,255,255,.88);
-}
-.j-brace{color:rgba(255,255,255,.5)}
-.j-key{color:#5AC8FA}
-.j-str{color:#FFE875}
-.j-num{color:#BF5AF2}
-.j-ok{color:#30D158}
-.b-actions{display:flex;gap:8px}
-.small-btn{
-  flex:1;padding:11px;border-radius:16px;
-  font-family:"Saira Stencil One",sans-serif;font-size:12px;letter-spacing:1px;
-  display:flex;align-items:center;justify-content:center;gap:6px;
-  backdrop-filter:blur(26px) saturate(210%);
-  -webkit-backdrop-filter:blur(26px) saturate(210%);
-}
-.small-btn:hover{transform:translateY(-2px) scale(1.02)}
-.small-btn:active,.small-btn.water-press{
-  transform:scaleX(1.06) scaleY(.89);
-  filter:brightness(1.18);
-  box-shadow:inset 0 2px 5px rgba(255,255,255,.65),0 3px 10px rgba(0,0,0,.28);
-}
-.small-btn.gold{
-  background:var(--lg-gold-tint);
-  border:1px solid var(--lg-gold-border);
-  color:#FFE875;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.45);
-}
-.small-btn.glass{
-  background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03));
-  border:1px solid rgba(255,255,255,.28);
-  color:#fff;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.4);
-}
-.footer{text-align:center;color:rgba(255,255,255,.45);font-size:10px;letter-spacing:2px;margin-top:18px;font-family:"Saira Stencil One",sans-serif}
-#msg{margin-top:12px;font-family:"JetBrains Mono",monospace;font-size:12px;color:#FFE875;text-align:center;min-height:18px}
-</style>
-</head>
-<body>
-<div class="mesh"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
-<div class="container">
-  <div class="top-bar"><div class="logo">BACKUP<span> • VAULT</span></div><div class="badge">★ PREMIUM</div></div>
-  <div class="glass main">
-    <h1 class="stencil-bold">WELCOME<br><span>OWNER</span></h1>
-    <p class="sub">ENTER THE KEY, YOU CAN SEE BACKUP TOKEN</p>
-    <input type="password" id="k" placeholder="••••••••••••••••">
-    <div class="btn-row">
-      <button class="btn btn-gold" onclick="go()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFE875" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg>
-        SHOW BACKUP
-      </button>
-      <button class="btn btn-glass" onclick="face()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
-        FACE SCAN
-      </button>
-    </div>
-    <video id="v" autoplay playsinline muted style="width:100%;max-width:320px;display:none;border-radius:20px;margin:14px auto 10px;border:1px solid rgba(255,255,255,0.3);position:relative;z-index:3"></video>
-    <div id="distBox" style="margin:10px 0;padding:10px 14px;border-radius:100px;background:rgba(0,0,0,0.28);border:0.5px solid rgba(255,255,255,0.22);font-family:Archivo,sans-serif;font-size:14px;font-weight:800;letter-spacing:1px;position:relative;z-index:3;display:none"></div>
-    <div id="out" style="margin:10px 0;font-family:Archivo,sans-serif;font-size:15px;font-weight:700;position:relative;z-index:3;word-break:break-all"></div>
-    <button id="nextBtn" onclick="nextStep()" style="display:none;margin:12px auto;padding:15px 45px;font-size:18px;background:#fff;color:#000;border:none;cursor:pointer;border-radius:100px;font-family:\'Saira Stencil One\',sans-serif;letter-spacing:1px;position:relative;z-index:3">Next ➜</button>
-    <div id="msg"></div>
-  </div>
-  <div class="glass download-all" onclick="downloadAll()">
-    <div class="icon">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFD60A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-    </div>
-    <div>
-      <b>DOWNLOAD ALL BACKUP</b>
-      <p id="dlInfo">Face Verify kore Download koro</p>
-    </div>
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFD60A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-left:auto"><polyline points="9 18 15 12 9 6"/></svg>
-  </div>
-  <div class="backup-info">
-    <div class="glass box"><b id="totalCount">-- BACKUPS</b><span>TOTAL FILES</span><div class="progress"><div></div></div></div>
-    <div class="glass box"><b>100% SAFE</b><span>STORAGE</span><div class="progress"><div style="width:100%"></div></div></div>
-  </div>
-  <div id="tokenList"></div>
-  <p class="footer">BACKUP TOKENS • PREMIUM VAULT • 100% SAFE</p>
+body{font-family:'Inter',sans-serif;color:#fff;min-height:100vh;background:#050816;overflow-x:hidden}
+.mesh{position:fixed;inset:0;z-index:0;background:radial-gradient(600px 400px at 10% 5%,rgba(59,130,246,.6),transparent 60%),radial-gradient(700px 500px at 90% 15%,rgba(139,92,246,.5),transparent 60%),radial-gradient(600px 500px at 50% 95%,rgba(34,211,238,.45),transparent 60%)}
+.wrap{position:relative;z-index:1;max-width:560px;margin:auto;padding:18px 14px 60px}
+h1{font-family:'Black Ops One';font-size:30px;text-align:center;margin:8px 0 18px;letter-spacing:1px}
+.glass{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:26px;backdrop-filter:blur(32px) saturate(210%);-webkit-backdrop-filter:blur(32px) saturate(210%);box-shadow:0 20px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4);position:relative;overflow:hidden}
+.key{width:100%;padding:16px 18px;border-radius:20px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.09);color:#fff;font-size:15px;outline:none}
+.key::placeholder{color:rgba(255,255,255,.45)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{position:relative;overflow:hidden;flex:1;min-width:110px;padding:14px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:linear-gradient(135deg,rgba(255,255,255,.32),rgba(255,255,255,.08));color:#fff;font-weight:800;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;backdrop-filter:blur(32px) saturate(210%);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.btn:hover{transform:translateY(-3px) scale(1.03)}
+.btn:active{transform:scale(.88) translateY(2px)}
+.btn svg{width:18px;height:18px;flex-shrink:0}
+.btn-download{flex:1 1 100%;margin-top:12px;padding:17px;background:linear-gradient(135deg,#2563eb,#06b6d4 55%,#22d3ee);border:1px solid rgba(255,255,255,.5);font-size:15px}
+.card{padding:18px;margin-top:16px}
+.head{display:flex;gap:12px;align-items:center}
+.avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:18px;background:linear-gradient(135deg,#6366f1,#22d3ee);border:1px solid rgba(255,255,255,.4);flex-shrink:0}
+.head b{font-size:15px}.head small{color:rgba(255,255,255,.65);display:block;margin-top:2px;font-size:12px}
+.badge{margin-left:auto;font-size:11px;font-weight:800;color:#052e16;background:#86efac;padding:6px 10px;border-radius:999px;display:flex;gap:5px;align-items:center;white-space:nowrap}
+.badge svg{width:13px;height:13px}
+.meta{margin:12px 0;display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:11px;padding:6px 9px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);display:flex;gap:5px;align-items:center}
+.pill svg{width:13px;height:13px}
+pre{font-size:12px;line-height:1.65;white-space:pre-wrap;word-break:break-all;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;max-height:240px;overflow:auto}
+.k{color:#7dd3fc}.s{color:#86efac}.n{color:#fbbf24}.b{color:#f472b6}
+.mini{display:flex;gap:8px;margin-top:12px}.mini .btn{padding:10px 8px;font-size:12px;min-width:0}
+.ripple{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.8),transparent 70%);transform:scale(0);animation:rip .7s forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(3);opacity:0}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);opacity:0;transition:.35s cubic-bezier(.34,1.56,.64,1);padding:12px 18px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(32px) saturate(210%);font-size:13px;font-weight:700;z-index:99;display:flex;gap:8px;align-items:center}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast svg{width:16px;height:16px}
+video{width:100%;max-width:360px;display:none;border-radius:20px;margin:14px auto;border:1px solid rgba(255,255,255,.3)}
+#distBox{display:none;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);border-radius:16px;padding:10px;margin:10px auto;max-width:360px;text-align:center;font-size:14px}
+#out{text-align:center;margin:10px 0;font-size:14px;min-height:20px}
+#nextBtn{display:none;margin:12px auto;padding:14px 44px;font-size:16px}
+</style></head><body><div class="mesh"></div><div class="wrap">
+<h1>Backup Tokens</h1>
+<input class="key" id="keyInput" type="password" placeholder="Enter Key">
+<div class="btn-row">
+  <button class="btn" onclick="go('view',event)"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Show Backup</button>
+  <button class="btn" onclick="go('view',event)"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3"/></svg>Face Scan</button>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<button class="btn btn-download" onclick="go('download',event)"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download Backup</button>
+<video id="v" autoplay playsinline></video><div id="distBox"></div><div id="out"></div><button class="btn" id="nextBtn" onclick="nextStep()">Next</button>
+<div id="list"></div>
+</div><div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
 <script>
-let modelsLoaded=false;
-let distTimer=null;
-async function loadModels(){
-  if(modelsLoaded) return;
-  const URI='https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights/';
-  await faceapi.nets.ssdMobilenetv1.loadFromUri(URI);
-  await faceapi.nets.faceLandmark68Net.loadFromUri(URI);
-  await faceapi.nets.faceRecognitionNet.loadFromUri(URI);
-  modelsLoaded=true;
-}
-async function go(){
-  let key=document.getElementById('k').value;
-  if(!key){document.getElementById('out').innerHTML='Please Enter Key';return}
-  localStorage.setItem('ghost_key',key);
-  await face();
-}
+let tokens=[];let pending='view';let modelsLoaded=false;
+async function loadModels(){ if(modelsLoaded) return; await faceapi.nets.ssdMobilenetv1.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model'); await faceapi.nets.faceLandmark68Net.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model'); await faceapi.nets.faceRecognitionNet.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model'); modelsLoaded=true; }
+async function go(mode,e){ let key=document.getElementById('keyInput').value; if(!key){ toastMsg('Please Enter Key'); return; } localStorage.setItem('ghost_key',key); pending=mode; await face(); }
 async function face(){
-  document.getElementById('tokenList').innerHTML='';
-  document.getElementById('totalCount').innerText='0';
-  document.getElementById('out').innerHTML='Model Load Hocche...';
-  await loadModels();
-  let v=document.getElementById('v');v.style.display='block';
-  let s=await navigator.mediaDevices.getUserMedia({video:true});v.srcObject=s;await v.play();
+  document.getElementById('out').innerHTML='Model Load Hocche...'; await loadModels();
+  let v=document.getElementById('v'); v.style.display='block'; document.getElementById('distBox').style.display='block';
+  let s=await navigator.mediaDevices.getUserMedia({video:true}); v.srcObject=s; await v.play();
   let steps=['Look Front And Press Next','Now Look Right And Press Next','Now Look Left And Press Next','Now Look Up And Press Finish'];
   let i=0;
-  document.getElementById('distBox').style.display='block';
-  if(distTimer) clearInterval(distTimer);
-  distTimer=setInterval(async()=>{
-    try{
-      let d=await faceapi.detectSingleFace(v);
-      if(!d){document.getElementById('distBox').innerHTML='Mukh Paoa Jay Nai';return;}
-      let ratio=d.box.width/(v.videoWidth||320);
-      let distCm=Math.round(55*(0.35/ratio));
-      let label=ratio<0.25?'Too Far - Aro Kache Aso':ratio>0.55?'Too Close - Ektu Dure Jao':'Perfect';
-      document.getElementById('distBox').innerHTML='Distance: ~'+distCm+'cm - '+label;
-    }catch(e){}
-  },800);
-  document.getElementById('out').innerHTML=steps[0];
-  document.getElementById('nextBtn').style.display='inline-block';
+  let distTimer=setInterval(async()=>{ try{ let d=await faceapi.detectSingleFace(v); if(!d){document.getElementById('distBox').innerHTML='Face Not Found';return;} let ratio=d.box.width/(v.videoWidth||320); let distCm=Math.round(55*(0.35/ratio)); let label=ratio<0.25?'Too Far - Aro Kache Aso':ratio>0.55?'Too Close - Ektu Dure Jao':'Perfect'; document.getElementById('distBox').innerHTML='Distance: ~'+distCm+'cm - '+label; }catch(e){} },800);
+  document.getElementById('out').innerHTML=steps[0]; document.getElementById('nextBtn').style.display='flex';
   window.nextStep=async()=>{
     let det=await faceapi.detectSingleFace(v).withFaceLandmarks().withFaceDescriptor();
-    if(!det){document.getElementById('out').innerHTML='✕ Face Mismatch - Mukh Paoa Jay Nai';return;}
+    if(!det){ document.getElementById('out').innerHTML='Face Mismatch - Face Not Found'; return; }
     let descriptor=Array.from(det.descriptor);
     let r=await fetch('/api/verify_face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({descriptor:descriptor})});
     let j=await r.json();
-    if(!j.match){document.getElementById('out').innerHTML='✕ Face Mismatch - Match: '+(j.sim||0)+'%';return;}
+    if(!j.match){ document.getElementById('out').innerHTML='Face Mismatch - Match: '+(j.sim||0)+'%'; return; }
     i++;
-    if(i<steps.length){document.getElementById('out').innerHTML='✓ Match: '+j.sim+'% - '+steps[i];}
+    if(i<steps.length){ document.getElementById('out').innerHTML=steps[i]; }
     else{
-      clearInterval(distTimer);document.getElementById('distBox').style.display='none';
-      s.getTracks().forEach(t=>t.stop());v.style.display='none';
-      document.getElementById('nextBtn').style.display='none';
-      document.getElementById('out').innerHTML='<b>Liveness OK!</b><br>Loading Backup...';
+      clearInterval(distTimer); document.getElementById('distBox').style.display='none';
+      s.getTracks().forEach(t=>t.stop()); v.style.display='none'; document.getElementById('nextBtn').style.display='none';
+      document.getElementById('out').innerHTML='Liveness OK - Loading Backup...';
       setTimeout(async()=>{
-        let key=localStorage.getItem('ghost_key')||document.getElementById('k').value;
-        let r=await fetch('/api/backup-tokens',{headers:{'x-admin-key':key}});
-        let j=await r.json();show(j);
+        let key=localStorage.getItem('ghost_key')||document.getElementById('keyInput').value;
+        let r2=await fetch('/api/backup-tokens',{headers:{'x-admin-key':key}});
+        let txt=await r2.text();
+        if(txt.trim().startsWith('<')){ document.getElementById('out').innerHTML='Key Bhul!'; return; }
+        let data=JSON.parse(txt);
+        let arr=Array.isArray(data)?data:Object.entries(data).map(([k,v])=>({key:k,...v}));
+        tokens=arr;
+        if(pending==='download'){
+          let b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}); let a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='approved_tokens_backup.json'; a.click();
+          document.getElementById('out').innerHTML='Download Started!'; toastMsg('All Backup Downloaded');
+        } else { render(); document.getElementById('out').innerHTML=''; toastMsg('Backup Shown - '+tokens.length+' Tokens'); }
       },500);
     }
   };
 }
-function show(j){
-  let users=j.users||j.tokens||(Array.isArray(j)?j:Object.values(j));
-  if(!users||!users.length){document.getElementById('out').innerHTML='No Backup';return}
-  document.getElementById('out').innerHTML='✓ Liveness OK - Backup Loaded';
-  document.getElementById('totalCount').innerText=(j.count||users.length)+' BACKUPS';
-  document.getElementById('dlInfo').textContent=(j.count||users.length)+' files • Backup Loaded';
-  let list=document.getElementById('tokenList');list.innerHTML='';
-  users.forEach(u=>{
-    let name=(u.first_name||u.name||'USER').toUpperCase();
-    let tid=u.trader_id||'-'; let uid=u.user_id||'-'; let un=u.username||'-'; let am=u.amount||'$0';
-    let c=document.createElement('div');c.className='glass b-card';
-    c.innerHTML='<div class="b-top"><div><h3>'+name+' — BACKUP</h3><div class="file">backup_'+tid+'.json</div></div><div class="date">'+(u.created_human||'')+'</div></div>'
-      +'<div class="json-stream">{\n  "trader_id": '+tid+',\n  "user_id": '+uid+',\n  "name": "'+name+'",\n  "username": "'+un+'",\n  "amount": "'+am+'",\n  "status": "● SAVED"\n}</div>'
-      +'<div class="b-actions"><button class="small-btn gold" onclick="downloadOne(this)">DOWNLOAD</button><button class="small-btn glass">RESTORE</button><button class="small-btn glass" onclick="copyJson(this)">COPY</button></div>';
-    list.appendChild(c);
-  });
+const ICON_USER='<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+const ICON_WALLET='<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>';
+const ICON_CAL='<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+const ICON_COPY='<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const ICON_RE='<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>';
+const ICON_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#052e16" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
+function render(){
+  if(!tokens.length){ document.getElementById('list').innerHTML=''; return; }
+  document.getElementById('list').innerHTML=tokens.map((t,i)=>{
+    let fn=t.first_name||'User'; let amt=t.amount||t.Amount||'0'; let ch=t.created_human||''; let un=t.username||''; let tid=t.trader_id||''; let uid=t.user_id||''; let st=t.status||'active';
+    let obj={trader_id:tid,user_id:uid,username:un,first_name:fn,amount:amt,created:t.created||0,created_human:ch,status:st,suspended_at:t.suspended_at||null};
+    let j=JSON.stringify(obj,null,2).replace(/"([^"]+)":/g,'<span class="k">"$1"</span>:').replace(/: "([^"]*)"/g,': <span class="s">"$1"</span>').replace(/: (\\d+)/g,': <span class="n">$1</span>').replace(/: (null)/g,': <span class="b">$1</span>');
+    return `<div class="glass card"><div class="head"><div class="avatar">${fn[0]}</div><div><b>${un}</b><small>trader_id: ${tid} - user_id: ${uid}</small></div><span class="badge">${ICON_CHECK} ${st}</span></div><div class="meta"><span class="pill">${ICON_USER} ${fn}</span><span class="pill">${ICON_WALLET} Amount: ${amt}</span><span class="pill">${ICON_CAL} ${ch}</span></div><pre>{\n  <span class="k">"${t.key}"</span>: {\n${j.split('\\n').slice(1,-1).join('\\n')}\n  }\n}</pre><div class="mini"><button class="btn" onclick="copyOne(${i},event)">${ICON_COPY} Copy JSON</button><button class="btn" onclick="toastMsg('Restore: ${un}')">${ICON_RE} Restore</button></div></div>`}).join('');
 }
-function copyJson(btn){
-  let card=btn.closest('.b-card');
-  let el=card?card.querySelector('.json-stream'):null;
-  if(!el) return;
-  navigator.clipboard.writeText(el.innerText).then(()=>{let p=btn.innerHTML;btn.textContent='COPIED';setTimeout(()=>{btn.innerHTML=p;},1200);});
-}
-function downloadOne(btn){
-  let card=btn.closest('.b-card');
-  let txt=card.querySelector('.json-stream')?card.querySelector('.json-stream').innerText:'{}';
-  let b=new Blob([txt],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup.json';a.click();
-}
-async function downloadAll(){
-  let key=localStorage.getItem('ghost_key')||document.getElementById('k').value;
-  if(!key){document.getElementById('out').innerHTML='Backup Key dao!';return;}
-  let r=await fetch('/api/backup-tokens',{headers:{'x-admin-key':key}});
-  let txt=await r.text();
-  if(txt.trim().startsWith('<')){document.getElementById('out').innerHTML='Key Bhul!';return;}
-  let j=JSON.parse(txt);
-  let b=new Blob([JSON.stringify(j,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='approved_tokens_backup.json';a.click();
-}
-</script>
-</body>
-</html>
-"""  
+function ripple(e){let b=e.target.closest('.btn');if(!b)return;let r=b.getBoundingClientRect();let s=Math.max(r.width,r.height);let el=document.createElement('span');el.className='ripple';el.style.width=el.style.height=s+'px';el.style.left=(e.clientX-r.left-s/2)+'px';el.style.top=(e.clientY-r.top-s/2)+'px';b.appendChild(el);setTimeout(()=>el.remove(),700)}
+document.addEventListener('click',e=>{if(e.target.closest('.btn'))ripple(e)});
+function toastMsg(m){let t=document.getElementById('toast');t.innerHTML=ICON_CHECK+'<span>'+m+'</span>';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+function copyOne(i,e){navigator.clipboard.writeText(JSON.stringify(tokens[i],null,2));toastMsg('Copied '+tokens[i].username)}
+</script></body></html>
+        """
     try:
         return flask_app.response_class(get_tokens_backup_json(), mimetype="application/json", headers={"Content-Disposition": "attachment; filename=approved_tokens_backup.json"})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
-        
-        
-@flask_app.route("/api/restore-tokens", methods=["POST"])
-def restore_tokens():
-    try:
-        data = request.get_json(force=True)
-        if isinstance(data, dict) and len(data) > 0:
-            approved_tokens.update(data)
-            save_tokens()
-            return jsonify({"success": True, "total": len(approved_tokens), "message": f"Restored {len(data)} tokens, total now {len(approved_tokens)}"})
-        return jsonify({"success": False, "message": "Empty or invalid backup"}), 400
-    except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
+
 
 @flask_app.after_request
 def after_request(r): 
