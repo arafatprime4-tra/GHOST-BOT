@@ -442,63 +442,125 @@ def verify_face():
     except Exception as e:
         return jsonify({"ok": False, "match": False, "sim": 0, "message": f"✕ Face Mismatch - {e}"})
 
+
 @flask_app.route('/api/admin/tokens')
 def api_admin_tokens():
     if request.headers.get("x-admin-key") != ADMIN_KEY:
         return """
         <html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Tokens</title>
+        <link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Black+Ops+One&family=Archivo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
         <style>
-        body{background:linear-gradient(135deg,#0a0a0a,#1a1a2e,#16213e);color:#fff;font-family:Arial;padding:15px;text-align:center;min-height:100vh}
-        .glass{background:rgba(255,255,255,0.07);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.25);border-radius:25px;padding:25px;margin:10px;box-shadow:0 8px 32px rgba(0,0,0,0.4)}
-        input{width:90%;padding:14px;border-radius:15px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:#fff;margin:5px;outline:none}
-        button{padding:14px 30px;border:1px solid rgba(255,255,255,0.4);border-radius:50px;background:rgba(255,255,255,0.08);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);color:#fff;font-weight:bold;margin:5px;cursor:pointer;transition:all 0.25s ease;box-shadow:inset 0 1px 0 rgba(255,255,255,0.7),inset 0 -1px 0 rgba(255,255,255,0.1),0 4px 20px rgba(0,0,0,0.2)}
-        button:active{transform:scale(0.93);background:rgba(255,255,255,0.15)}
-        button:hover{transform:translateY(-2px);background:rgba(255,255,255,0.12)}
-        .card{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:18px;padding:14px;margin:10px 0;text-align:left}
-        video{width:90%;max-width:320px;display:none;border-radius:20px;margin:10px;border:1px solid rgba(255,255,255,0.3)}
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--glass:rgba(255,255,255,0.08);--hairline:rgba(255,255,255,0.26);--sub:rgba(255,255,255,0.36)}
+        body{min-height:100vh;color:#F5F5F7;padding:20px 16px 40px;font-family:"Archivo",-apple-system,sans-serif;-webkit-font-smoothing:antialiased;background:#000;overflow-x:hidden}
+        .mesh{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(900px 600px at 15% -10%,rgba(0,122,255,0.38),transparent 60%),radial-gradient(800px 600px at 85% 10%,rgba(100,210,255,0.28),transparent 60%),radial-gradient(900px 700px at 50% 110%,rgba(175,82,222,0.30),transparent 60%),#000}
+        .orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55}
+        .orb-1{width:340px;height:340px;left:-80px;top:20px;background:#0A84FF;animation:drift1 14s ease-in-out infinite alternate}
+        .orb-2{width:300px;height:300px;right:-60px;top:180px;background:#64D2FF;animation:drift2 16s ease-in-out infinite alternate}
+        .orb-3{width:380px;height:380px;left:50%;bottom:-140px;transform:translateX(-50%);background:#AF52DE;animation:drift1 18s ease-in-out infinite alternate-reverse}
+        @keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,40px) scale(1.08)}}
+        @keyframes drift2{from{transform:translate(0,0) scale(1)}to{transform:translate(-30px,30px) scale(0.95)}}
+        .container{max-width:520px;margin:0 auto;position:relative;z-index:1}
+        .liquid{position:relative;background:var(--glass);backdrop-filter:blur(32px) saturate(210%) brightness(1.06);-webkit-backdrop-filter:blur(32px) saturate(210%) brightness(1.06);border:0.5px solid var(--hairline);border-radius:28px;box-shadow:0 20px 50px rgba(0,0,0,0.35),0 2px 10px rgba(0,0,0,0.15);overflow:hidden;transition:transform 0.55s cubic-bezier(0.22,1.2,0.36,1)}
+        .liquid::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;background:linear-gradient(180deg,rgba(255,255,255,0.32) 0%,rgba(255,255,255,0.08) 8%,transparent 18%);box-shadow:inset 0 1px 0 rgba(255,255,255,0.55),inset 0 -0.5px 0 rgba(255,255,255,0.12)}
+        .liquid::after{content:'';position:absolute;inset:auto 0 0 0;height:40%;border-radius:inherit;pointer-events:none;background:linear-gradient(0deg,rgba(255,255,255,0.06),transparent)}
+        .stencil{font-family:"Saira Stencil One","Black Ops One",sans-serif;font-weight:400;letter-spacing:1px;text-transform:uppercase}
+        .stencil-display{font-family:"Black Ops One","Saira Stencil One",sans-serif;font-weight:400;letter-spacing:0.5px;text-transform:uppercase}
+        .sport-num{font-family:"Archivo",sans-serif;font-weight:900;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+        .main-card{padding:32px 24px 24px;text-align:center}
+        h1{font-size:38px;line-height:0.95;position:relative;z-index:3;text-shadow:0 2px 20px rgba(0,0,0,0.6)}
+        h1 .outline{color:transparent;-webkit-text-stroke:1.5px #fff}
+        .sub{color:var(--sub);font-size:14px;font-weight:700;letter-spacing:3px;margin:14px 0 24px;position:relative;z-index:3;font-family:"Archivo",sans-serif;text-transform:uppercase}
+        input{width:100%;padding:16px 18px;border-radius:100px;outline:none;text-align:center;font-family:"Archivo",sans-serif;font-size:17px;font-weight:800;color:#fff;letter-spacing:2px;background:rgba(0,0,0,0.28);border:0.5px solid rgba(255,255,255,0.22);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,0.12)}
+        input::placeholder{color:rgba(255,255,255,0.45)}
+        .btn-row{display:flex;gap:12px;margin-top:14px;position:relative;z-index:3}
+        .btn{flex:1;border:none;cursor:pointer;padding:16px 12px;border-radius:100px;font-family:"Saira Stencil One",sans-serif;font-size:17px;letter-spacing:1px;color:#fff;background:rgba(255,255,255,0.14);backdrop-filter:blur(32px) saturate(210%) brightness(1.06);-webkit-backdrop-filter:blur(32px) saturate(210%) brightness(1.06);border:0.5px solid rgba(255,255,255,0.28);box-shadow:inset 0 1px 0 rgba(255,255,255,0.45),0 8px 20px rgba(0,0,0,0.22);transition:transform 0.45s cubic-bezier(0.34,1.56,0.64,1);-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden}
+        .btn::before{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120px 60px at 50% 0%,rgba(255,255,255,0.35),transparent 70%)}
+        .btn:hover{transform:translateY(-1px) scale(1.015)}
+        .btn:active{transform:scale(0.92);transition:transform 0.12s cubic-bezier(0.34,1.56,0.64,1)}
+        .btn-primary{background:#fff;color:#000;border-color:#fff}
+        .total{text-align:center;margin:22px 0 14px;position:relative;z-index:1;font-family:"Black Ops One",sans-serif;font-size:28px;letter-spacing:2px}
+        .total span{font-family:"Archivo",sans-serif;font-weight:900;font-size:28px}
+        .token-card{padding:20px 22px;margin-bottom:14px}
+        .token-card:active{transform:scale(0.985)}
+        .card-title{font-family:"Saira Stencil One",sans-serif;font-size:20px;letter-spacing:1.5px;margin-bottom:8px;position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center}
+        .card-title .num{font-family:"Archivo",sans-serif;font-weight:900;font-size:22px}
+        .row{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;position:relative;z-index:3}
+        .row label{color:var(--sub);font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+        .row b{font-size:15.5px;font-weight:800;letter-spacing:-0.1px;text-align:right;word-break:break-all}
+        .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:100px;background:rgba(52,199,89,0.18);border:0.5px solid rgba(52,199,89,0.35);font-size:12px;font-weight:800;letter-spacing:1px;color:#5ED97A}
+        .dot{width:7px;height:7px;border-radius:50%;background:#34C759;box-shadow:0 0 8px #34C759}
+        .footer{text-align:center;color:rgba(255,255,255,0.42);font-size:12px;letter-spacing:2px;margin-top:18px;font-family:"Archivo",sans-serif;font-weight:700}
+        video{width:100%;max-width:320px;display:none;border-radius:20px;margin:14px auto 10px;border:1px solid rgba(255,255,255,0.3);position:relative;z-index:3}
+        #distBox{margin:10px 0;padding:10px 14px;border-radius:100px;background:rgba(0,0,0,0.28);border:0.5px solid rgba(255,255,255,0.22);font-family:"Archivo",sans-serif;font-size:14px;font-weight:800;letter-spacing:1px;position:relative;z-index:3;display:none}
+        #out{margin:10px 0;font-family:"Archivo",sans-serif;font-size:15px;font-weight:700;position:relative;z-index:3;word-break:break-all}
+        #nextBtn{display:none;margin:12px auto;padding:15px 45px;font-size:18px;background:#fff;color:#000;border-radius:100px;font-family:"Saira Stencil One",sans-serif;letter-spacing:1px;position:relative;z-index:3}
         </style></head>
-        <body><div class="glass"><h2>WELCOME OWNER</h2><p>Enter The Key, You Can See Token</p>
-        <input id="k" type="password" placeholder="ENTER KEY"><br>
-        <button onclick="go()">Show Tokens</button>
-        <button onclick="face()">Face Scan</button><br>
-        <video id="v" autoplay playsinline></video><div id="out"></div>
+        <body>
+        <div class="mesh"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+        <div class="container">
+          <div class="liquid main-card">
+            <h1 class="stencil-display">WELCOME<br><span class="outline">OWNER</span></h1>
+            <p class="sub">Enter The Key • You Can See Token</p>
+            <input id="k" type="password" placeholder="ENTER KEY...." autocomplete="off">
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="go()">SHOW TOKENS</button>
+              <button class="btn" onclick="face()">FACE SCAN</button>
+            </div>
+            <video id="v" autoplay playsinline muted></video>
+            <div id="distBox"></div>
+            <div id="out"></div>
+            <button id="nextBtn" onclick="nextStep()">Next ➜</button>
+          </div>
+          <p class="total">TOTAL: <span id="totalCount">0</span></p>
+          <div id="tokenList"></div>
+          <p class="footer">GHOST PREMIUM • ADMIN</p>
+        </div>
+        <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
         <script>
-        // ref localStorage theke nibo na - server er OWNER_FACE_KEY use hobe
-        let refPhoto = null;
+        let modelsLoaded=false;
+        let distTimer=null;
+        async function loadModels(){
+          if(modelsLoaded) return;
+          const URI='https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+          await faceapi.nets.ssdMobilenetv1.loadFromUri(URI);
+          await faceapi.nets.faceLandmark68Net.loadFromUri(URI);
+          await faceapi.nets.faceRecognitionNet.loadFromUri(URI);
+          modelsLoaded=true;
+        }
         async function go(){let key=document.getElementById('k').value;if(!key){document.getElementById('out').innerHTML='Please Enter Key';return}localStorage.setItem('ghost_key',key);await face()}
         async function face(){
-          // No upload - ref server e ache, client theke upload nilei bypass hoye jay
+          window.backupText='';
+          document.getElementById('tokenList').innerHTML='';
+          document.getElementById('totalCount').innerText='0';
+          document.getElementById('out').innerHTML='Model Load Hocche...'; await loadModels();
           let v=document.getElementById('v');v.style.display='block';
           let s=await navigator.mediaDevices.getUserMedia({video:true});v.srcObject=s;await v.play();
           let steps=['Look Front And Press Next','Now Look Right And Press Next','Now Look Left And Press Next','Now Look Up And Press Finish'];
           let i=0;
-          document.getElementById('out').innerHTML=steps[0]+'<br><br><button onclick="nextStep()">Next</button>';
+          document.getElementById('distBox').style.display='block';
+          if(distTimer) clearInterval(distTimer);
+          distTimer=setInterval(async()=>{ try{ let d=await faceapi.detectSingleFace(v); if(!d){document.getElementById('distBox').innerHTML='Mukh Paoa Jay Nai';return;} let ratio=d.box.width/(v.videoWidth||320); let distCm=Math.round(55*(0.35/ratio)); let label=ratio<0.25?'Too Far - Aro Kache Aso':ratio>0.55?'Too Close - Ektu Dure Jao':'Perfect'; document.getElementById('distBox').innerHTML='Distance: ~'+distCm+'cm - '+label; }catch(e){} },800);
+          document.getElementById('out').innerHTML=steps[0];document.getElementById('nextBtn').style.display='inline-block';
           window.nextStep=async()=>{
-  // 1. Browser ei mukh ache kina - server er agei atkao
-  try{
-    let fd = new FaceDetector({fastMode:true});
-    let faces = await fd.detect(document.getElementById('v'));
-    if(!faces || faces.length==0){
-      document.getElementById('out').innerHTML = '✕ Face Mismatch - Mukh Paoa Jay Nai';
-      return;
-    }
-  }catch(e){
-    // FaceDetector support na thakle server e pathao
-  }
-  let canvas = document.createElement('canvas');
-  canvas.width=320; canvas.height=240;
-  canvas.getContext('2d').drawImage(document.getElementById('v'),0,0,320,240);
-  let liveImg = canvas.toDataURL('image/jpeg');
-  let r = await fetch('/api/verify_face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image: liveImg})}); 
-  let j = await r.json();
-  if(!j.match){
-    document.getElementById('out').innerHTML = '✕ Face Mismatch - Match: ' + (j.sim||0) + '%';
-    return;
-  }
-  i++;
-            if(i<steps.length){document.getElementById('out').innerHTML=steps[i]+'<br><br><button onclick="nextStep()">Next</button>'}
+            let det=await faceapi.detectSingleFace(v).withFaceLandmarks().withFaceDescriptor();
+            if(!det){
+              document.getElementById('out').innerHTML='✕ Face Mismatch - Mukh Paoa Jay Nai';
+              return;
+            }
+            let descriptor=Array.from(det.descriptor);
+            let r=await fetch('/api/verify_face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({descriptor:descriptor})});
+            let j=await r.json();
+            if(!j.match){
+              document.getElementById('out').innerHTML='✕ Face Mismatch - Match: '+(j.sim||0)+'%';
+              return;
+            }
+            i++;
+            if(i<steps.length){document.getElementById('out').innerHTML='✓ Match: '+j.sim+'% - '+steps[i];}
             else{
+              clearInterval(distTimer);document.getElementById('distBox').style.display='none';
               s.getTracks().forEach(t=>t.stop());v.style.display='none';
+              document.getElementById('nextBtn').style.display='none';
               document.getElementById('out').innerHTML='<b>Liveness OK!</b><br>Loading Tokens...';
               setTimeout(async()=>{
                 let key=localStorage.getItem('ghost_key')||document.getElementById('k').value;
@@ -511,13 +573,17 @@ def api_admin_tokens():
         function show(j){
           let users=j.users||j.tokens||j;
           if(!users||!users.length){document.getElementById('out').innerHTML='No Tokens';return}
-          let html='<b>Total: '+(j.count||users.length)+'</b><br><br>';
+          document.getElementById('out').innerHTML='✓ Liveness OK - Tokens Loaded';
+          document.getElementById('totalCount').innerText=(j.count||users.length);
+          let html='';
           users.forEach(u=>{
-            html+='<div class="card"><b>Trader ID:</b> '+(u.trader_id||'')+'<br><b>User ID:</b> '+(u.user_id||'')+'<br><b>Name:</b> '+(u.first_name||'')+'<br><b>Username:</b> '+(u.username||'')+'<br><b>Amount:</b> $'+(u.amount||'')+'<br><b>Status:</b> '+(u.status||'')+'</div>';
+            let name=(u.first_name||u.name||'USER').toUpperCase();
+            let status=(u.status||'ACTIVE').toUpperCase();
+            html+='<div class="liquid token-card"><div class="card-title"><span>NAME</span><span class="num">'+name+'</span></div><div class="row"><label>Trader ID</label><b class="sport-num">'+(u.trader_id||'')+'</b></div><div class="row"><label>User ID</label><b class="sport-num">'+(u.user_id||'')+'</b></div><div class="row"><label>Username</label><b>'+(u.username?('@'+u.username):'')+'</b></div><div class="row"><label>Amount</label><b class="sport-num">$'+(u.amount||0)+'</b></div><div class="row"><label>Status</label><span class="pill"><span class="dot"></span>'+status+'</span></div></div>';
           });
-          document.getElementById('out').innerHTML=html;
+          document.getElementById('tokenList').innerHTML=html;
         }
-        </script></div></body></html>
+        </script></body></html>
         """
     users = load_tokens()
     return jsonify({"count": len(users), "users": users})
