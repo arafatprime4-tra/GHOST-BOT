@@ -210,60 +210,136 @@ FACE_KEY = os.getenv("FACE_KEY")
 def backup_tokens():
     if request.headers.get("x-admin-key") != BACKUP_KEY:
         return """
-        <html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Backup</title>
+        <html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Backup Tokens</title>
+        <link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Black+Ops+One&family=Archivo:wght@700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
         <style>
-        body{background:linear-gradient(135deg,#0a0a0a,#1a1a2e,#16213e);color:#fff;font-family:Arial;padding:15px;text-align:center;min-height:100vh}
-        .glass{background:rgba(255,255,255,0.07);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.25);border-radius:25px;padding:25px;margin:10px;box-shadow:0 8px 32px rgba(0,0,0,0.4)}
-        input{width:90%;padding:14px;border-radius:15px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:#fff;margin:5px;outline:none}
-        button{padding:14px 30px;border:1px solid rgba(255,255,255,0.4);border-radius:50px;background:rgba(255,255,255,0.08);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);color:#fff;font-weight:bold;margin:5px;cursor:pointer;transition:all 0.25s ease;box-shadow:inset 0 1px 0 rgba(255,255,255,0.7),inset 0 -1px 0 rgba(255,255,255,0.1),0 4px 20px rgba(0,0,0,0.2)}
-        button:active{transform:scale(0.93);background:rgba(255,255,255,0.15)}
-        button:hover{transform:translateY(-2px);background:rgba(255,255,255,0.12)}
-        video{width:90%;max-width:320px;display:none;border-radius:20px;margin:10px;border:1px solid rgba(255,255,255,0.3)}
-        #distBox{background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.20);border-radius:16px;padding:10px;margin:10px auto;max-width:320px;display:none;font-size:14px}
-        pre{background:rgba(255,255,255,0.08);padding:10px;text-align:left;overflow:auto;border-radius:12px}
+        *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+        html{-webkit-font-smoothing:antialiased}
+        body{min-height:100vh;color:#fff;padding:16px 14px 40px;font-family:"Archivo",sans-serif;background:#060809;overflow-x:hidden}
+        .mesh{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(900px 600px at 15% 0%, rgba(255,214,10,0.14) 0%, transparent 55%),radial-gradient(800px 600px at 90% 10%, rgba(48,209,88,0.14) 0%, transparent 55%),radial-gradient(900px 700px at 50% 110%, rgba(0,199,190,0.16) 0%, transparent 60%),radial-gradient(600px 400px at 50% 50%, rgba(100,210,255,0.07) 0%, transparent 60%), #060809}
+        .orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.38;will-change:transform}
+        .o1{width:300px;height:300px;left:-90px;top:-40px;background:#FFD60A;animation:drift1 14s ease-in-out infinite alternate}
+        .o2{width:280px;height:280px;right:-80px;top:140px;background:#30D158;animation:drift2 16s ease-in-out infinite alternate}
+        .o3{width:340px;height:340px;left:50%;bottom:-150px;transform:translateX(-50%);background:#00C7BE;animation:drift1 18s ease-in-out infinite alternate-reverse}
+        @keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,35px) scale(1.08)}}
+        @keyframes drift2{from{transform:translate(0,0) scale(1)}to{transform:translate(-28px,30px) scale(.94)}}
+        .container{max-width:520px;margin:0 auto;position:relative;z-index:1}
+        .liquid{position:relative;background:linear-gradient(135deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.07) 28%, rgba(255,255,255,0.03) 55%, rgba(255,255,255,0.09) 100%);backdrop-filter:blur(32px) saturate(210%) brightness(1.06);-webkit-backdrop-filter:blur(32px) saturate(210%) brightness(1.06);border:1px solid rgba(255,255,255,0.22);border-radius:28px;box-shadow:inset 0 1px 0 0 rgba(255,255,255,0.55),inset 0 -1px 0 0 rgba(255,255,255,0.18),inset 0 0 0 0.5px rgba(255,255,255,0.08),0 24px 48px rgba(0,0,0,0.32),0 6px 16px rgba(0,0,0,0.20),0 0 60px rgba(255,255,255,0.02);overflow:hidden}
+        .liquid::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;background:linear-gradient(180deg, rgba(255,255,255,0.50) 0%, rgba(255,255,255,0.16) 7%, rgba(255,255,255,0.02) 16%, transparent 26%),radial-gradient(500px 140px at 50% -30px, rgba(255,255,255,0.28), transparent 70%)}
+        .liquid::after{content:'';position:absolute;left:6%;right:6%;bottom:0;height:44%;border-radius:0 0 28px 28px;pointer-events:none;z-index:1;background:linear-gradient(0deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.04) 40%, transparent 100%);filter:blur(1px)}
+        .stencil{font-family:"Saira Stencil One",sans-serif;letter-spacing:1px;text-transform:uppercase}
+        .stencil-bold{font-family:"Black Ops One",sans-serif;letter-spacing:1px;text-transform:uppercase}
+        .top-bar{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 16px}
+        .logo{font-family:"Black Ops One",sans-serif;font-size:21px;letter-spacing:.5px}
+        .logo span{color:#FFD60A;text-shadow:0 0 24px rgba(255,214,10,.35)}
+        .badge{padding:7px 13px;border-radius:100px;font-family:"Saira Stencil One",sans-serif;font-size:11px;letter-spacing:1px;color:#000;background:linear-gradient(180deg, rgba(255,255,255,.65), rgba(255,214,10,.85) 45%, rgba(255,159,10,.85));backdrop-filter:blur(32px) saturate(210%) brightness(1.06);-webkit-backdrop-filter:blur(32px) saturate(210%) brightness(1.06);border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.7), 0 8px 20px rgba(255,159,10,.22)}
+        .main{padding:26px 20px 20px;text-align:center}
+        .main h1{font-size:38px;line-height:.95;position:relative;z-index:3;text-shadow:0 2px 20px rgba(0,0,0,.25)}
+        .main h1 span{color:transparent;-webkit-text-stroke:1.5px #FFD60A}
+        .sub{margin:14px 0 20px;font-family:"Saira Stencil One",sans-serif;font-size:12px;letter-spacing:1.5px;color:rgba(255,255,255,.68);position:relative;z-index:3}
+        .liquid-input{width:100%;padding:17px 16px;border-radius:100px;outline:none;text-align:center;font-family:"Archivo",sans-serif;font-size:15px;font-weight:800;color:#fff;letter-spacing:2px;background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04));backdrop-filter:blur(32px) saturate(210%) brightness(1.06);-webkit-backdrop-filter:blur(32px) saturate(210%) brightness(1.06);border:1px solid rgba(255,255,255,.28);position:relative;z-index:3;box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(255,255,255,.10), 0 8px 20px rgba(0,0,0,.18)}
+        .liquid-input:focus{border-color:rgba(255,214,10,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 0 0 4px rgba(255,214,10,.14), 0 8px 20px rgba(0,0,0,.18)}
+        .liquid-input::placeholder{color:rgba(255,255,255,.45)}
+        .btn-row{display:flex;gap:10px;margin-top:14px;position:relative;z-index:3}
+        .apple-btn{flex:1;border:1px solid rgba(255,255,255,.35);cursor:pointer;padding:16px 10px;border-radius:100px;font-family:"Saira Stencil One",sans-serif;font-size:14px;letter-spacing:1px;display:flex;align-items:center;justify-content:center;gap:8px;position:relative;overflow:hidden;isolation:isolate;backdrop-filter:blur(32px) saturate(210%) brightness(1.06);-webkit-backdrop-filter:blur(32px) saturate(210%) brightness(1.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.15), 0 10px 24px rgba(0,0,0,.22);transition:transform .55s cubic-bezier(.32,.72,0,1), box-shadow .35s, filter .35s;will-change:transform}
+        .apple-btn:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.65), inset 0 -1px 0 rgba(255,255,255,.18), 0 16px 32px rgba(0,0,0,.28);filter:brightness(1.08)}
+        .apple-btn:active{transform:scale(.92) translateY(1px);transition:transform .12s cubic-bezier(.32,.72,0,1)}
+        .btn-gold{background:linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,214,10,.72) 28%, rgba(255,159,10,.68) 100%);color:#000}
+        .btn-glass{background:linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.06));color:#fff}
+        .ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:0;transform:translate(-50%,-50%) scale(0);background:radial-gradient(circle, rgba(255,255,255,.75) 0%, rgba(255,255,255,.35) 28%, rgba(255,255,255,.08) 55%, transparent 70%);backdrop-filter:blur(2px);animation:lensRipple .7s cubic-bezier(.32,.72,0,1) forwards}
+        @keyframes lensRipple{0%{transform:translate(-50%,-50%) scale(0);opacity:.9}100%{transform:translate(-50%,-50%) scale(3.2);opacity:0}}
+        .apple-btn > *:not(.ripple){position:relative;z-index:1}
+        .camera{margin-top:14px;padding:10px;border-radius:22px;display:none}
+        .camera.show{display:block}
+        .cam-head{display:flex;justify-content:space-between;padding:2px 4px 8px;position:relative;z-index:3}
+        .cam-head span{font-family:"Saira Stencil One",sans-serif;font-size:11px;color:rgba(255,255,255,.7)}
+        video{width:100%;height:200px;object-fit:cover;border-radius:16px;background:#000;position:relative;z-index:3}
+        .scan-line{position:absolute;left:16px;right:16px;height:2px;background:#FFD60A;box-shadow:0 0 12px #FFD60A;z-index:4;animation:scan 2s ease-in-out infinite alternate}
+        @keyframes scan{from{top:50px}to{top:210px}}
+        #distBox{margin:10px 0;padding:10px 14px;border-radius:100px;background:rgba(0,0,0,0.28);border:0.5px solid rgba(255,255,255,0.22);font-family:"Archivo",sans-serif;font-size:14px;font-weight:800;letter-spacing:1px;position:relative;z-index:3;display:none;text-align:center}
+        #out{margin:10px 0;font-family:"Archivo",sans-serif;font-size:14px;font-weight:700;position:relative;z-index:3;word-break:break-all;text-align:center}
+        #out pre{background:rgba(0,0,0,0.25);padding:12px;text-align:left;overflow:auto;border-radius:14px;font-family:"JetBrains Mono",monospace;font-size:11px;line-height:1.5;max-height:420px}
+        #nextBtn{display:none;margin:12px auto;padding:15px 45px;font-size:18px;background:linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,214,10,.72) 30%, rgba(255,159,10,.68));color:#000;border-radius:100px;font-family:"Saira Stencil One",sans-serif;letter-spacing:1px;position:relative;z-index:3;border:1px solid rgba(255,255,255,.55)}
+        .download-all{margin:18px 0 4px;padding:16px;border-radius:22px;cursor:pointer;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden;transition:transform .55s cubic-bezier(.34,1.56,.64,1), box-shadow .3s}
+        .download-all:hover{transform:translateY(-2px)}
+        .download-all:active{transform:scale(.96);transition:transform .12s}
+        .download-all .icon{width:42px;height:42px;min-width:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;z-index:3;background:linear-gradient(180deg, rgba(255,255,255,.65), rgba(255,214,10,.80) 45%, rgba(255,159,10,.80));border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.7), 0 6px 18px rgba(255,159,10,.28);backdrop-filter:blur(32px) saturate(210%) brightness(1.06)}
+        .download-all b{font-family:"Black Ops One",sans-serif;font-size:16px;color:#FFD60A;display:block;text-align:left;position:relative;z-index:3}
+        .download-all p{font-family:"JetBrains Mono",monospace;font-size:11px;color:rgba(255,255,255,.60);margin-top:4px;text-align:left;position:relative;z-index:3}
+        .backup-info{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+        .box{padding:16px;text-align:center;border-radius:22px;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+        .box:active{transform:scale(.95)}
+        .box b{font-size:20px;display:block;position:relative;z-index:3}
+        .box span{font-family:"Saira Stencil One",sans-serif;font-size:10px;color:rgba(255,255,255,.60);position:relative;z-index:3}
+        .progress{height:6px;background:rgba(255,255,255,.12);border-radius:100px;overflow:hidden;margin-top:10px;position:relative;z-index:3}
+        .progress div{height:100%;width:92%;background:linear-gradient(90deg, rgba(255,214,10,.9), rgba(48,209,88,.9));border-radius:100px}
+        .footer{text-align:center;color:rgba(255,255,255,.40);font-size:10px;letter-spacing:2px;margin-top:18px;font-family:"Saira Stencil One",sans-serif}
+        .loading{text-align:center;padding:20px;font-family:"Saira Stencil One",sans-serif;color:#FFD60A}
         </style></head>
-        <body><div class="glass"><h2>WELCOME OWNER</h2><p>Backup Tokens</p>
-        <input id="k" type="password" placeholder="Enter Key"><br>
-        <button onclick="go()">Show Backup</button>
-        <button onclick="dl()">Download Backup</button><br>
-        <button onclick="face()">Face Scan</button><br>
-        <video id="v" autoplay playsinline></video><div id="distBox"></div><div id="out"></div><button id="nextBtn" onclick="nextStep()" style="display:none; margin:12px auto; padding:15px 45px; font-size:18px; background:#2563eb;">Next ➜</button>
+        <body>
+        <div class="mesh"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+        <div class="container">
+          <div class="top-bar"><div class="logo">BACKUP<span> USER'S</span></div><div class="badge">★ GHOST</div></div>
+          <div class="liquid main">
+            <h1 class="stencil-bold">WELCOME<br><span>OWNER</span></h1>
+            <p class="sub">ENTER THE KEY, YOU CAN SEE BACKUP TOKEN</p>
+            <input type="password" class="liquid-input" id="k" placeholder="••••••••••••••••" autocomplete="off">
+            <div class="btn-row">
+              <button class="apple-btn btn-gold" onclick="go()">SHOW BACKUP</button>
+              <button class="apple-btn btn-glass" onclick="face()">FACE SCAN</button>
+            </div>
+            <div class="liquid camera" id="cameraBox"><div class="cam-head"><span>● LIVE PREVIEW</span><span onclick="closeCam()" style="cursor:pointer">✕ CLOSE</span></div><video id="v" autoplay playsinline muted></video><div class="scan-line"></div></div>
+            <div id="distBox"></div>
+            <div id="out"></div>
+            <button id="nextBtn" onclick="nextStep()">Next ➜</button>
+          </div>
+          <div class="liquid download-all" onclick="dl()">
+            <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+            <div><b>DOWNLOAD ALL BACKUP</b><p id="downloadInfo">Face Verify kore Download koro</p></div>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFD60A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-left:auto;position:relative;z-index:3"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+          <div class="backup-info">
+            <div class="liquid box"><b id="totalCount">-- BACKUPS</b><span>TOTAL FILES</span><div class="progress"><div></div></div></div>
+            <div class="liquid box"><b>100% SAFE</b><span>STORAGE</span><div class="progress"><div style="width:100%"></div></div></div>
+          </div>
+          <div id="tokenList"><p class="loading">KEY diye SHOW BACKUP chap dao, Face Verify er por Data asbe...</p></div>
+          <p class="footer">GHOST PREMIUM • BACKUP</p>
+        </div>
         <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
         <script>
-        
-        let refPhoto = null; 
+        function addRipple(e){const btn=e.currentTarget;const rect=btn.getBoundingClientRect();const x=(e.clientX!==undefined?e.clientX:rect.left+rect.width/2)-rect.left;const y=(e.clientY!==undefined?e.clientY:rect.top+rect.height/2)-rect.top;const ripple=document.createElement('span');ripple.className='ripple';const size=Math.max(rect.width,rect.height)*1.1;ripple.style.width=ripple.style.height=size+'px';ripple.style.left=x+'px';ripple.style.top=y+'px';btn.appendChild(ripple);setTimeout(()=>ripple.remove(),720);}
+        document.addEventListener('pointerdown',(e)=>{const t=e.target.closest('.apple-btn, .small-btn, .download-all, .liquid');if(t) addRipple.call(t,e);});
+        let refPhoto=null;
         let modelsLoaded=false;
         async function loadModels(){ if(modelsLoaded) return; await faceapi.nets.ssdMobilenetv1.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model'); await faceapi.nets.faceLandmark68Net.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model'); await faceapi.nets.faceRecognitionNet.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model'); modelsLoaded=true; }
         let pending='view';
+        let stream=null;
+        function closeCam(){document.getElementById('cameraBox').classList.remove('show'); let v=document.getElementById('v'); if(v.srcObject){v.srcObject.getTracks().forEach(t=>t.stop());} v.style.display='none';}
         async function go(){let key=document.getElementById('k').value;if(!key){document.getElementById('out').innerHTML='Please Enter Key';return}localStorage.setItem('ghost_key',key);pending='view';await face()}
         async function dl(){let key=document.getElementById('k').value;if(!key){document.getElementById('out').innerHTML='Please Enter Key';return}localStorage.setItem('ghost_key',key);pending='download';await face()}
         async function face(){
           window.backupText='';
+          document.getElementById('tokenList').innerHTML='';
           document.getElementById('out').innerHTML='Model Load Hocche...'; await loadModels();
-          let v=document.getElementById('v');v.style.display='block';document.getElementById('distBox').style.display='block';
+          let v=document.getElementById('v');v.style.display='block';document.getElementById('cameraBox').classList.add('show');document.getElementById('distBox').style.display='block';
           let s=await navigator.mediaDevices.getUserMedia({video:true});v.srcObject=s;await v.play();
           let steps=['Look Front And Press Next','Now Look Right And Press Next','Now Look Left And Press Next','Now Look Up And Press Finish'];
           let i=0;
           let distTimer=setInterval(async()=>{ try{ let d=await faceapi.detectSingleFace(v); if(!d){document.getElementById('distBox').innerHTML='Mukh Paoa Jay Nai';return;} let ratio=d.box.width/(v.videoWidth||320); let distCm=Math.round(55*(0.35/ratio)); let label=ratio<0.25?'Too Far - Aro Kache Aso':ratio>0.55?'Too Close - Ektu Dure Jao':'Perfect'; document.getElementById('distBox').innerHTML='Distance: ~'+distCm+'cm - '+label; }catch(e){} },800);
           document.getElementById('out').innerHTML=steps[0];document.getElementById('nextBtn').style.display='inline-block';
           window.nextStep=async()=>{
-  let det=await faceapi.detectSingleFace(v).withFaceLandmarks().withFaceDescriptor();
-  if(!det){
-    document.getElementById('out').innerHTML = '✕ Face Mismatch - Mukh Paoa Jay Nai';
-    return;
-  }
-  let descriptor = Array.from(det.descriptor);
-  let r = await fetch('/api/verify_face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({descriptor: descriptor})}); 
-  let j = await r.json();
-  if(!j.match){
-    document.getElementById('out').innerHTML = '✕ Face Mismatch - Match: ' + (j.sim||0) + '%';
-    return;
-  }
-  i++;
+            let det=await faceapi.detectSingleFace(v).withFaceLandmarks().withFaceDescriptor();
+            if(!det){document.getElementById('out').innerHTML='✕ Face Mismatch - Mukh Paoa Jay Nai';return;}
+            let descriptor=Array.from(det.descriptor);
+            let r=await fetch('/api/verify_face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({descriptor:descriptor})});
+            let j=await r.json();
+            if(!j.match){document.getElementById('out').innerHTML='✕ Face Mismatch - Match: '+(j.sim||0)+'%';return;}
+            i++;
             if(i<steps.length){document.getElementById('out').innerHTML=steps[i];}
             else{
               clearInterval(distTimer);document.getElementById('distBox').style.display='none';
-              s.getTracks().forEach(t=>t.stop());v.style.display='none';
+              s.getTracks().forEach(t=>t.stop());v.style.display='none';document.getElementById('cameraBox').classList.remove('show');
+              document.getElementById('nextBtn').style.display='none';
               document.getElementById('out').innerHTML='<b>Liveness OK!</b><br>Loading Backup...';
               setTimeout(async()=>{
                 let key=localStorage.getItem('ghost_key')||document.getElementById('k').value;
@@ -273,17 +349,17 @@ def backup_tokens():
                   let b=new Blob([txt],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='approved_tokens_backup.json';a.click();
                   document.getElementById('out').innerHTML='<b>Download Started!</b>';
                 } else {
-                  document.getElementById('out').innerHTML='<button onclick="downloadBackup()">Download Backup</button><pre>'+txt+'</pre>';window.backupText=txt;
+                  document.getElementById('out').innerHTML='<button onclick="downloadBackup()" style="padding:12px 28px;border-radius:100px;background:linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,214,10,.72) 30%, rgba(255,159,10,.68));color:#000;font-family:Saira Stencil One,sans-serif;border:1px solid rgba(255,255,255,.55)">Download Backup</button><pre>'+txt+'</pre>';window.backupText=txt;
+                  try{let pj=JSON.parse(txt);let cnt=pj.count||pj.length||(Array.isArray(pj)?pj.length:0);if(cnt) document.getElementById('totalCount').innerText=cnt+' BACKUPS';}catch(e){}
                 }
               },500);
             }
           };
         }
         function downloadBackup(){let b=new Blob([window.backupText||''],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='approved_tokens_backup.json';a.click()}
-        </script></div></body></html>
+        </script></body></html>
         """
     return flask_app.response_class(get_tokens_backup_json(), mimetype='application/json')
-
     try:
         return flask_app.response_class(get_tokens_backup_json(), mimetype="application/json", headers={"Content-Disposition": "attachment; filename=approved_tokens_backup.json"})
     except Exception as e:
