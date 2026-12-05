@@ -225,7 +225,7 @@ def backup_tokens():
         @keyframes drift2{from{transform:translate(0,0) scale(1)}to{transform:translate(-28px,30px) scale(.94)}}
         .container{max-width:520px;margin:0 auto;position:relative;z-index:1}
         .liquid{position:relative;background:linear-gradient(135deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.07) 28%, rgba(255,255,255,0.03) 55%, rgba(255,255,255,0.09) 100%);backdrop-filter:blur(32px) saturate(210%) brightness(1.06);-webkit-backdrop-filter:blur(32px) saturate(210%) brightness(1.06);border:1px solid rgba(255,255,255,0.22);border-radius:28px;box-shadow:inset 0 1px 0 0 rgba(255,255,255,0.55),inset 0 -1px 0 0 rgba(255,255,255,0.18),inset 0 0 0 0.5px rgba(255,255,255,0.08),0 24px 48px rgba(0,0,0,0.32),0 6px 16px rgba(0,0,0,0.20),0 0 60px rgba(255,255,255,0.02);overflow:hidden}
-        .liquid::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;background:linear-gradient(180deg, rgba(255,255,255,0.50) 0%, rgba(255,255,255,0.16) 7%, rgba(255,255,255,0.02) 16%, transparent 26%),radial-gradient(500px 140px at 50% -30px, rgba(255,255,255,0.28), transparent 70%)}
+        .liquid::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;background:linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.10) 7%, rgba(255,255,255,0.02) 16%, transparent 26%),radial-gradient(500px 140px at 50% -30px, rgba(255,255,255,0.18), transparent 70%)}
         .liquid::after{content:'';position:absolute;left:6%;right:6%;bottom:0;height:44%;border-radius:0 0 28px 28px;pointer-events:none;z-index:1;background:linear-gradient(0deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.04) 40%, transparent 100%);filter:blur(1px)}
         .stencil{font-family:"Saira Stencil One",sans-serif;letter-spacing:1px;text-transform:uppercase}
         .stencil-bold{font-family:"Black Ops One",sans-serif;letter-spacing:1px;text-transform:uppercase}
@@ -245,7 +245,7 @@ def backup_tokens():
         .apple-btn:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.65), inset 0 -1px 0 rgba(255,255,255,.18), 0 16px 32px rgba(0,0,0,.28);filter:brightness(1.08)}
         .apple-btn:active{transform:scale(.92) translateY(1px);transition:transform .12s cubic-bezier(.32,.72,0,1)}
         .btn-gold{background:linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,214,10,.72) 28%, rgba(255,159,10,.68) 100%);color:#000}
-        .btn-glass{background:linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.06));color:#fff}
+        .btn-glass{background:linear-gradient(180deg, rgba(255,255,255,.32), rgba(255,255,255,.14));color:#fff}
         .ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:0;transform:translate(-50%,-50%) scale(0);background:radial-gradient(circle, rgba(255,255,255,.75) 0%, rgba(255,255,255,.35) 28%, rgba(255,255,255,.08) 55%, transparent 70%);backdrop-filter:blur(2px);animation:lensRipple .7s cubic-bezier(.32,.72,0,1) forwards}
         @keyframes lensRipple{0%{transform:translate(-50%,-50%) scale(0);opacity:.9}100%{transform:translate(-50%,-50%) scale(3.2);opacity:0}}
         .apple-btn > *:not(.ripple){position:relative;z-index:1}
@@ -253,7 +253,7 @@ def backup_tokens():
         .camera.show{display:block}
         .cam-head{display:flex;justify-content:space-between;padding:2px 4px 8px;position:relative;z-index:3}
         .cam-head span{font-family:"Saira Stencil One",sans-serif;font-size:11px;color:rgba(255,255,255,.7)}
-        video{width:100%;height:200px;object-fit:cover;border-radius:16px;background:#000;position:relative;z-index:3}
+        video{width:100%;height:300px;object-fit:cover;border-radius:16px;background:#000;position:relative;z-index:3}
         .scan-line{position:absolute;left:16px;right:16px;height:2px;background:#FFD60A;box-shadow:0 0 12px #FFD60A;z-index:4;animation:scan 2s ease-in-out infinite alternate}
         @keyframes scan{from{top:50px}to{top:210px}}
         #distBox{margin:10px 0;padding:10px 14px;border-radius:100px;background:rgba(0,0,0,0.28);border:0.5px solid rgba(255,255,255,0.22);font-family:"Archivo",sans-serif;font-size:14px;font-weight:800;letter-spacing:1px;position:relative;z-index:3;display:none;text-align:center}
