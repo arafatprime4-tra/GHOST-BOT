@@ -512,7 +512,7 @@ let modelsLoaded=false;
 let distTimer=null;
 async function loadModels(){
   if(modelsLoaded) return;
-  const URI='https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+  const URI='https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights/';
   await faceapi.nets.ssdMobilenetv1.loadFromUri(URI);
   await faceapi.nets.faceLandmark68Net.loadFromUri(URI);
   await faceapi.nets.faceRecognitionNet.loadFromUri(URI);
@@ -570,7 +570,7 @@ async function face(){
   };
 }
 function show(j){
-  let users=j.users||j.tokens||j;
+  let users=j.users||j.tokens||(Array.isArray(j)?j:Object.values(j));
   if(!users||!users.length){document.getElementById('out').innerHTML='No Backup';return}
   document.getElementById('out').innerHTML='✓ Liveness OK - Backup Loaded';
   document.getElementById('totalCount').innerText=(j.count||users.length)+' BACKUPS';
@@ -601,14 +601,15 @@ async function downloadAll(){
   let key=localStorage.getItem('ghost_key')||document.getElementById('k').value;
   if(!key){document.getElementById('out').innerHTML='Backup Key dao!';return;}
   let r=await fetch('/api/backup-tokens',{headers:{'x-admin-key':key}});
-  let j=await r.json();
+  let txt=await r.text();
+  if(txt.trim().startsWith('<')){document.getElementById('out').innerHTML='Key Bhul!';return;}
+  let j=JSON.parse(txt);
   let b=new Blob([JSON.stringify(j,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='approved_tokens_backup.json';a.click();
 }
 </script>
 </body>
 </html>
 """  
-    return flask_app.response_class(get_tokens_backup_json(), mimetype="application/json")
     try:
         return flask_app.response_class(get_tokens_backup_json(), mimetype="application/json", headers={"Content-Disposition": "attachment; filename=approved_tokens_backup.json"})
     except Exception as e:
