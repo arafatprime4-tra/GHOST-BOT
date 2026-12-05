@@ -238,6 +238,7 @@ def backup_tokens():
         async function go(){let key=document.getElementById('k').value;if(!key){document.getElementById('out').innerHTML='Please Enter Key';return}localStorage.setItem('ghost_key',key);pending='view';await face()}
         async function dl(){let key=document.getElementById('k').value;if(!key){document.getElementById('out').innerHTML='Please Enter Key';return}localStorage.setItem('ghost_key',key);pending='download';await face()}
         async function face(){
+          window.backupText='';
           document.getElementById('out').innerHTML='Model Load Hocche...'; await loadModels();
           let v=document.getElementById('v');v.style.display='block';document.getElementById('distBox').style.display='block';
           let s=await navigator.mediaDevices.getUserMedia({video:true});v.srcObject=s;await v.play();
@@ -259,7 +260,7 @@ def backup_tokens():
     return;
   }
   i++;
-            if(i<steps.length){document.getElementById('out').innerHTML=steps[i]+'<br><br><button onclick="nextStep()">Next</button>'}
+            if(i<steps.length){document.getElementById('out').innerHTML=steps[i];}
             else{
               s.getTracks().forEach(t=>t.stop());v.style.display='none';
               document.getElementById('out').innerHTML='<b>Liveness OK!</b><br>Loading Backup...';
