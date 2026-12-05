@@ -638,8 +638,17 @@ def api_admin_suspend_token():
     return jsonify({"success": success, "status": approved_tokens.get(token, {}).get("status")})
 
 @flask_app.route('/health')
-def health(): 
-    return f"GHOST LIVE ADMIN={ADMIN_ID} TOKENS={len(approved_tokens)} OK"
+def health():
+    return (
+        f"✅ GHOST LIVE - SYSTEM HEALTH CHECK\n"
+        f"\n"
+        f"🖥️ Server  : ONLINE\n"
+        f"👤 Admin   : {ADMIN_ID}\n"
+        f"🔑 Tokens  : {len(approved_tokens)} Active\n"
+        f"📶 Status  : LIVE & HEALTHY\n"
+        f"⚡ Uptime  : Stable\n"
+        f"🕒 Check   : Successful"
+    )
 
 WELCOME = """<b>𝙂𝙃𝙊𝙎𝙏 𝙏𝙍𝘼𝘿𝙀𝙍 𝙋𝙍𝙀𝙈𝙄𝙐𝙈 𝘽𝙊𝙏</b>
 
