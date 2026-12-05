@@ -435,7 +435,7 @@ def verify_face():
         import math
         dist = math.sqrt(sum((float(a)-float(b))**2 for a,b in zip(ref, live)))
         sim = max(0, round((1 - dist) * 100, 1))
-        if sim >= 80:
+        if sim >= 75:
             return jsonify({"ok": True, "match": True, "sim": sim, "dist": round(dist, 3), "message": f"Face Match: {sim}%"})
         else:
             return jsonify({"ok": False, "match": False, "sim": sim, "dist": round(dist, 3), "message": f"✕ Face Mismatch - Match: {sim}%"})
