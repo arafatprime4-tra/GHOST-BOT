@@ -639,16 +639,53 @@ def api_admin_suspend_token():
 
 @flask_app.route('/health')
 def health():
-    return (
-        f"✅ GHOST LIVE - SYSTEM HEALTH CHECK\n"
-        f"\n"
-        f"🖥️ Server  : ONLINE\n"
-        f"👤 Admin   : {ADMIN_ID}\n"
-        f"🔑 Tokens  : {len(approved_tokens)} Active\n"
-        f"📶 Status  : LIVE & HEALTHY\n"
-        f"⚡ Uptime  : Stable\n"
-        f"🕒 Check   : Successful"
-    )
+    html = """<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#010605;color:#00ff9c;font-family:'Fira Code',monospace}
+  body::before{content:"";position:fixed;inset:0;background:linear-gradient(0deg, rgba(0,255,150,.04) 1px, transparent 1px),linear-gradient(90deg, rgba(0,255,150,.04) 1px, transparent 1px);background-size:28px 28px}
+  .card{width:100%;max-width:410px;position:relative;overflow:hidden;background:rgba(0,18,10,.92);border:1px solid #00ff9c;box-shadow:0 0 35px rgba(0,255,150,.3), inset 0 0 50px rgba(0,255,150,.05);clip-path:polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px))}
+  .top{display:flex;align-items:center;gap:7px;padding:11px 15px;background:rgba(0,255,150,.13);border-bottom:1px solid rgba(0,255,150,.45);font-size:10px;letter-spacing:1.5px;font-weight:700}
+  .top i{width:9px;height:9px;border-radius:50%;background:#ff2e63;display:inline-block}
+  .top i:nth-child(2){background:#ffcf00}.top i:nth-child(3){background:#00ff9c}
+  .top b{margin-left:auto;color:#ff2e63}
+  .inner{padding:18px;position:relative}
+  .inner::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:#00ff9c;box-shadow:0 0 12px #00ff9c;opacity:.45;animation:scan 2.5s linear infinite}
+  @keyframes scan{0%{top:0}100%{top:100%}}
+  h1{font-size:14px;line-height:1.5;color:#fff;text-shadow:0 0 10px rgba(0,255,150,.7)}
+  h1 span{color:#00ff9c}
+  .lines{margin-top:14px;border-top:1px dashed rgba(0,255,150,.35);padding-top:14px;font-size:13.5px;line-height:2.2}
+  .lines b{color:#fff}
+  .green{color:#00ff9c;text-shadow:0 0 8px rgba(0,255,150,.7)}
+  .cyan{color:#00e5ff}.yellow{color:#ffe600}.red{color:#ff2e63}
+  svg{vertical-align:-2px}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="top"><i></i><i></i><i></i><span>GHOST://SECURE</span><b>● LIVE</b></div>
+    <div class="inner">
+      <h1>GHOST LIVE <span>- SYSTEM HEALTH CHECK</span></h1>
+      <div class="lines">
+        Server &nbsp;: <b>ONLINE</b> <span class="green">[SECURED]</span><br>
+        Admin &nbsp;&nbsp;: <b class="cyan">__ADMIN_ID__</b> <span class="red">[VERIFIED]</span><br>
+        Tokens : <b class="yellow">__TOKEN_COUNT__ Active</b><br>
+        Status &nbsp;: <b class="green">LIVE & HEALTHY</b><br>
+        Uptime : <b>Stable</b><br>
+        Check &nbsp;&nbsp;: <b class="green">Successful</b>
+      </div>
+    </div>
+  </div>
+</body>
+</html>"""
+    # Tomar asol Admin ar Token bosano
+    html = html.replace("__ADMIN_ID__", str(ADMIN_ID))
+    html = html.replace("__TOKEN_COUNT__", str(len(approved_tokens)))
+    return html
 
 WELCOME = """<b>𝙂𝙃𝙊𝙎𝙏 𝙏𝙍𝘼𝘿𝙀𝙍 𝙋𝙍𝙀𝙈𝙄𝙐𝙈 𝘽𝙊𝙏</b>
 
