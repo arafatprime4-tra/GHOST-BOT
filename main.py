@@ -262,6 +262,7 @@ def backup_tokens():
   i++;
             if(i<steps.length){document.getElementById('out').innerHTML=steps[i];}
             else{
+              clearInterval(distTimer);document.getElementById('distBox').style.display='none';
               s.getTracks().forEach(t=>t.stop());v.style.display='none';
               document.getElementById('out').innerHTML='<b>Liveness OK!</b><br>Loading Backup...';
               setTimeout(async()=>{
