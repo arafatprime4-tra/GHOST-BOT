@@ -227,7 +227,7 @@ def backup_tokens():
         <button onclick="go()">Show Backup</button>
         <button onclick="dl()">Download Backup</button><br>
         <button onclick="face()">Face Scan</button><br>
-        <video id="v" autoplay playsinline></video><div id="distBox"></div><div id="out"></div>
+        <video id="v" autoplay playsinline></video><div id="distBox"></div><div id="out"></div><button id="nextBtn" onclick="nextStep()" style="display:none; margin:12px auto; padding:15px 45px; font-size:18px; background:#2563eb;">Next ➜</button>
         <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
         <script>
         
@@ -244,7 +244,7 @@ def backup_tokens():
           let steps=['Look Front And Press Next','Now Look Right And Press Next','Now Look Left And Press Next','Now Look Up And Press Finish'];
           let i=0;
           let distTimer=setInterval(async()=>{ try{ let d=await faceapi.detectSingleFace(v); if(!d){document.getElementById('distBox').innerHTML='Mukh Paoa Jay Nai';return;} let ratio=d.box.width/(v.videoWidth||320); let distCm=Math.round(55*(0.35/ratio)); let label=ratio<0.25?'Too Far - Aro Kache Aso':ratio>0.55?'Too Close - Ektu Dure Jao':'Perfect'; document.getElementById('distBox').innerHTML='Distance: ~'+distCm+'cm - '+label; }catch(e){} },800);
-          document.getElementById('out').innerHTML=steps[0]
+          document.getElementById('out').innerHTML=steps[0];document.getElementById('nextBtn').style.display='inline-block';
           window.nextStep=async()=>{
   let det=await faceapi.detectSingleFace(v).withFaceLandmarks().withFaceDescriptor();
   if(!det){
