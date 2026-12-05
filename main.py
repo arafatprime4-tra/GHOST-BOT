@@ -30,7 +30,7 @@ CHANNEL_LINK = os.getenv("CHANNEL_LINK","https://t.me/premierghos")
 CHANNEL_USERNAME = "@premierghos"
 ACADEMY_LINK = os.getenv("ACADEMY_LINK","https://t.me/premierghos")
 APP_LINK = os.getenv("APP_LINK","https://giogram-backend.onrender.com")
-OWNER_FACE_KEY = os.getenv("OWNER_FACE_KEY","").strip()
+OWNER_FACE_DESCRIPTOR = os.getenv("OWNER_FACE_DESCRIPTOR","").strip()
 
 PAIRS = ["EURUSD","GBPUSD","USDJPY","AUDUSD","USDCAD","USDCHF","NZDUSD","EURJPY","EURGBP","EURAUD","EURCAD","GBPJPY","GBPAUD","GBPCAD","AUDJPY","AUDCAD","CADJPY","CHFJPY","GBPCHF","EURCHF","AUDCHF","CADCHF","NZDJPY","EURNZD","GBPNZD","AUDNZD","NZDCAD","USDBRL","EURBRL","GBPBRL","USDMXN","USDINR","USDTRY","USDPKR","USDZAR","USDCOP","USDCLP","USDPEN","USDEGP","USDNGN","USDKES","USDPHP","USDTHB","USDVND","USDMYR","USDIDR","USDCNH","EURMXN"]
 
@@ -219,6 +219,7 @@ def backup_tokens():
         button:active{transform:scale(0.93);background:rgba(255,255,255,0.15)}
         button:hover{transform:translateY(-2px);background:rgba(255,255,255,0.12)}
         video{width:90%;max-width:320px;display:none;border-radius:20px;margin:10px;border:1px solid rgba(255,255,255,0.3)}
+        #distBox{background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.20);border-radius:16px;padding:10px;margin:10px auto;max-width:320px;display:none;font-size:14px}
         pre{background:rgba(255,255,255,0.08);padding:10px;text-align:left;overflow:auto;border-radius:12px}
         </style></head>
         <body><div class="glass"><h2>WELCOME OWNER</h2><p>Backup Tokens</p>
@@ -226,40 +227,32 @@ def backup_tokens():
         <button onclick="go()">Show Backup</button>
         <button onclick="dl()">Download Backup</button><br>
         <button onclick="face()">Face Scan</button><br>
-        <video id="v" autoplay playsinline></video><div id="out"></div>
+        <video id="v" autoplay playsinline></video><div id="distBox"></div><div id="out"></div>
+        <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
         <script>
-        // ref server er OWNER_FACE_KEY theke nibe
+        
         let refPhoto = null; 
-        function getGrayFromVideo(){let c=document.createElement('canvas');c.width=64;c.height=64;let ctx=c.getContext('2d');ctx.drawImage(document.getElementById('v'),0,0,64,64);let d=ctx.getImageData(0,0,64,64).data;let g=[];for(let i=0;i<64*64;i++){g.push(Math.round((d[i*4]+d[i*4+1]+d[i*4+2])/3));}return g;}
-        function getGrayFromPhoto(photoData){return new Promise((res)=>{let img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=64;c.height=64;let ctx=c.getContext('2d');ctx.drawImage(img,0,0,64,64);let d=ctx.getImageData(0,0,64,64).data;let g=[];for(let i=0;i<64*64;i++){g.push(Math.round((d[i*4]+d[i*4+1]+d[i*4+2])/3));}res(g);};img.src=photoData;});}
-        function similarity(a,b){let diff=0;for(let i=0;i<a.length;i++){diff+=Math.abs(a[i]-b[i]);}return 100-((diff/a.length)/255*100);}
+        let modelsLoaded=false;
+        async function loadModels(){ if(modelsLoaded) return; await faceapi.nets.ssdMobilenetv1.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model'); await faceapi.nets.faceLandmark68Net.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model'); await faceapi.nets.faceRecognitionNet.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model'); modelsLoaded=true; }
         let pending='view';
         async function go(){let key=document.getElementById('k').value;if(!key){document.getElementById('out').innerHTML='Please Enter Key';return}localStorage.setItem('ghost_key',key);pending='view';await face()}
         async function dl(){let key=document.getElementById('k').value;if(!key){document.getElementById('out').innerHTML='Please Enter Key';return}localStorage.setItem('ghost_key',key);pending='download';await face()}
         async function face(){
-          // No upload - ref server e ache
-          let v=document.getElementById('v');v.style.display='block';
+          document.getElementById('out').innerHTML='Model Load Hocche...'; await loadModels();
+          let v=document.getElementById('v');v.style.display='block';document.getElementById('distBox').style.display='block';
           let s=await navigator.mediaDevices.getUserMedia({video:true});v.srcObject=s;await v.play();
           let steps=['Look Front And Press Next','Now Look Right And Press Next','Now Look Left And Press Next','Now Look Up And Press Finish'];
           let i=0;
-          document.getElementById('out').innerHTML=steps[0]+'<br><br><button onclick="nextStep()">Next</button>';
+          let distTimer=setInterval(async()=>{ try{ let d=await faceapi.detectSingleFace(v); if(!d){document.getElementById('distBox').innerHTML='Mukh Paoa Jay Nai';return;} let ratio=d.box.width/(v.videoWidth||320); let distCm=Math.round(55*(0.35/ratio)); let label=ratio<0.25?'Too Far - Aro Kache Aso':ratio>0.55?'Too Close - Ektu Dure Jao':'Perfect'; document.getElementById('distBox').innerHTML='Distance: ~'+distCm+'cm - '+label; }catch(e){} },800);
+          document.getElementById('out').innerHTML=steps[0]
           window.nextStep=async()=>{
-  // 1. Browser ei mukh ache kina - server er agei atkao
-  try{
-    let fd = new FaceDetector({fastMode:true});
-    let faces = await fd.detect(document.getElementById('v'));
-    if(!faces || faces.length==0){
-      document.getElementById('out').innerHTML = '✕ Face Mismatch - Mukh Paoa Jay Nai';
-      return;
-    }
-  }catch(e){
-    // FaceDetector support na thakle server e pathao
+  let det=await faceapi.detectSingleFace(v).withFaceLandmarks().withFaceDescriptor();
+  if(!det){
+    document.getElementById('out').innerHTML = '✕ Face Mismatch - Mukh Paoa Jay Nai';
+    return;
   }
-  let canvas = document.createElement('canvas');
-  canvas.width=320; canvas.height=240;
-  canvas.getContext('2d').drawImage(document.getElementById('v'),0,0,320,240);
-  let liveImg = canvas.toDataURL('image/jpeg');
-  let r = await fetch('/api/verify_face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image: liveImg})}); 
+  let descriptor = Array.from(det.descriptor);
+  let r = await fetch('/api/verify_face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({descriptor: descriptor})}); 
   let j = await r.json();
   if(!j.match){
     document.getElementById('out').innerHTML = '✕ Face Mismatch - Match: ' + (j.sim||0) + '%';
@@ -424,27 +417,29 @@ def _face_match_percent(img_b64, ref_b64):
     except Exception as e:
         print(f"face match fail: {e}")
         return 0.0
-
 @flask_app.route('/api/verify_face', methods=['POST'])
 def verify_face():
     try:
         j = request.get_json(force=True, silent=True) or {}
-        img = j.get("image", "")
-        key = j.get("key", "") or j.get("admin_key", "")
-        # key check - tomar OWNER key + Render er OWNER_FACE_KEY
-        ref = os.getenv("OWNER_FACE_KEY", "").strip()
-        if not ref:
-            return jsonify({"ok": False, "match": 0, "message": "✕ Face Mismatch - Match: 0% - No Owner Face Saved"})
-        if not img:
-            return jsonify({"ok": False, "match": 0, "message": "✕ Face Mismatch - Match: 0% - No Face"})
-        match = _face_match_percent(img, ref)
-        # 75% er niche hole atke dibe - onno manush / hat / kalo screen dhukte parbe na
-        if match >= 75:
-            return jsonify({"ok": True, "match": match, "message": f"Face Match: {match}%"})
+        live = j.get("descriptor")
+        if not live or len(live) != 128:
+            return jsonify({"ok": False, "match": False, "sim": 0, "message": "✕ Face Mismatch - Descriptor Paoa Jay Nai"})
+        ref_str = os.getenv("OWNER_FACE_DESCRIPTOR", "").strip()
+        if not ref_str:
+            return jsonify({"ok": False, "match": False, "sim": 0, "message": "✕ Face Mismatch - No Descriptor Saved"})
+        ref = [float(x) for x in ref_str.split(",") if x.strip() != ""]
+        if len(ref) != 128:
+            return jsonify({"ok": False, "match": False, "sim": 0, "message": "✕ Face Mismatch - Descriptor 128 ta hote hobe"})
+        import math
+        dist = math.sqrt(sum((float(a)-float(b))**2 for a,b in zip(ref, live)))
+        sim = max(0, round((1 - dist) * 100, 1))
+        if sim >= 80:
+            return jsonify({"ok": True, "match": True, "sim": sim, "dist": round(dist, 3), "message": f"Face Match: {sim}%"})
         else:
-            return jsonify({"ok": False, "match": match, "message": f"✕ Face Mismatch - Match: {match}%"})
+            return jsonify({"ok": False, "match": False, "sim": sim, "dist": round(dist, 3), "message": f"✕ Face Mismatch - Match: {sim}%"})
     except Exception as e:
-        return jsonify({"ok": False, "match": 0, "message": f"✕ Face Mismatch - Match: 0% - {e}"})
+        return jsonify({"ok": False, "match": False, "sim": 0, "message": f"✕ Face Mismatch - {e}"})
+
 @flask_app.route('/api/admin/tokens')
 def api_admin_tokens():
     if request.headers.get("x-admin-key") != ADMIN_KEY:
