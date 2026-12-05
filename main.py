@@ -206,9 +206,10 @@ ADMIN_KEY = os.getenv("ADMIN_KEY")
 FACE_KEY = os.getenv("FACE_KEY")
 
 # STABLE: Backup / Restore - flask_app er PORE define korte hobe, nahole NameError: app is not defined
+# Backup - Admin er moto CLEAR. BACKUP_KEY na, ADMIN_KEY diyei check - karon ADMIN_KEY e Render e set ache.
 @flask_app.route("/api/backup-tokens", methods=["GET"])
 def backup_tokens():
-    if request.headers.get("x-admin-key") != BACKUP_KEY:
+    if request.headers.get("x-admin-key") != ADMIN_KEY:
         return """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -467,26 +468,25 @@ video{width:100%;height:200px;object-fit:cover;border-radius:15px;background:rgb
 <body>
 <div class="mesh"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
 <div class="container">
-  <div class="top-bar"><div class="logo">BACKUP<span> USER'S</span></div><div class="badge">★ GHOST</div></div>
+  <div class="top-bar"><div class="logo">BACKUP<span> • VAULT</span></div><div class="badge">★ PREMIUM</div></div>
   <div class="glass main">
     <h1 class="stencil-bold">WELCOME<br><span>OWNER</span></h1>
     <p class="sub">ENTER THE KEY, YOU CAN SEE BACKUP TOKEN</p>
-    <input type="password" id="keyInput" placeholder="ENTER KEY....">
+    <input type="password" id="k" placeholder="••••••••••••••••">
     <div class="btn-row">
-      <button class="btn btn-gold" onclick="showTokens()">
+      <button class="btn btn-gold" onclick="go()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFE875" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg>
         SHOW BACKUP
       </button>
-      <button class="btn btn-glass" onclick="faceScan()">
+      <button class="btn btn-glass" onclick="face()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
         FACE SCAN
       </button>
     </div>
-    <div class="glass camera" id="cameraBox">
-      <div class="cam-head"><span>● LIVE PREVIEW</span><span onclick="closeCam()" style="cursor:pointer">✕ CLOSE</span></div>
-      <video id="video" autoplay playsinline muted></video>
-      <div class="scan-line"></div>
-    </div>
+    <video id="v" autoplay playsinline muted style="width:100%;max-width:320px;display:none;border-radius:20px;margin:14px auto 10px;border:1px solid rgba(255,255,255,0.3);position:relative;z-index:3"></video>
+    <div id="distBox" style="margin:10px 0;padding:10px 14px;border-radius:100px;background:rgba(0,0,0,0.28);border:0.5px solid rgba(255,255,255,0.22);font-family:Archivo,sans-serif;font-size:14px;font-weight:800;letter-spacing:1px;position:relative;z-index:3;display:none"></div>
+    <div id="out" style="margin:10px 0;font-family:Archivo,sans-serif;font-size:15px;font-weight:700;position:relative;z-index:3;word-break:break-all"></div>
+    <button id="nextBtn" onclick="nextStep()" style="display:none;margin:12px auto;padding:15px 45px;font-size:18px;background:#fff;color:#000;border:none;cursor:pointer;border-radius:100px;font-family:\'Saira Stencil One\',sans-serif;letter-spacing:1px;position:relative;z-index:3">Next ➜</button>
     <div id="msg"></div>
   </div>
   <div class="glass download-all" onclick="downloadAll()">
@@ -503,121 +503,111 @@ video{width:100%;height:200px;object-fit:cover;border-radius:15px;background:rgb
     <div class="glass box"><b id="totalCount">-- BACKUPS</b><span>TOTAL FILES</span><div class="progress"><div></div></div></div>
     <div class="glass box"><b>100% SAFE</b><span>STORAGE</span><div class="progress"><div style="width:100%"></div></div></div>
   </div>
-  <div id="tokenList">
-  <div class="glass b-card">
-    <div class="b-top"><div><h3>PRIME GHOST — BACKUP</h3><div class="file">backup_85682889.json</div></div><div class="date">2026-11-21<br>13:19:09</div></div>
-    <div class="json-stream"><span class="j-brace">{</span>
-  <span class="j-key">"trader_id"</span>: <span class="j-num">85682889</span>,
-  <span class="j-key">"user_id"</span>: <span class="j-num">7582535836</span>,
-  <span class="j-key">"name"</span>: <span class="j-str">"PRIME GHOST"</span>,
-  <span class="j-key">"username"</span>: <span class="j-str">"m_arafat01"</span>,
-  <span class="j-key">"amount"</span>: <span class="j-str">"$0"</span>,
-  <span class="j-key">"status"</span>: <span class="j-ok">"● SAVED"</span>
-<span class="j-brace">}</span></div>
-    <div class="b-actions">
-      <button class="small-btn gold" onclick="downloadOne(this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFE875" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>DOWNLOAD</button>
-      <button class="small-btn glass" ><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>RESTORE</button>
-      <button class="small-btn glass" onclick="copyJson(this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>COPY</button>
-    </div>
-  </div>
-  </div>
-  <p class="footer">BACKUP USER'S TOKENS</p>
+  <div id="tokenList"></div>
+  <p class="footer">BACKUP TOKENS • PREMIUM VAULT • 100% SAFE</p>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
 <script>
-var stream=null;
-document.addEventListener('pointermove',function(e){
-  var g=e.target.closest('.glass');
-  if(!g)return;
-  var r=g.getBoundingClientRect();
-  g.style.setProperty('--x',(e.clientX-r.left)+'px');
-  g.style.setProperty('--y',(e.clientY-r.top)+'px');
-},{passive:true});
-function spawnWaterRipple(el,clientX,clientY){
-  var r=el.getBoundingClientRect();
-  var x=clientX-r.left,y=clientY-r.top;
-  var drop=document.createElement('span');
-  drop.className='water-drop';
-  drop.style.left=x+'px';
-  drop.style.top=y+'px';
-  var ring=document.createElement('span');
-  ring.className='water-ring';
-  ring.style.left=x+'px';
-  ring.style.top=y+'px';
-  el.appendChild(drop);
-  el.appendChild(ring);
-  el.classList.add('water-press');
-  setTimeout(function(){el.classList.remove('water-press');},220);
-  drop.addEventListener('animationend',function(){drop.remove();},{once:true});
-  ring.addEventListener('animationend',function(){ring.remove();},{once:true});
+let modelsLoaded=false;
+let distTimer=null;
+async function loadModels(){
+  if(modelsLoaded) return;
+  const URI='https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+  await faceapi.nets.ssdMobilenetv1.loadFromUri(URI);
+  await faceapi.nets.faceLandmark68Net.loadFromUri(URI);
+  await faceapi.nets.faceRecognitionNet.loadFromUri(URI);
+  modelsLoaded=true;
 }
-document.addEventListener('pointerdown',function(e){
-  var target=e.target.closest('.btn,.small-btn,.download-all,.glass');
-  if(!target)return;
-  spawnWaterRipple(target,e.clientX,e.clientY);
-});
-function copyJson(btn){
-  var card=btn.closest('.b-card');
-  var streamEl=card?card.querySelector('.json-stream'):null;
-  if(!streamEl)return;
-  navigator.clipboard.writeText(streamEl.innerText).then(function(){
-    var prev=btn.innerHTML;
-    btn.textContent='COPIED';
-    setTimeout(function(){btn.innerHTML=prev;},1200);
+async function go(){
+  let key=document.getElementById('k').value;
+  if(!key){document.getElementById('out').innerHTML='Please Enter Key';return}
+  localStorage.setItem('ghost_key',key);
+  await face();
+}
+async function face(){
+  document.getElementById('tokenList').innerHTML='';
+  document.getElementById('totalCount').innerText='0';
+  document.getElementById('out').innerHTML='Model Load Hocche...';
+  await loadModels();
+  let v=document.getElementById('v');v.style.display='block';
+  let s=await navigator.mediaDevices.getUserMedia({video:true});v.srcObject=s;await v.play();
+  let steps=['Look Front And Press Next','Now Look Right And Press Next','Now Look Left And Press Next','Now Look Up And Press Finish'];
+  let i=0;
+  document.getElementById('distBox').style.display='block';
+  if(distTimer) clearInterval(distTimer);
+  distTimer=setInterval(async()=>{
+    try{
+      let d=await faceapi.detectSingleFace(v);
+      if(!d){document.getElementById('distBox').innerHTML='Mukh Paoa Jay Nai';return;}
+      let ratio=d.box.width/(v.videoWidth||320);
+      let distCm=Math.round(55*(0.35/ratio));
+      let label=ratio<0.25?'Too Far - Aro Kache Aso':ratio>0.55?'Too Close - Ektu Dure Jao':'Perfect';
+      document.getElementById('distBox').innerHTML='Distance: ~'+distCm+'cm - '+label;
+    }catch(e){}
+  },800);
+  document.getElementById('out').innerHTML=steps[0];
+  document.getElementById('nextBtn').style.display='inline-block';
+  window.nextStep=async()=>{
+    let det=await faceapi.detectSingleFace(v).withFaceLandmarks().withFaceDescriptor();
+    if(!det){document.getElementById('out').innerHTML='✕ Face Mismatch - Mukh Paoa Jay Nai';return;}
+    let descriptor=Array.from(det.descriptor);
+    let r=await fetch('/api/verify_face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({descriptor:descriptor})});
+    let j=await r.json();
+    if(!j.match){document.getElementById('out').innerHTML='✕ Face Mismatch - Match: '+(j.sim||0)+'%';return;}
+    i++;
+    if(i<steps.length){document.getElementById('out').innerHTML='✓ Match: '+j.sim+'% - '+steps[i];}
+    else{
+      clearInterval(distTimer);document.getElementById('distBox').style.display='none';
+      s.getTracks().forEach(t=>t.stop());v.style.display='none';
+      document.getElementById('nextBtn').style.display='none';
+      document.getElementById('out').innerHTML='<b>Liveness OK!</b><br>Loading Backup...';
+      setTimeout(async()=>{
+        let key=localStorage.getItem('ghost_key')||document.getElementById('k').value;
+        let r=await fetch('/api/backup-tokens',{headers:{'x-admin-key':key}});
+        let j=await r.json();show(j);
+      },500);
+    }
+  };
+}
+function show(j){
+  let users=j.users||j.tokens||j;
+  if(!users||!users.length){document.getElementById('out').innerHTML='No Backup';return}
+  document.getElementById('out').innerHTML='✓ Liveness OK - Backup Loaded';
+  document.getElementById('totalCount').innerText=(j.count||users.length)+' BACKUPS';
+  document.getElementById('dlInfo').textContent=(j.count||users.length)+' files • Backup Loaded';
+  let list=document.getElementById('tokenList');list.innerHTML='';
+  users.forEach(u=>{
+    let name=(u.first_name||u.name||'USER').toUpperCase();
+    let tid=u.trader_id||'-'; let uid=u.user_id||'-'; let un=u.username||'-'; let am=u.amount||'$0';
+    let c=document.createElement('div');c.className='glass b-card';
+    c.innerHTML='<div class="b-top"><div><h3>'+name+' — BACKUP</h3><div class="file">backup_'+tid+'.json</div></div><div class="date">'+(u.created_human||'')+'</div></div>'
+      +'<div class="json-stream">{\n  "trader_id": '+tid+',\n  "user_id": '+uid+',\n  "name": "'+name+'",\n  "username": "'+un+'",\n  "amount": "'+am+'",\n  "status": "● SAVED"\n}</div>'
+      +'<div class="b-actions"><button class="small-btn gold" onclick="downloadOne(this)">DOWNLOAD</button><button class="small-btn glass">RESTORE</button><button class="small-btn glass" onclick="copyJson(this)">COPY</button></div>';
+    list.appendChild(c);
   });
 }
+function copyJson(btn){
+  let card=btn.closest('.b-card');
+  let el=card?card.querySelector('.json-stream'):null;
+  if(!el) return;
+  navigator.clipboard.writeText(el.innerText).then(()=>{let p=btn.innerHTML;btn.textContent='COPIED';setTimeout(()=>{btn.innerHTML=p;},1200);});
+}
 function downloadOne(btn){
-  var card=btn.closest('.b-card'); var txt=card.querySelector('.json-stream')?card.querySelector('.json-stream').innerText:'{}';
-  var b=new Blob([txt],{type:'application/json'}); var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='backup.json'; a.click();
+  let card=btn.closest('.b-card');
+  let txt=card.querySelector('.json-stream')?card.querySelector('.json-stream').innerText:'{}';
+  let b=new Blob([txt],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='backup.json';a.click();
 }
 async function downloadAll(){
-  var k=document.getElementById('keyInput').value;
-  if(!k){document.getElementById('msg').textContent='Backup Key dao!';return;}
-  try{
-    var r=await fetch('/api/backup-tokens',{headers:{'x-admin-key':k}});
-    var txt=await r.text();
-    if(txt.trim().startsWith('<')){document.getElementById('msg').textContent='Key Bhul!';return;}
-    var b=new Blob([txt],{type:'application/json'}); var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='approved_tokens_backup.json'; a.click();
-    document.getElementById('msg').textContent='Download Started!';
-  }catch(e){document.getElementById('msg').textContent='Error: '+e;}
+  let key=localStorage.getItem('ghost_key')||document.getElementById('k').value;
+  if(!key){document.getElementById('out').innerHTML='Backup Key dao!';return;}
+  let r=await fetch('/api/backup-tokens',{headers:{'x-admin-key':key}});
+  let j=await r.json();
+  let b=new Blob([JSON.stringify(j,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='approved_tokens_backup.json';a.click();
 }
-async function showTokens(){
-  var k=document.getElementById('keyInput').value;
-  if(!k){document.getElementById('msg').textContent='Backup Key dao!';return;}
-  document.getElementById('msg').textContent='Loading Backup...';
-  try{
-    var r=await fetch('/api/backup-tokens',{headers:{'x-admin-key':k}});
-    var txt=await r.text();
-    if(txt.trim().startsWith('<')){document.getElementById('msg').textContent='Key Bhul!';return;}
-    var d=JSON.parse(txt);
-    var arr=[]; if(Array.isArray(d)) arr=d; else if(d.tokens) arr=d.tokens; else if(typeof d==='object'){ arr=Object.entries(d).map(function(e){ var v=e[1]; if(typeof v==='object') return Object.assign({key:e[0]},v); return {key:e[0],value:v}; }); }
-    document.getElementById('totalCount').textContent=arr.length+' BACKUPS';
-    document.getElementById('dlInfo').textContent=arr.length+' files • Backup Loaded';
-    var list=document.getElementById('tokenList'); list.innerHTML='';
-    if(!arr.length){document.getElementById('msg').textContent='Kono Backup nai';return;}
-    arr.slice(0,100).forEach(function(it,i){
-      var tid=it.trader_id||'-'; var uid=it.user_id||'-'; var nm=it.first_name||it.name||'-'; var un=it.username||'-'; var am=it.amount||'$0';
-      var c=document.createElement('div'); c.className='glass b-card';
-      c.innerHTML='<div class="b-top"><div><h3>'+nm+' — BACKUP</h3><div class="file">backup_'+tid+'.json</div></div><div class="date">'+(it.created_human||'')+'</div></div>'
-      +'<div class="json-stream">{\n  "trader_id": '+tid+',\n  "user_id": '+uid+',\n  "name": "'+nm+'",\n  "username": "'+un+'",\n  "amount": "'+am+'",\n  "status": "● SAVED"\n}</div>'
-      +'<div class="b-actions"><button class="small-btn gold" onclick="downloadOne(this)">DOWNLOAD</button><button class="small-btn glass">RESTORE</button><button class="small-btn glass" onclick="copyJson(this)">COPY</button></div>';
-      list.appendChild(c);
-    });
-    document.getElementById('msg').textContent='Backup Loaded! '+arr.length+' ta dekhacche';
-  }catch(e){document.getElementById('msg').textContent='Error: '+e;}
-}
-function downloadOne(btn){
-  var card=btn.closest('.b-card'); var j=card.dataset.json||(card.querySelector('.json-stream')?card.querySelector('.json-stream').innerText:'{}');
-  var b=new Blob([j],{type:'application/json'}); var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='backup.json'; a.click();
-}
-async function faceScan(){
-  var b=document.getElementById('cameraBox'); b.classList.add('show'); b.scrollIntoView({behavior:'smooth',block:'center'});
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});document.getElementById('video').srcObject=stream;}catch(e){alert('Camera permission dao! '+e);}
-}
-function closeCam(){document.getElementById('cameraBox').classList.remove('show');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
 </script>
 </body>
 </html>
-"""
+"""  
     return flask_app.response_class(get_tokens_backup_json(), mimetype="application/json")
     try:
         return flask_app.response_class(get_tokens_backup_json(), mimetype="application/json", headers={"Content-Disposition": "attachment; filename=approved_tokens_backup.json"})
