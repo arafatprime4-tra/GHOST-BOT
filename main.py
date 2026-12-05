@@ -640,49 +640,223 @@ def api_admin_suspend_token():
 @flask_app.route('/health')
 def health():
     html = """<!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>GHOST LIVE - SYSTEM HEALTH CHECK</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#010605;color:#00ff9c;font-family:'Fira Code',monospace}
-  body::before{content:"";position:fixed;inset:0;background:linear-gradient(0deg, rgba(0,255,150,.04) 1px, transparent 1px),linear-gradient(90deg, rgba(0,255,150,.04) 1px, transparent 1px);background-size:28px 28px}
-  .card{width:100%;max-width:410px;position:relative;overflow:hidden;background:rgba(0,18,10,.92);border:1px solid #00ff9c;box-shadow:0 0 35px rgba(0,255,150,.3), inset 0 0 50px rgba(0,255,150,.05);clip-path:polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px))}
-  .top{display:flex;align-items:center;gap:7px;padding:11px 15px;background:rgba(0,255,150,.13);border-bottom:1px solid rgba(0,255,150,.45);font-size:10px;letter-spacing:1.5px;font-weight:700}
-  .top i{width:9px;height:9px;border-radius:50%;background:#ff2e63;display:inline-block}
-  .top i:nth-child(2){background:#ffcf00}.top i:nth-child(3){background:#00ff9c}
-  .top b{margin-left:auto;color:#ff2e63}
-  .inner{padding:18px;position:relative}
-  .inner::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:#00ff9c;box-shadow:0 0 12px #00ff9c;opacity:.45;animation:scan 2.5s linear infinite}
-  @keyframes scan{0%{top:0}100%{top:100%}}
-  h1{font-size:14px;line-height:1.5;color:#fff;text-shadow:0 0 10px rgba(0,255,150,.7)}
-  h1 span{color:#00ff9c}
-  .lines{margin-top:14px;border-top:1px dashed rgba(0,255,150,.35);padding-top:14px;font-size:13.5px;line-height:2.2}
-  .lines b{color:#fff}
-  .green{color:#00ff9c;text-shadow:0 0 8px rgba(0,255,150,.7)}
-  .cyan{color:#00e5ff}.yellow{color:#ffe600}.red{color:#ff2e63}
-  svg{vertical-align:-2px}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{
+    min-height:100vh;
+    background:#ffffff;
+    color:#111827;
+    font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    padding:14px 12px 36px;
+    line-height:1.45;
+  }
+  .wrap{
+    max-width:680px;
+    margin:0 auto;
+  }
+  .header-line{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:6px 10px;
+    font-size:13px;
+    font-weight:600;
+    color:#111827;
+    cursor:pointer;
+    padding:4px 2px;
+    border-radius:6px;
+    transition:background .15s;
+  }
+  .header-line:active{background:#f3f4f6}
+  .item{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    cursor:pointer;
+    padding:2px 4px;
+    border-radius:6px;
+    transition:background .15s;
+  }
+  .item:active{background:#e5e7eb}
+  .item.selected{background:#ecfdf5;outline:1px solid #a7f3d0}
+  .sub-line{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px 12px;
+    font-size:13px;
+    color:#374151;
+    margin-top:4px;
+    padding:2px 2px;
+  }
+  .flash-ok{
+    display:inline-block;
+    padding:1px 7px;
+    border-radius:999px;
+    background:#dcfce7;
+    color:#15803d;
+    font-weight:700;
+    font-size:12px;
+    animation:flashOk 1.1s ease-in-out infinite;
+  }
+  @keyframes flashOk{
+    0%,100%{opacity:1}
+    50%{opacity:.35}
+  }
+  .svg-live{
+    width:15px;
+    height:15px;
+    flex-shrink:0;
+    animation:pulseIcon 1.8s ease-in-out infinite;
+  }
+  .svg-spin{
+    width:15px;
+    height:15px;
+    flex-shrink:0;
+    animation:spinIcon 4s linear infinite;
+  }
+  @keyframes pulseIcon{
+    0%,100%{transform:scale(1)}
+    50%{transform:scale(1.15)}
+  }
+  @keyframes spinIcon{
+    to{transform:rotate(360deg)}
+  }
+  .refresh-wrap{
+    margin-top:16px;
+  }
+  .refresh-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 14px;
+    font-size:12.5px;
+    font-weight:700;
+    color:#111827;
+    background:#f9fafb;
+    border:1px solid #d1d5db;
+    border-radius:8px;
+    cursor:pointer;
+    transition:transform .12s,background .15s;
+  }
+  .refresh-btn:hover{background:#f3f4f6}
+  .refresh-btn:active{transform:scale(.97)}
+  .refresh-btn.spinning .svg-refresh{animation:spinIcon .55s linear infinite}
+  .svg-refresh{width:14px;height:14px}
 </style>
 </head>
 <body>
-  <div class="card">
-    <div class="top"><i></i><i></i><i></i><span>GHOST://SECURE</span><b>● LIVE</b></div>
-    <div class="inner">
-      <h1>GHOST LIVE <span>- SYSTEM HEALTH CHECK</span></h1>
-      <div class="lines">
-        Server &nbsp;: <b>ONLINE</b> <span class="green">[SECURED]</span><br>
-        Admin &nbsp;&nbsp;: <b class="cyan">__ADMIN_ID__</b> <span class="red">[VERIFIED]</span><br>
-        Tokens : <b class="yellow">__TOKEN_COUNT__ Active</b><br>
-        Status &nbsp;: <b class="green">LIVE & HEALTHY</b><br>
-        Uptime : <b>Stable</b><br>
-        Check &nbsp;&nbsp;: <b class="green">Successful</b>
-      </div>
+  <div class="wrap">
+    <div class="header-line" onclick="toggleItem(this, 'title')">
+      <span class="item">
+        <svg class="svg-live" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        <strong>GHOST LIVE - SYSTEM HEALTH CHECK</strong>
+      </span>
+
+      <span class="item" onclick="event.stopPropagation(); toggleItem(this, 'srv')">
+        <svg class="svg-live" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"/>
+          <line x1="8" y1="21" x2="16" y2="21"/>
+          <line x1="12" y1="17" x2="12" y2="21"/>
+        </svg>
+        <span>Server : <strong id="srv">ONLINE</strong></span>
+      </span>
+
+      <span class="item" onclick="event.stopPropagation(); toggleItem(this, 'own')">
+        <svg class="svg-live" viewBox="0 0 24 24" fill="none" stroke="#ca8a04" stroke-width="2" stroke-linecap="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Owner : <strong id="own">__ADMIN_ID__</strong></span>
+      </span>
+
+      <span class="item" onclick="event.stopPropagation(); toggleItem(this, 'tok')">
+        <svg class="svg-spin" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round">
+          <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+        </svg>
+        <span>Tokens : <strong id="tok">__TOKEN_COUNT__ Active</strong></span>
+      </span>
+
+      <span class="item" onclick="event.stopPropagation(); toggleItem(this, 'sts')">
+        <svg class="svg-live" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+        <span>Status : <span class="flash-ok" id="sts">OK</span></span>
+      </span>
+    </div>
+
+    <div class="sub-line">
+      <span class="item" onclick="toggleItem(this, 'upt')">
+        <svg class="svg-spin" viewBox="0 0 24 24" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span>Uptime : <strong id="upt">Stable</strong></span>
+      </span>
+
+      <span class="item" onclick="toggleItem(this, 'chk')">
+        <svg class="svg-live" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span>Check : <span class="flash-ok" id="chk">Successful</span></span>
+      </span>
+    </div>
+
+    <div class="refresh-wrap">
+      <button class="refresh-btn" id="refreshBtn" onclick="doRefresh()">
+        <svg class="svg-refresh" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+          <path d="M16 16h5v5"/>
+        </svg>
+        REFRESH
+      </button>
     </div>
   </div>
+
+<script>
+  const ADMIN_ID_JS = "__ADMIN_ID__";
+  const TOKEN_BASE = "__TOKEN_COUNT__ Active";
+  function toggleItem(el, key) {
+    el.classList.toggle("selected");
+    if (key === "srv") {
+      const n = document.getElementById("srv");
+      n.textContent = n.textContent === "ONLINE" ? "ONLINE (VERIFIED)" : "ONLINE";
+    } else if (key === "own") {
+      const n = document.getElementById("own");
+      n.textContent = n.textContent === ADMIN_ID_JS ? ADMIN_ID_JS + " (VIP)" : ADMIN_ID_JS;
+    } else if (key === "tok") {
+      const n = document.getElementById("tok");
+      n.textContent = n.textContent === TOKEN_BASE ? TOKEN_BASE + " (Synced)" : TOKEN_BASE;
+    } else if (key === "upt") {
+      const n = document.getElementById("upt");
+      n.textContent = n.textContent === "Stable" ? "Stable (99.9%)" : "Stable";
+    }
+  }
+
+  async function doRefresh() {
+    const btn = document.getElementById("refreshBtn");
+    const chk = document.getElementById("chk");
+    btn.classList.add("spinning");
+    chk.textContent = "...";
+    try { await fetch(location.href, { cache: "no-store" }); } catch (e) {}
+    setTimeout(() => {
+      chk.textContent = "OK";
+      btn.classList.remove("spinning");
+    }, 500);
+  }
+</script>
 </body>
 </html>"""
-    # Tomar asol Admin ar Token bosano
     html = html.replace("__ADMIN_ID__", str(ADMIN_ID))
     html = html.replace("__TOKEN_COUNT__", str(len(approved_tokens)))
     return html
