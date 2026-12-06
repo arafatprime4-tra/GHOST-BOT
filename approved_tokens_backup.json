@@ -75,5 +75,16 @@
     "created_human": "2026-11-27 21:16:30",
     "status": "active",
     "suspended_at": null
+  },
+  "96795592_8855910723_0_kMn1tWtDPyM": {
+    "trader_id": "96795592",
+    "user_id": "8855910723",
+    "username": null,
+    "first_name": "Sadi",
+    "amount": "0",
+    "created": 1796549670,
+    "created_human": "2026-12-06 15:34:30",
+    "status": "active",
+    "suspended_at": null
   }
 }
