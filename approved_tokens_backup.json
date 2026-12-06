@@ -86,5 +86,16 @@
     "created_human": "2026-12-06 15:34:30",
     "status": "active",
     "suspended_at": null
+  },
+  "91304359_7408548098_0_LDI117zztU4": {
+    "trader_id": "91304359",
+    "user_id": "7408548098",
+    "username": "tra9der",
+    "first_name": "ORION",
+    "amount": "0",
+    "created": 1796549701,
+    "created_human": "2026-12-06 15:35:01",
+    "status": "active",
+    "suspended_at": null
   }
 }
