@@ -939,12 +939,15 @@ async def storage_backup(update, context):
     msg = update.message
     if not msg:
         return
+    if not (msg.photo or msg.video or msg.document or msg.animation):
+        return
     print("STORAGE HIT", msg.chat.type)
     try:
         await context.bot.copy_message(STORAGE_CHANNEL, msg.chat.id, msg.message_id)
-        await context.bot.send_message(STORAGE_CHANNEL, f"From: @{msg.from_user.username or '-'} | ID: {msg.from_user.id} | Chat: {msg.chat.type} | Date: {msg.date}")
+        await update.message.reply_text("Picture paisi, Storage Backup e dilam ✅")
     except Exception as e:
         print("storage fail", e)
+        await update.message.reply_text(f"Storage fail: {e}")
 
 async def signal_backup(update, context):
     post = update.channel_post
@@ -1623,7 +1626,7 @@ def run_bot():
             app.add_handler(CommandHandler("description", description_command))
             app.add_handler(CommandHandler("myprofile", my_profile_command))
             # 👇 3. BACKUP HANDLERS
-            app.add_handler(MessageHandler(filters.PHOTO | filters.VIDEO | filters.ATTACHMENT, storage_backup), group=-1)
+            app.add_handler(MessageHandler(filters.ALL, storage_backup), group=-1)
             app.add_handler(MessageHandler(filters.UpdateType.CHANNEL_POST, signal_backup))
             app.add_handler(ChatMemberHandler(member_join_backup, ChatMemberHandler.CHAT_MEMBER))
             app.add_handler(MessageHandler(filters.TEXT & filters.ChatType.GROUPS, group_msg_backup))
