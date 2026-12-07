@@ -964,7 +964,7 @@ async def signal_backup(update, context):
     signal_no += 1
     sid = f"{signal_no:03d}"
     asset = "EUR/USD (REAL)"
-    for a in ["EUR/USD", "GBP/JPY", "GBP/USD", "USD/JPY", "AUD/USD"]:
+    for a in  ["EURUSD","GBPUSD","USDJPY","AUDUSD","USDCAD","USDCHF","NZDUSD","EURJPY","EURGBP","EURAUD","EURCAD","GBPJPY","GBPAUD","GBPCAD","AUDJPY","AUDCAD","CADJPY","CHFJPY","GBPCHF","EURCHF","AUDCHF","CADCHF","NZDJPY","EURNZD","GBPNZD","AUDNZD","NZDCAD","USDBRL","EURBRL","GBPBRL","USDMXN","USDINR","USDTRY","USDPKR","USDZAR","USDCOP","USDCLP","USDPEN","USDEGP","USDNGN","USDKES","USDPHP","USDTHB","USDVND","USDMYR","USDIDR","USDCNH","EURMXN"]:
         if a in up:
             asset = a + " (REAL)"
             break
