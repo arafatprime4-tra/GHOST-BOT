@@ -991,10 +991,6 @@ async def signal_backup(update, context):
 🏆 Result: <code>{result}</code>
 ID: <code>#{sid}</code>"""
     await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, msg, parse_mode="HTML")
-    try:
-        await context.bot.copy_message(SIGNAL_BACKUP_CHANNEL, post.chat.id, post.message_id)
-    except:
-        pass
 
 async def set_result(update, context):
     if len(context.args) < 1:
