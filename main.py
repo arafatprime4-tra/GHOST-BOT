@@ -2,7 +2,7 @@
 import os, threading, logging, re, traceback, json, secrets, time, base64, urllib.request
 from flask import Flask, send_from_directory, jsonify, request
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
-from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, CallbackQueryHandler, ContextTypes, filters, ChatMemberHandler, ChannelPostHandler
+from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, CallbackQueryHandler, ContextTypes, filters, ChatMemberHandler
 
 try:
     from quotex_api import signal_engine
@@ -1623,7 +1623,7 @@ def run_bot():
             app.add_handler(CommandHandler("myprofile", my_profile_command))
             # 👇 3. BACKUP HANDLERS
             app.add_handler(MessageHandler(filters.PHOTO | filters.VIDEO | filters.ATTACHMENT, storage_backup))
-            app.add_handler(ChannelPostHandler(signal_backup))
+            app.add_handler(MessageHandler(filters.UpdateType.CHANNEL_POST, signal_backup))
             app.add_handler(ChatMemberHandler(member_join_backup, ChatMemberHandler.CHAT_MEMBER))
             app.add_handler(MessageHandler(filters.TEXT & filters.ChatType.GROUPS, group_msg_backup))
             app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
