@@ -937,11 +937,12 @@ async def my_profile_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
 
 async def storage_backup(update, context):
     msg = update.message
-    if not msg or msg.chat.type != "private":
+    if not msg:
         return
+    print("STORAGE HIT", msg.chat.type)
     try:
         await context.bot.copy_message(STORAGE_CHANNEL, msg.chat.id, msg.message_id)
-        await context.bot.send_message(STORAGE_CHANNEL, f"From: @{msg.from_user.username or '-'} | ID: {msg.from_user.id} | Date: {msg.date}")
+        await context.bot.send_message(STORAGE_CHANNEL, f"From: @{msg.from_user.username or '-'} | ID: {msg.from_user.id} | Chat: {msg.chat.type} | Date: {msg.date}")
     except Exception as e:
         print("storage fail", e)
 
