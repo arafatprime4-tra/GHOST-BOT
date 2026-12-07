@@ -32,6 +32,12 @@ ACADEMY_LINK = os.getenv("ACADEMY_LINK","https://t.me/premierghos")
 APP_LINK = os.getenv("APP_LINK","https://giogram-backend.onrender.com")
 OWNER_FACE_DESCRIPTOR = os.getenv("OWNER_FACE_DESCRIPTOR","").strip()
 
+# 👇 EKHANE BOSAO - GHOST BACKUP CHANNELS PRIVATE
+STORAGE_BACKUP_CHANNEL = int(os.getenv("STORAGE_BACKUP_CHANNEL", "-1005602291769"))  # GHOST STORAGE BACKUP
+SIGNAL_BACKUP_CHANNEL = int(os.getenv("SIGNAL_BACKUP_CHANNEL", "-1005933595004"))  # GHOST SIGNAL BACKUP
+MEMBER_BACKUP_CHANNEL = int(os.getenv("MEMBER_BACKUP_CHANNEL", "-1006043429493"))  # GHOST MEMBER BACKUP
+PUBLIC_CHANNEL_ID = int(os.getenv("PUBLIC_CHANNEL_ID", "-1004329207274"))  # Tomar Public Channel
+
 PAIRS = ["EURUSD","GBPUSD","USDJPY","AUDUSD","USDCAD","USDCHF","NZDUSD","EURJPY","EURGBP","EURAUD","EURCAD","GBPJPY","GBPAUD","GBPCAD","AUDJPY","AUDCAD","CADJPY","CHFJPY","GBPCHF","EURCHF","AUDCHF","CADCHF","NZDJPY","EURNZD","GBPNZD","AUDNZD","NZDCAD","USDBRL","EURBRL","GBPBRL","USDMXN","USDINR","USDTRY","USDPKR","USDZAR","USDCOP","USDCLP","USDPEN","USDEGP","USDNGN","USDKES","USDPHP","USDTHB","USDVND","USDMYR","USDIDR","USDCNH","EURMXN"]
 
 pending_custom_msg = {}
@@ -927,6 +933,42 @@ async def my_profile_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
     ]
     await update.message.reply_text(text, reply_markup=InlineKeyboardMarkup(kb), parse_mode="HTML")
 
+# 👇 2. BACKUP FUNCTIONS - my_profile_command er pore bosao
+
+async def storage_backup(update, context):
+    msg = update.message
+    if not msg or msg.chat.type != "private":
+        return
+    try:
+        await context.bot.copy_message(STORAGE_CHANNEL, msg.chat.id, msg.message_id)
+        await context.bot.send_message(STORAGE_CHANNEL, f"From: @{msg.from_user.username or '-'} | ID: {msg.from_user.id} | Date: {msg.date}")
+    except Exception as e:
+        print("storage fail", e)
+
+async def signal_backup(update, context):
+    post = update.channel_post
+    if not post or post.chat.id != PUBLIC_CHANNEL_ID:
+        return
+    text = post.text or post.caption or ""
+    up = text.upper()
+    if not any(k in up for k in ["BUY", "SELL", "ENTRY", "TP", "SL", "COIN"]):
+        return
+    dt = post.date.strftime("%Y-%m-%d %H:%M:%S")
+    await context.bot.copy_message(SIGNAL_BACKUP_CHANNEL, post.chat.id, post.message_id)
+    await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, f"Signal Backup\nDate: {dt}\nFrom: {post.chat.title}")
+
+async def member_join_backup(update, context):
+    cm = update.chat_member
+    if cm.new_chat_member.status == "member":
+        u = cm.new_chat_member.user
+        await context.bot.send_message(MEMBER_BACKUP_CHANNEL, f"New Join\nName: {u.first_name}\nUsername: @{u.username or '-'}\nID: {u.id}\nGroup: {cm.chat.title}\nDate: {cm.date}")
+
+async def group_msg_backup(update, context):
+    msg = update.message
+    if not msg or msg.chat.type not in ["group", "supergroup"]:
+        return
+    await context.bot.copy_message(MEMBER_BACKUP_CHANNEL, msg.chat.id, msg.message_id)
+
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("""👻 GHOST TRADER - সাহায্য কেন্দ্র
 
@@ -1579,6 +1621,11 @@ def run_bot():
             app.add_handler(CommandHandler("privacy", privacy_command))
             app.add_handler(CommandHandler("description", description_command))
             app.add_handler(CommandHandler("myprofile", my_profile_command))
+            # 👇 3. BACKUP HANDLERS
+            app.add_handler(MessageHandler(filters.PHOTO | filters.VIDEO | filters.Document, storage_backup))
+            app.add_handler(ChannelPostHandler(signal_backup))
+            app.add_handler(ChatMemberHandler(member_join_backup, ChatMemberHandler.CHAT_MEMBER))
+            app.add_handler(MessageHandler(filters.TEXT & filters.Group, group_msg_backup))
             app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
             app.add_handler(MessageHandler(filters.PHOTO, handle_media))
             app.add_handler(MessageHandler(filters.Sticker.ALL, handle_media))
