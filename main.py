@@ -221,7 +221,7 @@ def backup_tokens():
         return """
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WELCOME OWNER- GHOST</title>
+<title>Backup Tokens - GHOST</title>
 <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -260,7 +260,7 @@ video{width:100%;max-width:360px;display:none;border-radius:20px;margin:14px aut
 #out{text-align:center;margin:10px 0;font-size:14px;min-height:20px}
 #nextBtn{display:none;margin:12px auto;padding:14px 44px;font-size:16px}
 </style></head><body><div class="mesh"></div><div class="wrap">
-<h1>Backup Tokens</h1>
+<h1>WELCOME OWNER</h1>
 <input class="key" id="keyInput" type="password" placeholder="ENTER KEY....">
 <div class="btn-row">
   <button class="btn" onclick="go('view',event)"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Show Backup</button>
