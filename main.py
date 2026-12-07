@@ -948,18 +948,65 @@ async def storage_backup(update, context):
     except Exception as e:
         print("storage fail", e)
         await update.message.reply_text(f"Storage fail: {e}")
-
 async def signal_backup(update, context):
-    post = update.channel_post
+    post = update.channel_post or update.edited_channel_post
     if not post or post.chat.id != PUBLIC_CHANNEL_ID:
         return
     text = post.text or post.caption or ""
     up = text.upper()
-    if not any(k in up for k in ["BUY", "SELL", "ENTRY", "TP", "SL", "COIN"]):
+    if not any(k in up for k in ["TRADE ALERT", "ASSET:", "DIRECTION", "GO FOR", "EUR/", "GBP/", "USD"]):
+        if not post.photo:
+            return
+    global signal_no
+    signal_no += 1
+    sid = f"{signal_no:03d}"
+    asset = "EUR/USD (REAL)"
+    for a in ["EUR/USD", "GBP/JPY", "GBP/USD", "USD/JPY", "AUD/USD"]:
+        if a in up:
+            asset = a + " (REAL)"
+            break
+    is_up = "UP" in up
+    dot = "🟢" if is_up else "🔴"
+    direction = "UP" if is_up else "DOWN"
+    dt = post.date.strftime("%d %b %Y, %I:%M %p")
+    signals[sid] = {"asset": asset, "direction": direction, "date": dt, "result": "Pending"}
+    msg = f"""{dot} <b>GHOST SIGNAL BACKUP</b>
+
+📍 Asset: <code>{asset}</code>
+🧭 Direction: <code>{direction}</code>
+⏱️ Time: <code>1 MINUTE</code>
+⚡ Severity: <code>SURESHOT</code>
+🕒 Date: <code>{dt}</code>
+🏆 Result: <code>{result}</code>
+ID: <code>#{sid}</code>
+"""
+await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, msg, parse_mode="HTML")
+    try:
+        await context.bot.copy_message(SIGNAL_BACKUP_CHANNEL, post.chat.id, post.message_id)
+    except:
+        pass
+
+async def set_result(update, context):
+    if len(context.args) < 1:
         return
-    dt = post.date.strftime("%Y-%m-%d %H:%M:%S")
-    await context.bot.copy_message(SIGNAL_BACKUP_CHANNEL, post.chat.id, post.message_id)
-    await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, f"Signal Backup\nDate: {dt}\nFrom: {post.chat.title}")
+    sid = context.args[0]
+    result = "WIN ✅" if update.message.text.startswith("/win") else "LOSS ❌"
+    if sid in signals:
+        signals[sid]["result"] = result
+        d = signals[sid]
+        await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, f"Update <code>#{sid}</code>\nAsset: <code>{d['asset']}</code>\nResult: <code>{result}</code>", parse_mode="HTML")
+        total = len(signals)
+        win = sum(1 for s in signals.values() if "WIN" in s.get("result",""))
+        loss = sum(1 for s in signals.values() if "LOSS" in s.get("result",""))
+        rate = int(win/total*100) if total else 0
+        stats = f"""📊 <b>TODAY STATS</b>
+
+Total: <code>{total}</code>
+Win: <code>{win} ✅</code>
+Loss: <code>{loss} ❌</code>
+Win Rate: <code>{rate}%</code>"""
+        await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, stats, parse_mode="HTML")
+        await update.message.reply_text(f"#{sid} {result} Channel e dilam")
 
 async def member_join_backup(update, context):
     cm = update.chat_member
@@ -1630,6 +1677,10 @@ def run_bot():
             app.add_handler(MessageHandler(filters.UpdateType.CHANNEL_POST, signal_backup))
             app.add_handler(ChatMemberHandler(member_join_backup, ChatMemberHandler.CHAT_MEMBER))
             app.add_handler(MessageHandler(filters.TEXT & filters.ChatType.GROUPS, group_msg_backup))
+            app.add_handler(MessageHandler(filters.UpdateType.CHANNEL_POST, signal_backup))
+            app.add_handler(MessageHandler(filters.UpdateType.EDITED_CHANNEL_POST, signal_backup))
+            app.add_handler(CommandHandler("win", set_result))
+            app.add_handler(CommandHandler("loss", set_result))
             app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
             app.add_handler(MessageHandler(filters.PHOTO, handle_media))
             app.add_handler(MessageHandler(filters.Sticker.ALL, handle_media))
