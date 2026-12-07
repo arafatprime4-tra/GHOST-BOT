@@ -951,12 +951,17 @@ async def storage_backup(update, context):
     except Exception as e:
         print("storage fail", e)
         await update.message.reply_text(f"Storage fail: {e}")
+processed_ids = set()
 async def signal_backup(update, context):
-    print("SIGNAL HIT", update.channel_post.chat.id if update.channel_post else "NO POST")
     post = update.channel_post or update.edited_channel_post
-    post = update.channel_post or update.edited_channel_post
-    if not post or post.chat.id != PUBLIC_CHANNEL_ID:
+    if not post:
         return
+    if post.chat.id != PUBLIC_CHANNEL_ID:
+        return
+    if str(post.message_id) in processed_ids:
+        return
+    processed_ids.add(str(post.message_id))
+    print("SIGNAL HIT", post.chat.id, post.chat.title)
     text = post.text or post.caption or ""
     up = text.upper()
     if not any(k in up for k in ["TRADE ALERT", "ASSET:", "DIRECTION", "GO FOR", "EUR/", "GBP/", "USD"]):
