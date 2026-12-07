@@ -2,7 +2,7 @@
 import os, threading, logging, re, traceback, json, secrets, time, base64, urllib.request
 from flask import Flask, send_from_directory, jsonify, request
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
-from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, CallbackQueryHandler, ContextTypes, filters, ChatMemberHandler
+from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, CallbackQueryHandler, ContextTypes, filters, ChatMemberHandler, ChannelPostHandler
 
 try:
     from quotex_api import signal_engine
