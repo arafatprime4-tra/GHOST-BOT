@@ -952,6 +952,8 @@ async def storage_backup(update, context):
         print("storage fail", e)
         await update.message.reply_text(f"Storage fail: {e}")
 async def signal_backup(update, context):
+    print("SIGNAL HIT", update.channel_post.chat.id if update.channel_post else "NO POST")
+    post = update.channel_post or update.edited_channel_post
     post = update.channel_post or update.edited_channel_post
     if not post or post.chat.id != PUBLIC_CHANNEL_ID:
         return
