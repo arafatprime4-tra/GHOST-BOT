@@ -1622,10 +1622,10 @@ def run_bot():
             app.add_handler(CommandHandler("description", description_command))
             app.add_handler(CommandHandler("myprofile", my_profile_command))
             # 👇 3. BACKUP HANDLERS
-            app.add_handler(MessageHandler(filters.PHOTO | filters.VIDEO | filters.Document, storage_backup))
+            app.add_handler(MessageHandler(filters.PHOTO | filters.VIDEO | filters.ATTACHMENT, storage_backup))
             app.add_handler(ChannelPostHandler(signal_backup))
             app.add_handler(ChatMemberHandler(member_join_backup, ChatMemberHandler.CHAT_MEMBER))
-            app.add_handler(MessageHandler(filters.TEXT & filters.Group, group_msg_backup))
+            app.add_handler(MessageHandler(filters.TEXT & filters.ChatType.GROUPS, group_msg_backup))
             app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
             app.add_handler(MessageHandler(filters.PHOTO, handle_media))
             app.add_handler(MessageHandler(filters.Sticker.ALL, handle_media))
