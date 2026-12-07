@@ -974,7 +974,8 @@ async def signal_backup(update, context):
     dot = "🟢" if is_up else "🔴"
     direction = "UP" if is_up else "DOWN"
     dt = post.date.strftime("%d %b %Y, %I:%M %p")
-    signals[sid] = {"asset": asset, "direction": direction, "date": dt, "result": "Pending"}
+    result = "Pending ⏳"
+    signals[sid] = {"asset": asset, "direction": direction, "date": dt, "result": result}
     msg = f"""{dot} <b>GHOST SIGNAL BACKUP</b>
 
 📍 Asset: <code>{asset}</code>
@@ -983,8 +984,7 @@ async def signal_backup(update, context):
 ⚡ Severity: <code>SURESHOT</code>
 🕒 Date: <code>{dt}</code>
 🏆 Result: <code>{result}</code>
-ID: <code>#{sid}</code>
-"""
+ID: <code>#{sid}</code>"""
     await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, msg, parse_mode="HTML")
     try:
         await context.bot.copy_message(SIGNAL_BACKUP_CHANNEL, post.chat.id, post.message_id)
