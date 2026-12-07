@@ -888,6 +888,45 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         kb.append([InlineKeyboardButton("⏍ Stats / Tokens", callback_data="admin_stats")])
     await update.message.reply_text(WELCOME, reply_markup=InlineKeyboardMarkup(kb), parse_mode='HTML')
 
+async def my_profile_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    uid = str(update.effective_user.id)
+    found = None
+    for tok, d in approved_tokens.items():
+        if str(d.get("user_id")) == uid:
+            found = d
+            break
+    if not found:
+        await update.message.reply_text("Tumi ekhono approved na. Age Trader ID diye approve koro.")
+        return
+
+    # Joined / Since hisab
+    joined = found.get("created_human", "-")
+    since = joined.split(" ")[0] if " " in joined else joined
+    try:
+        from datetime import datetime
+        dt = datetime.strptime(joined, "%Y-%m-%d %H:%M:%S")
+        days = (datetime.now() - dt).days
+        member_for = f"{days} days"
+    except:
+        member_for = "-"
+
+    text = f"""👤 <b>MY PROFILE</b>
+
+<b>Name:</b> {found.get("first_name","-")}
+<b>Username:</b> @{update.effective_user.username or "-"}
+<b>Trader ID:</b> <code>{found.get("trader_id","-")}</code>
+<b>User ID:</b> <code>{found.get("user_id","-")}</code>
+<b>Status:</b> {found.get("status","active")}
+<b>Amount:</b> {found.get("amount","0")}
+<b>Joined:</b> {joined}
+<b>Since:</b> {since}
+<b>Member for:</b> {member_for}
+"""
+    kb = [
+        [InlineKeyboardButton("♔︎ Admin", url="https://t.me/ghostsupportbd")]
+    ]
+    await update.message.reply_text(text, reply_markup=InlineKeyboardMarkup(kb), parse_mode="HTML")
+
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("""👻 GHOST TRADER - সাহায্য কেন্দ্র
 
@@ -1539,6 +1578,7 @@ def run_bot():
             app.add_handler(CommandHandler("help", help_command))
             app.add_handler(CommandHandler("privacy", privacy_command))
             app.add_handler(CommandHandler("description", description_command))
+            app.add_handler(CommandHandler("myprofile", my_profile_command))
             app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
             app.add_handler(MessageHandler(filters.PHOTO, handle_media))
             app.add_handler(MessageHandler(filters.Sticker.ALL, handle_media))
