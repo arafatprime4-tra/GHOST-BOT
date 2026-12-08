@@ -942,6 +942,8 @@ async def storage_backup(update, context):
     msg = update.message
     if not msg:
         return
+    if msg.from_user.id != ADMIN_ID:
+        return
     if not (msg.photo or msg.video or msg.document or msg.animation):
         return
     print("STORAGE HIT", msg.chat.type)
@@ -992,12 +994,18 @@ async def signal_backup(update, context):
 ID: <code>#{sid}</code>"""
     await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, msg, parse_mode="HTML")
 
+import re
+
 async def set_result(update, context):
-    if len(context.args) < 1:
+    text = update.message.text or ""
+    ids = re.findall(r"/(?:win|loss)\s*0*(\d+)", text, re.IGNORECASE)
+    if not ids:
         return
-    sid = context.args[0]
-    result = "WIN ✅" if update.message.text.startswith("/win") else "LOSS ❌"
-    if sid in signals:
+    result = "WIN ✅" if "/win" in text.lower() else "LOSS ❌"
+    for sid_raw in ids:
+        sid = f"{int(sid_raw):03d}"
+        if sid not in signals:
+            continue
         signals[sid]["result"] = result
         d = signals[sid]
         await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, f"Update <code>#{sid}</code>\nAsset: <code>{d['asset']}</code>\nResult: <code>{result}</code>", parse_mode="HTML")
