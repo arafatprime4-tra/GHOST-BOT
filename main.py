@@ -1309,6 +1309,7 @@ async def on_leave(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
     q = update.callback_query
     await q.answer()
+    print("CALLBACK HIT", q.data)
     d = q.data
     user = update.effective_user
     logging.info(f"CB {d} from {user.id}")
