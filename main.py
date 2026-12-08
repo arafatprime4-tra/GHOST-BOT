@@ -1703,7 +1703,7 @@ def run_bot():
             app.add_handler(CallbackQueryHandler(callbacks))
             app.add_handler(ChatMemberHandler(on_leave, ChatMemberHandler.CHAT_MEMBER))
             logging.info(f"Bot polling ADMIN_ID={ADMIN_ID}")
-            app.run_polling(allowed_updates=["message", "channel_post", "chat_member", "edited_channel_post"])
+            app.run_polling(allowed_updates=["message", "channel_post", "chat_member", "edited_channel_post", "callback_query"])
             break
         except Exception as e:
             logging.error(f"Bot polling crash (Timeout/Conflict), 5s por retry: {e}")
