@@ -992,19 +992,19 @@ async def signal_backup(update, context):
 🏆 Result: <code>{result}</code>
 ID: <code>#{sid}</code>"""
     await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, msg, parse_mode="HTML")
-
 import re
 
 async def set_result(update, context):
     text = update.message.text or ""
-    ids = re.findall(r"/(?:win|loss)\s*0*(\d+)", text, re.IGNORECASE)
-    if not ids:
+    # প্রতিটা /win /loss আলাদা আলাদা বের করো
+    matches = re.findall(r"/(win|loss)\s*0*(\d+)", text, re.IGNORECASE)
+    if not matches:
         return
-    result = "WIN ✅" if "/win" in text.lower() else "LOSS ❌"
-    for sid_raw in ids:
+    for cmd, sid_raw in matches:
         sid = f"{int(sid_raw):03d}"
         if sid not in signals:
             continue
+        result = "WIN ✅" if cmd.lower() == "win" else "LOSS ❌"
         signals[sid]["result"] = result
         d = signals[sid]
         await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, f"Update <code>#{sid}</code>\nAsset: <code>{d['asset']}</code>\nResult: <code>{result}</code>", parse_mode="HTML")
@@ -1019,7 +1019,7 @@ Win: <code>{win} ✅</code>
 Loss: <code>{loss} ❌</code>
 Win Rate: <code>{rate}%</code>"""
         await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, stats, parse_mode="HTML")
-        await update.message.reply_text(f"#{sid} {result} Channel e dilam")
+        await update.message.reply_text(f"#{sid} {result} Post To Channel")
 
 async def member_join_backup(update, context):
     cm = update.chat_member
