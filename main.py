@@ -967,7 +967,6 @@ async def signal_backup(update, context):
     text = post.text or post.caption or ""
     up = text.upper()
     if not any(k in up for k in ["TRADE ALERT", "ASSET:", "DIRECTION", "GO FOR", "EUR/", "GBP/", "USD"]):
-        if not post.photo:
             return
     global signal_no
     signal_no += 1
