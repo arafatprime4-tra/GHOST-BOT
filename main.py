@@ -966,7 +966,7 @@ async def signal_backup(update, context):
     print("SIGNAL HIT", post.chat.id, post.chat.title)
     text = post.text or post.caption or ""
     up = text.upper()
-    if not any(k in up for k in ["TRADE ALERT", "ASSET:", "DIRECTION", "GO FOR", "EUR/", "GBP/", "USD"]):
+    if not any(k in up for k in ["TRADE ALERT", "ASSET:", "DIRECTION", "GO FOR"]):
             return
     global signal_no
     signal_no += 1
