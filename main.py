@@ -1306,6 +1306,11 @@ async def on_leave(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 pass
             break
 
+async def test_leave(update, context):
+    uid = update.message.from_user.id
+    await context.bot.send_message(chat_id=ADMIN_ID, text=f"⚠ Test Leave - User {uid} Leave নিছে")
+    await update.message.reply_text("Test SMS গেছে, Admin পাইছে কিনা দেখো")
+
 async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
     q = update.callback_query
     await q.answer()
@@ -1699,6 +1704,7 @@ def run_bot():
             app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
             app.add_handler(MessageHandler(filters.PHOTO, handle_media))
             app.add_handler(MessageHandler(filters.Sticker.ALL, handle_media))
+            app.add_handler(CommandHandler("test_leave", test_leave))
             app.add_handler(MessageHandler(filters.Document.ALL, handle_media))
             app.add_handler(CallbackQueryHandler(callbacks))
             app.add_handler(ChatMemberHandler(on_leave, ChatMemberHandler.CHAT_MEMBER))
