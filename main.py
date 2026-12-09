@@ -1274,6 +1274,7 @@ async def handle_media(update: Update, context: ContextTypes.DEFAULT_TYPE):
         logging.error(f"Forward fail {e}")
 async def on_leave(update: Update, context: ContextTypes.DEFAULT_TYPE):
     cm = update.chat_member
+    print("LEAVE HIT", cm.chat.id if cm else "NO CM")
     if not cm:
         return
     if cm.new_chat_member.status not in ["left", "kicked"]:
