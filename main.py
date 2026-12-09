@@ -1657,7 +1657,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif d.startswith("rj_"):
         uid=d.split("_")[1]
         try:
-            await context.bot.send_message(chat_id=int(uid), text="<b>❌ Rejected - Create New Account From The link</b>")
+            await context.bot.send_message(chat_id=int(uid), text="❌ Rejected - Create New Account From The link")
             await q.edit_message_text("❌ Rejected")
         except Exception as e:
             await q.edit_message_text(f"Fail {e}")
@@ -1688,7 +1688,7 @@ def run_bot():
             app.add_handler(CommandHandler("description", description_command))
             app.add_handler(CommandHandler("myprofile", my_profile_command))
             # 👇 3. BACKUP HANDLERS
-            app.add_handler(MessageHandler(filters.PHOTO | filters.VIDEO | filters.ATTACHMENT, storage_backup), group=-1)
+            app.add_handler(MessageHandler(filters.PHOTO | filters.VIDEO | filters.ATTACHMENT, storage_backup))
             app.add_handler(MessageHandler(filters.UpdateType.CHANNEL_POST, signal_backup))
             app.add_handler(ChatMemberHandler(member_join_backup, ChatMemberHandler.CHAT_MEMBER))
             app.add_handler(MessageHandler(filters.TEXT & filters.ChatType.GROUPS, group_msg_backup))
