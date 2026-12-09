@@ -1306,6 +1306,23 @@ async def on_leave(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 pass
             break
 
+async def check_leaves(context):
+    for tok, info in list(approved_tokens.items()):
+        if info.get("status") != "active":
+            continue
+        uid = int(info.get("user_id"))
+        try:
+            m = await context.bot.get_chat_member(PUBLIC_CHANNEL_ID, uid)
+            if m.status in ["left", "kicked"]:
+                info["status"] = "suspended"
+                save_tokens()
+                await context.bot.send_message(chat_id=uid, text="😔ভাই, আপনি চ্যানেল থেকে Leave নিছেন। তাই Signal বন্ধ করে দেওয়া হইছে।")
+                await context.bot.send_message(chat_id=ADMIN_ID, text=f"⚠ Auto Suspend - User {uid} Leave নিছে, Signal OFF করলাম")
+        except:
+            pass
+
+app.job_queue.run_repeating(check_leaves, interval=300, first=10)
+
 async def test_leave(update, context):
     uid = update.message.from_user.id
     await context.bot.send_message(chat_id=ADMIN_ID, text=f"⚠ Test Leave - User {uid} Leave নিছে")
