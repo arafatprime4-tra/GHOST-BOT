@@ -979,7 +979,8 @@ async def signal_backup(update, context):
     is_up = "UP" in up
     dot = "🟢" if is_up else "🔴"
     direction = "UP" if is_up else "DOWN"
-    dt = post.date.strftime("%d %b %Y, %I:%M %p")
+    from datetime import timedelta
+    dt = (post.date + timedelta(hours=6)).strftime("%d %b %Y, %I:%M %p")
     result = "Pending ⏳"
     signals[sid] = {"asset": asset, "direction": direction, "date": dt, "result": result}
     msg = f"""{dot} <b>GHOST SIGNAL BACKUP</b>
