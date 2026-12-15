@@ -967,33 +967,104 @@ async def signal_backup(update, context):
     text = post.text or post.caption or ""
     up = text.upper()
     if not any(k in up for k in ["TRADE ALERT", "ASSET:", "DIRECTION", "GO FOR"]):
-            return
+        return
     global signal_no
     signal_no += 1
     sid = f"{signal_no:03d}"
     asset = "EUR/USD (REAL)"
-    for a in  ["EURUSD","GBP/USD","USD/JPY","AUD/USD","USD/CAD","USD/CHF","NZD/USD","EUR/JPY","EUR/GBP","EUR/AUD","EUR/CAD","GBP/JPY","GBP/AUD","GBP/CAD","AUD/JPY","AUD/CAD","CAD/JPY","CHF/JPY","GBP/CHF","EUR/CHF","AUD/CHF","CAD/CHF","NZD/JPY","EUR/NZD","GBP/NZD","AUD/NZD","NZD/CAD","USD/BRL","EUR/BRL","GBP/BRL","USD/MXN","USD/INR","USD/TRY","USD/PKR","USD/ZAR","USD/COP","USD/CLP","USD/PEN","USD/EGP","USD/NGN","USD/KES","USD/PHP","USD/THB","USD/VND","USD/MYR","USD/IDR","USD/CNH","EUR/MXN"]:
+    for a in ["EURUSD","GBP/USD","USD/JPY","AUD/USD","USD/CAD","USD/CHF","NZD/USD","EUR/JPY","EUR/GBP","EUR/AUD","EUR/CAD","GBP/JPY","GBP/AUD","GBP/CAD","AUD/JPY","AUD/CAD","CAD/JPY","CHF/JPY","GBP/CHF","EUR/CHF","AUD/CHF","CAD/CHF","NZD/JPY","EUR/NZD","GBP/NZD","AUD/NZD","NZD/CAD","USD/BRL","EUR/BRL","GBP/BRL","USD/MXN","USD/INR","USD/TRY","USD/PKR","USD/ZAR","USD/COP","USD/CLP","USD/PEN","USD/EGP","USD/NGN","USD/KES","USD/PHP","USD/THB","USD/VND","USD/MYR","USD/IDR","USD/CNH","EUR/MXN"]:
         if a in up:
             asset = a + " (REAL)"
             break
-    is_up = "UP" in up
-    dot = "🟢" if is_up else "🔴"
-    direction = "UP" if is_up else "DOWN"
+
+    import re
+    from PIL import Image
+    from io import BytesIO
     from datetime import timedelta
+
+    direction = "DOWN"
+    m = re.search(r'DIRECTION\s*:\s*(UP|DOWN)', text, re.I)
+    if m:
+        direction = m.group(1).upper()
+    elif post.sticker and post.sticker.emoji in ["⬆️", "⬆", "🟢"]:
+        direction = "UP"
+    elif post.sticker and post.sticker.emoji in ["⬇️", "⬇", "🔴"]:
+        direction = "DOWN"
+    elif post.photo:
+        try:
+            f = await context.bot.get_file(post.photo[-1].file_id)
+            b = BytesIO()
+            await f.download_to_memory(b)
+            b.seek(0)
+            img = Image.open(b).convert("RGB").resize((50, 50))
+            r = g = 0
+            for pr, pg, pb in img.getdata():
+                if pr > 120 and pr > pg + 30:
+                    r += 1
+                if pg > 120 and pg > pr + 30:
+                    g += 1
+            if g > r:
+                direction = "UP"
+            else:
+                direction = "DOWN"
+        except:
+            direction = "DOWN"
+
+    is_up = direction == "UP"
+    dot = "🟢" if is_up else "🔴"
+
+    severity = "NORMAL"
+    if "SURESHOT" in up:
+        severity = "SURESHOT"
+    elif "HIGH" in up:
+        severity = "HIGH"
+    elif "RISKY" in up:
+        severity = "RISKY"
+
     dt = (post.date + timedelta(hours=6)).strftime("%d %b %Y, %I:%M %p")
     result = "Pending ⏳"
-    signals[sid] = {"asset": asset, "direction": direction, "date": dt, "result": result}
+    signals[sid] = {"asset": asset, "direction": direction, "date": dt, "result": result, "severity": severity}
     msg = f"""{dot} <b>GHOST SIGNAL BACKUP</b>
 
 📍 Asset: <code>{asset}</code>
 🧭 Direction: <code>{direction}</code>
 ⏱️ Time: <code>1 MINUTE</code>
-⚡ Severity: <code>SURESHOT</code>
+⚡ Severity: <code>{severity}</code>
 🕒 Date: <code>{dt}</code>
 🏆 Result: <code>{result}</code>
 ID: <code>#{sid}</code>"""
     await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, msg, parse_mode="HTML")
-import re
+
+async def set_result(update, context):
+    text = update.message.text or ""
+    import re
+    wins = re.findall(r'/win\s*(\d*)', text, re.I)
+    losses = re.findall(r'/loss\s*(\d*)', text, re.I)
+    if not wins and not losses:
+        return
+
+    last_sid = f"{signal_no:03d}" if signal_no > 0 else None
+
+    def fix_id(x):
+        if x and x.strip():
+            return f"{int(x):03d}"
+        return last_sid
+
+    for w in wins:
+        sid = fix_id(w)
+        if sid and sid in signals:
+            signals[sid]["result"] = "WIN ✅"
+            signals[sid]["severity"] = "SURESHOT"
+            msg = f"Update #{sid}\nAsset: {signals[sid]['asset']}\nSeverity: SURESHOT\nResult: WIN ✅"
+            await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, msg)
+
+    for l in losses:
+        sid = fix_id(l)
+        if sid and sid in signals:
+            signals[sid]["result"] = "LOSS ❌"
+            signals[sid]["severity"] = "LOSS ❌"
+            msg = f"Update #{sid}\nAsset: {signals[sid]['asset']}\nSeverity: LOSS ❌\nResult: LOSS ❌"
+            await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, msg)
 
 async def set_result(update, context):
     text = update.message.text or ""
@@ -1014,11 +1085,12 @@ async def set_result(update, context):
         loss = sum(1 for s in signals.values() if "LOSS" in s.get("result",""))
         rate = int(win/total*100) if total else 0
         stats = f"""📊 <b>TODAY STATS</b>
-
-Total: <code>{total}</code>
-Win: <code>{win} ✅</code>
-Loss: <code>{loss} ❌</code>
-Win Rate: <code>{rate}%</code>"""
+        
+  <b>GHOST IS ALWAYS TOP</b>
+💯Total: <code>{total}</code>
+📈Win: <code>{win} ✅</code>
+📉Loss: <code>{loss} ❌</code>
+📏Win Rate: <code>{rate}%</code>"""
         await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, stats, parse_mode="HTML")
         await update.message.reply_text(f"#{sid} {result} Post To Channel")
 
