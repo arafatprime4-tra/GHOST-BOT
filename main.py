@@ -966,8 +966,45 @@ async def signal_backup(update, context):
     print("SIGNAL HIT", post.chat.id, post.chat.title)
     text = post.text or post.caption or ""
     up = text.upper()
+
+    # 1. Photo / Sticker আলাদা আসলে লাস্ট Signal এর Direction Update
     if not any(k in up for k in ["TRADE ALERT", "ASSET:", "DIRECTION", "GO FOR"]):
+        if (post.photo or post.sticker) and signal_no > 0:
+            last_sid = f"{signal_no:03d}"
+            if last_sid in signals:
+                from PIL import Image
+                from io import BytesIO
+                direction2 = "DOWN"
+                if post.sticker and post.sticker.emoji in ["⬆️", "⬆", "🟢"]:
+                    direction2 = "UP"
+                elif post.sticker and post.sticker.emoji in ["⬇️", "⬇", "🔴"]:
+                    direction2 = "DOWN"
+                elif post.photo:
+                    try:
+                        f = await context.bot.get_file(post.photo[-1].file_id)
+                        b = BytesIO()
+                        await f.download_to_memory(b)
+                        b.seek(0)
+                        img = Image.open(b).convert("RGB").resize((50, 50))
+                        r = g = 0
+                        for pr, pg, pb in img.getdata():
+                            if pr > 120 and pr > pg + 30:
+                                r += 1
+                            if pg > 120 and pg > pr + 30:
+                                g += 1
+                        if g > r:
+                            direction2 = "UP"
+                        else:
+                            direction2 = "DOWN"
+                    except Exception as e:
+                        print("COLOR CHECK FAIL", e)
+                signals[last_sid]["direction"] = direction2
+                dot2 = "🟢" if direction2 == "UP" else "🔴"
+                print(f"DIRECTION UPDATE {last_sid} -> {direction2}")
+                await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, f"Update #{last_sid} Direction: {dot2} {direction2}")
         return
+
+    # 2. নতুন Signal
     global signal_no
     signal_no += 1
     sid = f"{signal_no:03d}"
@@ -1038,9 +1075,8 @@ ID: <code>#{sid}</code>"""
 async def set_result(update, context):
     text = update.message.text or ""
     import re
-    wins = re.findall(r'/win\s*(\d*)', text, re.I)
-    losses = re.findall(r'/loss\s*(\d*)', text, re.I)
-    if not wins and not losses:
+    matches = re.findall(r'/(win|loss)\s*(\d*)', text, re.I)
+    if not matches:
         return
 
     last_sid = f"{signal_no:03d}" if signal_no > 0 else None
@@ -1050,49 +1086,41 @@ async def set_result(update, context):
             return f"{int(x):03d}"
         return last_sid
 
-    for w in wins:
-        sid = fix_id(w)
-        if sid and sid in signals:
+    updated = []
+    for cmd, raw in matches:
+        sid = fix_id(raw)
+        if not sid or sid not in signals:
+            continue
+        if cmd.lower() == "win":
             signals[sid]["result"] = "WIN ✅"
             signals[sid]["severity"] = "SURESHOT"
-            msg = f"Update #{sid}\nAsset: {signals[sid]['asset']}\nSeverity: SURESHOT\nResult: WIN ✅"
-            await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, msg)
-
-    for l in losses:
-        sid = fix_id(l)
-        if sid and sid in signals:
+            sev = "SURESHOT"
+            res = "WIN ✅"
+        else:
             signals[sid]["result"] = "LOSS ❌"
             signals[sid]["severity"] = "LOSS ❌"
-            msg = f"Update #{sid}\nAsset: {signals[sid]['asset']}\nSeverity: LOSS ❌\nResult: LOSS ❌"
-            await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, msg)
+            sev = "LOSS ❌"
+            res = "LOSS ❌"
 
-async def set_result(update, context):
-    text = update.message.text or ""
-    # প্রতিটা /win /loss আলাদা আলাদা বের করো
-    matches = re.findall(r"/(win|loss)\s*0*(\d+)", text, re.IGNORECASE)
-    if not matches:
-        return
-    for cmd, sid_raw in matches:
-        sid = f"{int(sid_raw):03d}"
-        if sid not in signals:
-            continue
-        result = "WIN ✅" if cmd.lower() == "win" else "LOSS ❌"
-        signals[sid]["result"] = result
         d = signals[sid]
-        await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, f"Update <code>#{sid}</code>\nAsset: <code>{d['asset']}</code>\nResult: <code>{result}</code>", parse_mode="HTML")
+        await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, f"Update <code>#{sid}</code>\nAsset: <code>{d['asset']}</code>\nSeverity: <code>{sev}</code>\nResult: <code>{res}</code>", parse_mode="HTML")
+        updated.append((sid, res))
+
+    if updated:
         total = len(signals)
-        win = sum(1 for s in signals.values() if "WIN" in s.get("result",""))
-        loss = sum(1 for s in signals.values() if "LOSS" in s.get("result",""))
-        rate = int(win/total*100) if total else 0
+        win = sum(1 for s in signals.values() if "WIN" in s.get("result", ""))
+        loss = sum(1 for s in signals.values() if "LOSS" in s.get("result", ""))
+        rate = int(win / total * 100) if total else 0
         stats = f"""📊 <b>TODAY STATS</b>
-        
-  <b>GHOST IS ALWAYS TOP</b>
+
+<b>GHOST IS ALWAYS TOP</b>
 💯Total: <code>{total}</code>
 📈Win: <code>{win} ✅</code>
 📉Loss: <code>{loss} ❌</code>
 📏Win Rate: <code>{rate}%</code>"""
         await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, stats, parse_mode="HTML")
-        await update.message.reply_text(f"#{sid} {result} Post To Channel")
+        for sid, res in updated:
+            await update.message.reply_text(f"#{sid} {res} Post To Channel")
 
 async def member_join_backup(update, context):
     cm = update.chat_member
