@@ -18,7 +18,7 @@
     "amount": "0",
     "created": 1795245549,
     "created_human": "2026-11-21 13:19:09",
-    "status": "active",
+    "status": "suspended",
     "suspended_at": null
   },
   "tDkPBI05icFZg_YzhhDpr5fyKYYYy0dVj2MJ7m-yiwE": {
@@ -29,7 +29,7 @@
     "amount": "10",
     "created": 1795322579,
     "created_human": "2026-11-22 10:42:59",
-    "status": "active",
+    "status": "suspended",
     "suspended_at": null
   },
   "zOjs0rt1UZKb1mxUtUtWVAh3OrodQxAOOp5Ad9dw-Ec": {
@@ -40,7 +40,7 @@
     "amount": "0",
     "created": 1795485188,
     "created_human": "2026-11-24 07:53:08",
-    "status": "active",
+    "status": "suspended",
     "suspended_at": null
   },
   "vNNnuvqij-mKRFv5aWvzvUogOfs799mYSirW7TYXP4c": {
@@ -51,7 +51,7 @@
     "amount": "0",
     "created": 1795521131,
     "created_human": "2026-11-24 17:52:11",
-    "status": "active",
+    "status": "suspended",
     "suspended_at": null
   },
   "y9yVF3FR5akcvOhEAxGHzjwnQhz4bUjsTfZqx-0yCvA": {
@@ -62,7 +62,7 @@
     "amount": "0",
     "created": 1795600703,
     "created_human": "2026-11-25 15:58:23",
-    "status": "active",
+    "status": "suspended",
     "suspended_at": null
   },
   "sBTQJQUIsOky4dFULSp99Z3ptFpncZKtpKZVPpacloc": {
@@ -73,7 +73,7 @@
     "amount": "0",
     "created": 1795792590,
     "created_human": "2026-11-27 21:16:30",
-    "status": "active",
+    "status": "suspended",
     "suspended_at": null
   },
   "96795592_8855910723_0_kMn1tWtDPyM": {
@@ -84,7 +84,7 @@
     "amount": "0",
     "created": 1796549670,
     "created_human": "2026-12-06 15:34:30",
-    "status": "active",
+    "status": "suspended",
     "suspended_at": null
   },
   "91304359_7408548098_0_LDI117zztU4": {
@@ -95,7 +95,7 @@
     "amount": "0",
     "created": 1796549701,
     "created_human": "2026-12-06 15:35:01",
-    "status": "active",
+    "status": "suspended",
     "suspended_at": null
   },
   "82725495_8386159415_0_e4JnSEfFPv8": {
@@ -106,7 +106,7 @@
     "amount": "0",
     "created": 1796549716,
     "created_human": "2026-12-06 15:35:16",
-    "status": "active",
+    "status": "suspended",
     "suspended_at": null
   }
 }
