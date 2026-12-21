@@ -11,8 +11,9 @@ try:
 except Exception as _pe_err:
     print(f"premium_emojis.py load fail, fallback button use hobe: {_pe_err}")
     EMOJI = {}
+    _PE_FALLBACK = {'ghost': '🎭', 'profile': '👤', 'premium': '👑', 'admin': '👑', 'diamond': '💎', 'star': '⭐️', 'fire': '🔥', 'lightning': '⚡️', 'rocket': '🚀', 'robot': '🤖', 'ai': '🤖', 'sparkles': '✨', 'home': '🏠', 'menu': '📋', 'back': '↩️', 'next': '📤', 'search': '🔍', 'settings': '⚙️', 'help': '❓', 'support': '\U0001f6df', 'info': 'ℹ️', 'yes': '✔️', 'no': '❌', 'close': '❌', 'verified': '✅', 'add': '➕', 'remove': '➖', 'edit': '✏️', 'delete': '🗑', 'copy': '📑', 'refresh': '🔄', 'play': '▶️', 'pause': '⏸️', 'signal': '📈', 'chart_up': '📈', 'chart_down': '📉', 'up': '⬆️', 'down': '⬇️', 'direction': '🧭', 'asset': '📍', 'stats': '📊', 'win': '🏆', 'loss': '👎', 'pending': '⏳', 'time': '🕒', 'timer': '⏱️', 'date': '📅', 'sureshot': '✅', 'risky': '⚠️', 'warning': '⚠️', 'users': '👥', 'member': '👥', 'join': '👥', 'leave': '🚪', 'kick': '🚫', 'banned': '🚫', 'approved': '✅', 'suspended': '⏸️', 'id_card': '\U0001faaa', 'token': '🎫', 'key': '🔑', 'lock': '🔒', 'unlock': '🔓', 'shield': '🛡', 'wallet': '👛', 'card': '💳', 'deposit': '💳', 'payment': '💳', 'withdraw': '💱', 'exchange': '💱', 'receipt': '🧾', 'gift': '🎁', 'channel': '📣', 'telegram': '📨', 'chat': '💬', 'mail': '✉️', 'link': '🔗', 'website': '🌐', 'app': '🔳', 'phone': '📱', 'bell': '🔔', 'folder': '📁', 'storage': '🗃', 'backup': '☁️', 'photo': '🖼', 'camera': '📷', 'screenshot': '📷', 'video': '🎥', 'file': '📄', 'download': '⬇️', 'upload': '⬆️'}
     def pe(name):
-        return ""
+        return _PE_FALLBACK.get(name, "")
     def pbtn(text, callback_data=None, url=None, style="primary", emoji=None):
         data = {"style": style} if style in ("primary", "success", "danger") else None
         return InlineKeyboardButton(text, callback_data=callback_data, url=url, api_kwargs=data)
@@ -733,15 +734,15 @@ async function doRefresh(){const btn=document.getElementById('refreshBtn');const
     return html_page.replace("__ADMIN_ID__", str(ADMIN_ID)).replace("__TOKEN_COUNT__", str(active))
 
 # ---------------- Telegram: welcome / profile ----------------
-WELCOME = """<b>𝙂𝙃𝙊𝙎𝙏 𝙏𝙍𝘼𝘿𝙀𝙍 𝙋𝙍𝙀𝙈𝙄𝙐𝙈 𝘽𝙊𝙏</b>
+WELCOME = f"""<b>𝙂𝙃𝙊𝙎𝙏 𝙏𝙍𝘼𝘿𝙀𝙍 𝙋𝙍𝙀𝙈𝙄𝙐𝙈 𝘽𝙊𝙏</b>
 
-<b>🤖🆓️Our bot is free—please don’t try to sell it, and never pay for bots like this.🚫💸</b>
+<b>{pe('robot')}{pe('gift')}Our bot is free—please don’t try to sell it, and never pay for bots like this.{pe('banned')}{pe('wallet')}</b>
 
-✨ <b>কিভাবে শুরু?</b>
+{pe('sparkles')} <b>কিভাবে শুরু?</b>
 ① <b>Account Create Link থেকে অ্যাকাউন্ট করে যেকোনো অ্যামাউন্ট ডিপোজিট করুন।</b>
 ② <b>প্রোফাইল থেকে Trader ID কপি করুন। (শুধু নাম্বার, # ছাড়া)</b>
 
-⚠️ <b>কোনো বট ১০০% উইন দেয় না - আমরা ১% রিস্কে সেফ থাকতে শেখাই।</b>
+{pe('warning')} <b>কোনো বট ১০০% উইন দেয় না - আমরা ১% রিস্কে সেফ থাকতে শেখাই।</b>
 """
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -786,16 +787,17 @@ async def my_profile_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
         member_for = "-"
     name = found.get("full_name") or found.get("first_name") or update.effective_user.first_name or "-"
     uname = update.effective_user.username or (str(found.get("username") or "").lstrip("@")) or "-"
-    text = (f"👤 <b>MY PROFILE</b>\n\n"
-            f"<b>Name:</b> {esc(name)}\n"
-            f"<b>Username:</b> @{esc(uname)}\n"
-            f"<b>Trader ID:</b> <code>{esc(found.get('trader_id', '-'))}</code>\n"
-            f"<b>User ID:</b> <code>{esc(found.get('user_id', '-'))}</code>\n"
-            f"<b>Status:</b> {esc(found.get('status', 'active'))}\n"
-            f"<b>Amount:</b> {esc(found.get('amount', '0'))}\n"
-            f"<b>Joined:</b> {esc(joined)}\n"
-            f"<b>Since:</b> {esc(since)}\n"
-            f"<b>Member for:</b> {esc(member_for)}\n")
+    _status_icon = pe('verified') if found.get("status") == "active" else pe('suspended')
+    text = (f"{pe('profile')} <b>MY PROFILE</b>\n\n"
+            f"{pe('profile')} <b>Name:</b> {esc(name)}\n"
+            f"{pe('telegram')} <b>Username:</b> @{esc(uname)}\n"
+            f"{pe('id_card')} <b>Trader ID:</b> <code>{esc(found.get('trader_id', '-'))}</code>\n"
+            f"{pe('users')} <b>User ID:</b> <code>{esc(found.get('user_id', '-'))}</code>\n"
+            f"{_status_icon} <b>Status:</b> {esc(found.get('status', 'active'))}\n"
+            f"{pe('deposit')} <b>Amount:</b> {esc(found.get('amount', '0'))}\n"
+            f"{pe('date')} <b>Joined:</b> {esc(joined)}\n"
+            f"{pe('date')} <b>Since:</b> {esc(since)}\n"
+            f"{pe('time')} <b>Member for:</b> {esc(member_for)}\n")
     kb = [[pbtn("Admin", url="https://t.me/ghostsupportbd", style="danger", emoji="admin")]]
     await update.message.reply_text(text, reply_markup=InlineKeyboardMarkup(kb), parse_mode="HTML")
 
@@ -814,7 +816,7 @@ async def storage_backup(update, context):
     print("STORAGE HIT", msg.chat.type)
     try:
         await context.bot.copy_message(STORAGE_CHANNEL, msg.chat.id, msg.message_id)
-        await msg.reply_text("Picture paisi, Storage Backup e dilam ✅")
+        await msg.reply_text(f"Picture paisi, Storage Backup e dilam {pe('verified')}", parse_mode='HTML')
     except Exception as e:
         print("storage fail", e)
         await msg.reply_text(f"Storage fail: {e}")
@@ -878,9 +880,9 @@ async def signal_backup(update, context):
             if direction and signals[sid].get("direction") != direction:
                 signals[sid]["direction"] = direction
                 save_signals()
-                dot = "🟢" if direction == "UP" else "🔴"
+                dot = f"{pe('up')}" if direction == "UP" else f"{pe('down')}"
                 await context.bot.send_message(SIGNAL_BACKUP_CHANNEL,
-                    f"Update #{sid} Direction: {dot} {direction}")
+                    f"Update #{sid} Direction: {dot} {direction}", parse_mode='HTML')
         return
 
     if post_key in processed_ids:
@@ -900,10 +902,10 @@ async def signal_backup(update, context):
                 if direction2 and signals[last_sid].get("direction") != direction2:
                     signals[last_sid]["direction"] = direction2
                     save_signals()
-                    dot2 = "🟢" if direction2 == "UP" else "🔴"
+                    dot2 = f"{pe('up')}" if direction2 == "UP" else f"{pe('down')}"
                     print(f"DIRECTION UPDATE {last_sid} -> {direction2}")
                     await context.bot.send_message(SIGNAL_BACKUP_CHANNEL,
-                        f"Update #{last_sid} Direction: {dot2} {direction2}")
+                        f"Update #{last_sid} Direction: {dot2} {direction2}", parse_mode='HTML')
         return
 
     signal_no += 1
@@ -926,7 +928,7 @@ async def signal_backup(update, context):
         direction = await _photo_direction(context, post.photo)
     if direction is None:
         direction = "WAIT"
-    dot = "🟢" if direction == "UP" else "🔴" if direction == "DOWN" else "⏳"
+    dot = f"{pe('up')}" if direction == "UP" else f"{pe('down')}" if direction == "DOWN" else f"{pe('pending')}"
 
     severity = "NORMAL"
     if "SURESHOT" in up:
@@ -947,12 +949,12 @@ async def signal_backup(update, context):
     signal_by_post[post_key] = sid
     save_signals()
     msg = (f"{dot} <b>GHOST SIGNAL BACKUP</b>\n\n"
-           f"📍 Asset: <code>{esc(asset)}</code>\n"
-           f"🧭 Direction: <code>{esc(direction)}</code>\n"
-           f"⏱️ Time: <code>1 MINUTE</code>\n"
-           f"⚡ Severity: <code>{esc(severity)}</code>\n"
-           f"🕒 Date: <code>{esc(dt)}</code>\n"
-           f"🏆 Result: <code>{esc(result)}</code>\n"
+           f"{pe('asset')} Asset: <code>{esc(asset)}</code>\n"
+           f"{pe('direction')} Direction: <code>{esc(direction)}</code>\n"
+           f"{pe('timer')} Time: <code>1 MINUTE</code>\n"
+           f"{pe('lightning')} Severity: <code>{esc(severity)}</code>\n"
+           f"{pe('time')} Date: <code>{esc(dt)}</code>\n"
+           f"{pe('win')} Result: <code>{esc(result)}</code>\n"
            f"ID: <code>#{sid}</code>")
     await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, msg, parse_mode="HTML")
 
@@ -993,9 +995,9 @@ async def set_result(update, context):
         win = sum(1 for s in signals.values() if "WIN" in s.get("result", ""))
         loss = sum(1 for s in signals.values() if "LOSS" in s.get("result", ""))
         rate = int(win / (win + loss) * 100) if (win + loss) else 0
-        stats = (f"📊 <b>TODAY STATS</b>\n\n<b>GHOST IS ALWAYS TOP</b>\n"
-                 f"💯Total: <code>{total}</code>\n📈Win: <code>{win} ✅</code>\n"
-                 f"📉Loss: <code>{loss} ❌</code>\n📏Win Rate: <code>{rate}%</code>")
+        stats = (f"{pe('stats')} <b>TODAY STATS</b>\n\n<b>GHOST IS ALWAYS TOP</b>\n"
+                 f"{pe('star')}Total: <code>{total}</code>\n{pe('chart_up')}Win: <code>{win}</code> {pe('verified')}\n"
+                 f"{pe('chart_down')}Loss: <code>{loss}</code> {pe('close')}\n{pe('signal')}Win Rate: <code>{rate}%</code>")
         await context.bot.send_message(SIGNAL_BACKUP_CHANNEL, stats, parse_mode="HTML")
         for sid, res in updated:
             await update.message.reply_text(f"#{sid} {res} Post To Channel")
@@ -1031,48 +1033,48 @@ async def group_msg_backup(update, context):
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not update.message:
         return
-    await update.message.reply_text("""👻 GHOST TRADER - সাহায্য কেন্দ্র
+    await update.message.reply_text(f"""{pe('ghost')} GHOST TRADER - সাহায্য কেন্দ্র
 
 ১️⃣ বট কি ফ্রি?
-✅ হ্যাঁ! প্রথম 1k জনের জন্য ১০০% ফ্রি।
+{pe('verified')} হ্যাঁ! প্রথম 1k জনের জন্য ১০০% ফ্রি।
 
 ২️⃣ বট কিভাবে পাবো? (Guide)
 এটা একদম সহজ!
-👉 আপনার Present Trader ID টা পাঠান। আমাদের লিঙ্ক থেকে করা লাগবে না, যার লিঙ্ক থেকেই করেন না কেন, শুধু ID টা পাঠান।
-⚠️ অবশ্যই আমাদের চ্যানেলে Join থাকতে হবে, না হলে বট পাবেন না।
+{pe('next')} আপনার Present Trader ID টা পাঠান। আমাদের লিঙ্ক থেকে করা লাগবে না, যার লিঙ্ক থেকেই করেন না কেন, শুধু ID টা পাঠান।
+{pe('warning')} অবশ্যই আমাদের চ্যানেলে Join থাকতে হবে, না হলে বট পাবেন না।
 
-📢 Channel: t.me/premierghos
+{pe('channel')} Channel: t.me/premierghos
 
 ৩️⃣ সমস্যা হলে?
-👑 ADMIN/OWNER: @ghostsupportbd""", disable_web_page_preview=True)
+{pe('admin')} ADMIN/OWNER: @ghostsupportbd""", disable_web_page_preview=True, parse_mode='HTML')
 
 async def privacy_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not update.message:
         return
-    await update.message.reply_text(""" ⚿︎⚿︎ Privacy Policy: https://telegra.ph/Privacy-Policy-11-20-275
+    await update.message.reply_text(f""" {pe('key')}{pe('key')} Privacy Policy: https://telegra.ph/Privacy-Policy-11-20-275
 
-We store only your encrypted API token. Fully secure & private.""", disable_web_page_preview=True)
+We store only your encrypted API token. Fully secure &amp; private.""", disable_web_page_preview=True, parse_mode='HTML')
 
 async def description_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not update.message:
         return
-    await update.message.reply_text("""👻 GHOST TRADER | Price Action Expert
+    await update.message.reply_text(f"""{pe('ghost')} GHOST TRADER | Price Action Expert
 
 We read Price, not indicators.
 
-📚 Strategy:
+{pe('info')} Strategy:
 • Price Action
 • SMC (Liquidity + Structure)
 • No Indicators
 
-🎯 Signals: 3-4/Day Best
+{pe('signal')} Signals: 3-4/Day Best
 যত খুশি নিতে পারো, তবে ৩-৪ টাই সেরা।
 
-📈 Live Trade at 1k Members
+{pe('chart_up')} Live Trade at 1k Members
 22/1k Joined
 
-👑 ADMIN/OWNER: @ghostsupportbd
-⚠️ Overtrade করে লস করলে Ghost দায়ী নয়।""")
+{pe('admin')} ADMIN/OWNER: @ghostsupportbd
+{pe('warning')} Overtrade করে লস করলে Ghost দায়ী নয়।""", parse_mode='HTML')
 
 def _admin_panel_kb():
     return InlineKeyboardMarkup([
@@ -1087,11 +1089,11 @@ async def admin_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     if update.effective_user.id != ADMIN_ID:
         await update.message.reply_text(
-            f"🚫 Admin only\n\nTomar ID: <code>{update.effective_user.id}</code>\n"
+            f"{pe('banned')} Admin only\n\nTomar ID: <code>{update.effective_user.id}</code>\n"
             f"ADMIN_ID: <code>{ADMIN_ID}</code>\n\n2 ta na mille Panel asbe na.", parse_mode='HTML')
         return
     await update.message.reply_text(
-        f"⚙︎ <b>𝐀𝐝𝐦𝐢𝐧 𝐏𝐚𝐧𝐞𝐥</b>\n\nUser's/Tokens: {len(approved_tokens)}\n"
+        f"{pe('settings')} <b>𝐀𝐝𝐦𝐢𝐧 𝐏𝐚𝐧𝐞𝐥</b>\n\nUser's/Tokens: {len(approved_tokens)}\n"
         f"Admin ID: <code>{ADMIN_ID}</code>",
         reply_markup=_admin_panel_kb(), parse_mode='HTML')
 
@@ -1099,9 +1101,9 @@ async def myid(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not update.message or not update.effective_user:
         return
     u = update.effective_user
-    match = "☑︎ You Are The Admin - /start Panel Will Come" if u.id == ADMIN_ID else "🚫 You Are NOT Admin - ADMIN_ID Is Incorrect."
+    match = f"{pe('verified')} You Are The Admin - /start Panel Will Come" if u.id == ADMIN_ID else f"{pe('banned')} You Are NOT Admin - ADMIN_ID Is Incorrect."
     await update.message.reply_text(
-        f"🆔️ Your ID: <code>{u.id}</code>\n@{u.username or 'N/A'}\nADMIN_ID: <code>{ADMIN_ID}</code>\n\n{match}",
+        f"{pe('id_card')} Your ID: <code>{u.id}</code>\n@{u.username or 'N/A'}\nADMIN_ID: <code>{ADMIN_ID}</code>\n\n{match}",
         parse_mode='HTML')
 
 # ---------------- Telegram: message / media ----------------
@@ -1127,10 +1129,10 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if not matched:
             kb_nf = [[pbtn("Back", callback_data="manage_premium", style="primary", emoji="back")],
                      [pbtn("Search Again", callback_data="search_premium", style="success", emoji="search")]]
-            await update.message.reply_text(f"⌕ Not found: {q}\n\nTrader ID / User ID / Name / Username দিয়ে আবার চেষ্টা করো।",
-                                            reply_markup=InlineKeyboardMarkup(kb_nf))
+            await update.message.reply_text(f"{pe('search')} Not found: {esc(q)}\n\nTrader ID / User ID / Name / Username দিয়ে আবার চেষ্টা করো।",
+                                            reply_markup=InlineKeyboardMarkup(kb_nf), parse_mode='HTML')
             return
-        txt = f"⌕ Search Result ({len(matched)})\n\n"
+        txt = f"{pe('search')} Search Result ({len(matched)})\n\n"
         kb = []
         for idx, u in enumerate(matched[:5]):
             trader = u.get("trader_id", "N/A")
@@ -1144,7 +1146,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 pbtn(f"Suspend {trader}" if status == "active" else f"Unsuspend {trader}",
                      callback_data=f"susprem_{u['token'][:16]}",
                      style="danger" if status == "active" else "success",
-                     emoji="suspended" if status == "active" else "unsuspend"),
+                     emoji="suspended" if status == "active" else "play"),
             ])
         kb.append([pbtn("Back", callback_data="manage_premium", style="primary", emoji="back"),
                    pbtn("Search User", callback_data="search_premium", style="success", emoji="search")])
@@ -1156,10 +1158,10 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         target_uid = pending_custom_msg.pop(ADMIN_ID)
         try:
             await context.bot.send_message(chat_id=int(target_uid),
-                text=f"📩 <b>Admin:</b>\n\n{esc(text)}\n\n- GHOST Team Ghost", parse_mode='HTML')
+                text=f"{pe('mail')} <b>Admin:</b>\n\n{esc(text)}\n\n- GHOST Team Ghost", parse_mode='HTML')
             await update.message.reply_text(f" Sent to {target_uid}")
         except Exception as e:
-            await update.message.reply_text(f"🚫 {e}")
+            await update.message.reply_text(f"{pe('banned')} {esc(e)}", parse_mode='HTML')
         return
 
     # Pair signal: sudhu approved active user
@@ -1178,30 +1180,30 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         try:
             s = signal_engine.get_signal(pair_key, "FAST")
             sig = s.get("signal", "WAIT") if isinstance(s, dict) else "WAIT"
-            emoji = "🟢" if sig == "UP" else "🔴" if sig == "DOWN" else "⏳"
+            emoji = f"{pe('up')}" if sig == "UP" else f"{pe('down')}" if sig == "DOWN" else f"{pe('pending')}"
             filt = s.get("filter") or {} if isinstance(s, dict) else {}
-            msg = (f"📊 <b>{pair_key}</b> {emoji} {esc(sig)} {esc(s.get('confidence', 0))}% "
+            msg = (f"{pe('stats')} <b>{pair_key}</b> {emoji} {esc(sig)} {esc(s.get('confidence', 0))}% "
                    f"Price {esc(s.get('price'))} RSI {esc(filt.get('rsi'))}")
             await update.message.reply_text(msg, parse_mode='HTML')
         except Exception as e:
-            await update.message.reply_text(f"🚫 {e}")
+            await update.message.reply_text(f"{pe('banned')} {esc(e)}", parse_mode='HTML')
         return
 
     if "#" in text:
         num_only = re.sub(r'[^0-9]', '', text)
-        await update.message.reply_text(f"🚫 # ছাড়া ID দিন: {num_only}", parse_mode='HTML')
+        await update.message.reply_text(f"{pe('banned')} # ছাড়া ID দিন: {num_only}", parse_mode='HTML')
         return
     if not text.isdigit():
         if any(c.isdigit() for c in text):
             num_only = re.sub(r'[^0-9]', '', text)
-            await update.message.reply_text(f"🚫 শুধু নাম্বার: {num_only}", parse_mode='HTML')
+            await update.message.reply_text(f"{pe('banned')} শুধু নাম্বার: {num_only}", parse_mode='HTML')
         else:
             await update.message.reply_text("Ghost ID পাঠান: 1234567\nEURUSD লিখে signal\n/start", parse_mode='HTML')
         return
 
     tid = text
     if len(tid) != 8:
-        await update.message.reply_text("🚫 ID 8 digit")
+        await update.message.reply_text(f"{pe('banned')} ID 8 digit", parse_mode='HTML')
         return
 
     # Channel join check: check fail hole approve atkabe na.
@@ -1233,7 +1235,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 reply_markup=InlineKeyboardMarkup(kb_old), parse_mode='HTML')
         else:
             await update.message.reply_text(
-                f"ভাই, আপনি Already Approve আছেন ✅\nআপনার Approve করা ID: <code>{esc(old_tid)}</code>\nID টা Admin কে পাঠান",
+                f"ভাই, আপনি Already Approve আছেন {pe('verified')}\nআপনার Approve করা ID: <code>{esc(old_tid)}</code>\nID টা Admin কে পাঠান",
                 reply_markup=InlineKeyboardMarkup(kb_old), parse_mode='HTML')
         return
 
@@ -1244,7 +1246,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
          pbtn("না, করিনি", callback_data=f"dpn_{user.id}_{tid}", style="danger", emoji="no")],
         [pbtn("Screenshot আছে", callback_data=f"proof_{user.id}_{tid}", style="primary", emoji="screenshot")],
     ]
-    await update.message.reply_text(f" ID <code>{tid}</code> Received!\n💰 <b>ডিপোজিট করেছেন?</b>",
+    await update.message.reply_text(f" ID <code>{tid}</code> Received!\n{pe('wallet')} <b>ডিপোজিট করেছেন?</b>",
                                     reply_markup=InlineKeyboardMarkup(kb), parse_mode='HTML')
     kb2 = [
         [pbtn("Send To Admin", url="https://t.me/ghostsupportbd", style="danger", emoji="admin"),
@@ -1253,7 +1255,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
          pbtn("Join Done", callback_data=f"joindone_{user.id}_{tid}", style="success", emoji="verified")],
     ]
     await update.message.reply_text(
-        "<b>● ⚠ ভাই, একবার Admin কে ID টা পাঠিয়ে রাখুন।\nপরে সমস্যা হলে এই ID দিয়েই ঠিক করে দিবো।</b>\n"
+        f"<b>● {pe('warning')} ভাই, একবার Admin কে ID টা পাঠিয়ে রাখুন।\nপরে সমস্যা হলে এই ID দিয়েই ঠিক করে দিবো।</b>\n"
         "<b>● Channel এ Join করুন — Join ছাড়া বট পাবেন না।</b>",
         reply_markup=InlineKeyboardMarkup(kb2), parse_mode='HTML')
     try:
@@ -1264,7 +1266,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 [pbtn("Reject", callback_data=f"rj_{user.id}", style="danger", emoji="close")],
             ]
             await context.bot.send_message(chat_id=ADMIN_ID,
-                text=f"📩 <b>New ID</b>\nTrader ID: <code>{tid}</code>\nUser: <code>{user.id}</code> @{esc(user.username or 'N/A')}",
+                text=f"{pe('mail')} <b>New ID</b>\nTrader ID: <code>{tid}</code>\nUser: <code>{user.id}</code> @{esc(user.username or 'N/A')}",
                 reply_markup=InlineKeyboardMarkup(kb_admin), parse_mode='HTML')
     except Exception as e:
         logging.error(f"Admin notify {e}")
@@ -1282,23 +1284,23 @@ async def handle_media(update: Update, context: ContextTypes.DEFAULT_TYPE):
             cap = update.message.caption or "Admin file"
             if update.message.photo:
                 await context.bot.send_photo(chat_id=int(target_uid),
-                    photo=update.message.photo[-1].file_id, caption=f"📩 {cap}")
+                    photo=update.message.photo[-1].file_id, caption=f"{pe('mail')} {esc(cap)}", parse_mode='HTML')
             elif update.message.video:
                 await context.bot.send_video(chat_id=int(target_uid),
-                    video=update.message.video.file_id, caption=f"📩 {cap}")
+                    video=update.message.video.file_id, caption=f"{pe('mail')} {esc(cap)}", parse_mode='HTML')
             elif update.message.document:
                 await context.bot.send_document(chat_id=int(target_uid),
-                    document=update.message.document.file_id, caption=f"📩 {cap}")
+                    document=update.message.document.file_id, caption=f"{pe('mail')} {esc(cap)}", parse_mode='HTML')
             elif update.message.animation:
                 await context.bot.send_animation(chat_id=int(target_uid),
-                    animation=update.message.animation.file_id, caption=f"📩 {cap}")
+                    animation=update.message.animation.file_id, caption=f"{pe('mail')} {esc(cap)}", parse_mode='HTML')
             elif update.message.sticker:
                 await context.bot.send_sticker(chat_id=int(target_uid), sticker=update.message.sticker.file_id)
             else:
-                await context.bot.send_message(chat_id=int(target_uid), text=f"📩 {cap}")
+                await context.bot.send_message(chat_id=int(target_uid), text=f"{pe('mail')} {esc(cap)}", parse_mode='HTML')
             await update.message.reply_text(f" Media sent to {target_uid}")
         except Exception as e:
-            await update.message.reply_text(f"🚫 {e}")
+            await update.message.reply_text(f"{pe('banned')} {esc(e)}", parse_mode='HTML')
         return
 
     tid = user_trader_map.get(user.id, "N/A")
@@ -1309,26 +1311,26 @@ async def handle_media(update: Update, context: ContextTypes.DEFAULT_TYPE):
                                     reply_markup=InlineKeyboardMarkup(kb), parse_mode='HTML')
     try:
         if ADMIN_ID != 0:
-            cap = f"📸 Proof User {user.id} @{user.username or 'N/A'} Trader {tid}"
+            cap = f"{pe('camera')} Proof User {user.id} @{user.username or 'N/A'} Trader {tid}"
             kb_admin = [[pbtn("Approve", callback_data=f"ap_{user.id}_{tid}", style="success", emoji="approved"),
                          pbtn("Custom Msg", callback_data=f"cm_{user.id}", style="primary", emoji="edit")],
                         [pbtn("Reject", callback_data=f"rj_{user.id}", style="danger", emoji="close")]]
             if update.message.photo:
                 await context.bot.send_photo(chat_id=ADMIN_ID, photo=update.message.photo[-1].file_id,
-                    caption=cap, reply_markup=InlineKeyboardMarkup(kb_admin))
+                    caption=cap, parse_mode='HTML', reply_markup=InlineKeyboardMarkup(kb_admin))
             elif update.message.video:
                 await context.bot.send_video(chat_id=ADMIN_ID, video=update.message.video.file_id,
-                    caption=cap, reply_markup=InlineKeyboardMarkup(kb_admin))
+                    caption=cap, parse_mode='HTML', reply_markup=InlineKeyboardMarkup(kb_admin))
             elif update.message.sticker:
                 await context.bot.send_sticker(chat_id=ADMIN_ID, sticker=update.message.sticker.file_id)
-                await context.bot.send_message(chat_id=ADMIN_ID, text=cap,
+                await context.bot.send_message(chat_id=ADMIN_ID, text=cap, parse_mode='HTML',
                     reply_markup=InlineKeyboardMarkup(kb_admin))
             elif update.message.document:
                 await context.bot.send_document(chat_id=ADMIN_ID, document=update.message.document.file_id,
-                    caption=cap, reply_markup=InlineKeyboardMarkup(kb_admin))
+                    caption=cap, parse_mode='HTML', reply_markup=InlineKeyboardMarkup(kb_admin))
             elif update.message.animation:
                 await context.bot.send_animation(chat_id=ADMIN_ID, animation=update.message.animation.file_id,
-                    caption=cap, reply_markup=InlineKeyboardMarkup(kb_admin))
+                    caption=cap, parse_mode='HTML', reply_markup=InlineKeyboardMarkup(kb_admin))
     except Exception as e:
         logging.error(f"Forward fail {e}")
 
@@ -1351,7 +1353,7 @@ async def _suspend_for_leave(context, uid, uname, fname, notify_admin=True):
         if notify_admin:
             try:
                 await context.bot.send_message(chat_id=ADMIN_ID,
-                    text=f"⚠ Auto Suspend\nUser {uid} ({uname}) Approve ছিল, Leave নেওয়ায় Suspend করা হইছে।")
+                    text=f"{pe('warning')} Auto Suspend\nUser {uid} ({esc(uname)}) Approve ছিল, Leave নেওয়ায় Suspend করা হইছে।", parse_mode='HTML')
             except Exception:
                 pass
     return changed
@@ -1372,7 +1374,7 @@ async def on_leave(update: Update, context: ContextTypes.DEFAULT_TYPE):
     print("LEAVE HIT", cm.chat.id, uid)
     try:
         await context.bot.send_message(chat_id=ADMIN_ID,
-            text=f"⚠ কেউ Leave নিছে\nName: {esc(fname)}\nUsername: {esc(uname)}\nUser ID: <code>{uid}</code>\nচ্যানেল থেকে Leave নিছে।",
+            text=f"{pe('warning')} কেউ Leave নিছে\nName: {esc(fname)}\nUsername: {esc(uname)}\nUser ID: <code>{uid}</code>\nচ্যানেল থেকে Leave নিছে।",
             parse_mode='HTML')
     except Exception:
         pass
@@ -1399,7 +1401,7 @@ async def test_leave(update, context):
         return
     uid = update.effective_user.id
     try:
-        await context.bot.send_message(chat_id=ADMIN_ID, text=f"⚠ Test Leave - User {uid} Leave নিছে")
+        await context.bot.send_message(chat_id=ADMIN_ID, text=f"{pe('warning')} Test Leave - User {uid} Leave নিছে", parse_mode='HTML')
         await update.message.reply_text("Test SMS গেছে, Admin পাইছে কিনা দেখো")
     except Exception as e:
         await update.message.reply_text(f"Test fail: {e}")
@@ -1430,7 +1432,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
             pass
 
     if d == "how_id":
-        await q.message.reply_text("📸 Profile > Trader ID copy, # ছাড়া")
+        await q.message.reply_text(f"{pe('camera')} Profile &gt; Trader ID copy, # ছাড়া", parse_mode='HTML')
 
     elif d.startswith("recheck_"):
         parts = d.split("_")
@@ -1441,9 +1443,9 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
             if member.status in ("left", "kicked"):
                 await _safe_edit(q, "🥲ভাই, এখনো Join হন নাই।\n😊আগে চ্যানেলে Join করেন।")
             else:
-                await _safe_edit(q, f"✅ Join Done ভাই।\nএখন আবার আপনার Trader ID টা পাঠান: <code>{esc(tid)}</code>")
+                await _safe_edit(q, f"{pe('verified')} Join Done ভাই।\nএখন আবার আপনার Trader ID টা পাঠান: <code>{esc(tid)}</code>")
         except Exception:
-            await _safe_edit(q, "🤖 আমি চেক করতে পারতেছি না,🥲 Admin কে বলেন।👉 @ghostsupportbd")
+            await _safe_edit(q, f"{pe('robot')} আমি চেক করতে পারতেছি না,🥲 Admin কে বলেন।{pe('next')} @ghostsupportbd")
 
     elif d.startswith("sentid_"):
         parts = d.split("_")
@@ -1463,7 +1465,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await q.edit_message_reply_markup(reply_markup=InlineKeyboardMarkup(kb_join_only))
         except Exception:
             pass
-        await q.message.reply_text("👍ঠিক আছে ভাই, Admin কে জিজ্ঞেস করতেছি,👉 একটু Wait করেন।")
+        await q.message.reply_text(f"{pe('yes')}ঠিক আছে ভাই, Admin কে জিজ্ঞেস করতেছি,{pe('next')} একটু Wait করেন।", parse_mode='HTML')
 
     elif d.startswith("gotid_"):
         if user.id != ADMIN_ID:
@@ -1474,7 +1476,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 text="❤️ ভাই, চিন্তা করবেন না।\nID পেয়ে গেছি, ৫ মিনিট ওয়েট করেন, Admin চেক করে Approve করে দিচ্ছে। আপনি আমাদের পরিবারের একজন। 🤲")
         except Exception:
             pass
-        await _safe_edit(q, "✅ Confirm করা হইছে, User কে জানানো হইছে।")
+        await _safe_edit(q, f"{pe('verified')} Confirm করা হইছে, User কে জানানো হইছে।")
 
     elif d.startswith("nogotid_"):
         if user.id != ADMIN_ID:
@@ -1485,7 +1487,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 text="🥲ভাই, Admin বলছে ID পায় নাই,😔 একটু পাঠিয়ে দেন,😊 পাঠিয়ে ID টা আবার আমাকে দিন।")
         except Exception:
             pass
-        await _safe_edit(q, "🚫 User কে আবার পাঠাতে বলা হইছে।")
+        await _safe_edit(q, f"{pe('banned')} User কে আবার পাঠাতে বলা হইছে।")
 
     elif d.startswith("proof_"):
         parts = d.split("_")
@@ -1503,9 +1505,9 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 except Exception:
                     pass
                 await _safe_edit(q,
-                    "<b>● ⚠ ভাই, একবার Admin কে ID টা পাঠিয়ে রাখুন।\nপরে সমস্যা হলে এই ID দিয়েই ঠিক করে দিবো।</b>\n"
+                    f"<b>● {pe('warning')} ভাই, একবার Admin কে ID টা পাঠিয়ে রাখুন।\nপরে সমস্যা হলে এই ID দিয়েই ঠিক করে দিবো।</b>\n"
                     "<b>● Channel এ Join করুন — Join ছাড়া বট পাবেন না।</b>\n\n"
-                    "✓ হ্যাঁ আপনি Join হয়েছেন, Admin এর Approved এর জন্য ৫-১০ মিনিট একটু Wait করেন।")
+                    f"{pe('yes')} হ্যাঁ আপনি Join হয়েছেন, Admin এর Approved এর জন্য ৫-১০ মিনিট একটু Wait করেন।")
             else:
                 await q.answer("🚫 আপনি চ্যানেলে Join হন নাই।", show_alert=True)
         except Exception:
@@ -1533,7 +1535,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif d.startswith("dpnM_"):
         raw = d[len("dpnM_"):]
         trader_id = raw.split("_")[1] if "_" in raw else "N/A"
-        await _safe_edit(q, f"🚫 Deposit না ID {esc(trader_id)}")
+        await _safe_edit(q, f"{pe('banned')} Deposit না ID {esc(trader_id)}")
 
     elif d.startswith("dpy_"):
         parts = d.split("_")
@@ -1544,7 +1546,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
                          pbtn("Custom Msg", callback_data=f"cm_{uid}", style="primary", emoji="edit")],
                         [pbtn("Reject", callback_data=f"rj_{uid}", style="danger", emoji="close")]]
             await context.bot.send_message(chat_id=ADMIN_ID,
-                text=f"💲 User Claims Deposit\nUser {uid} Trader {trader_id}",
+                text=f"{pe('deposit')} User Claims Deposit\nUser {uid} Trader {trader_id}",
                 reply_markup=InlineKeyboardMarkup(kb_admin), parse_mode='HTML')
             await _safe_edit(q, f" Claim sent Admin ID {esc(trader_id)}")
         except Exception as e:
@@ -1554,46 +1556,46 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
         parts = d.split("_")
         trader_id = parts[2] if len(parts) > 2 else "N/A"
         link_txt = f" Link: {esc(AFFILIATE_LINK)}" if AFFILIATE_LINK else ""
-        await _safe_edit(q, f"🚫 Deposit করেন নাই ID {esc(trader_id)}{link_txt}")
+        await _safe_edit(q, f"{pe('banned')} Deposit করেন নাই ID {esc(trader_id)}{link_txt}")
 
     elif d.startswith("cmwrite_"):
         if user.id != ADMIN_ID:
             return
         uid = d.split("_")[1]
         pending_custom_msg[ADMIN_ID] = int(uid)
-        await _safe_edit(q, f"✎ Type Mode ON Member {uid} কে কি পাঠাবো? লিখুন।:")
+        await _safe_edit(q, f"{pe('edit')} Type Mode ON Member {uid} কে কি পাঠাবো? লিখুন।:")
 
     elif d.startswith("cmdep_"):
         if user.id != ADMIN_ID:
             return
         uid = d.split("_")[1]
-        msg = f"📩 Deposit Not Found\nLink থেকে Account করে যে কোনো $ Amount deposit koren\nLink: {AFFILIATE_LINK}"
+        msg = f"{pe('mail')} Deposit Not Found\nLink থেকে Account করে যে কোনো $ Amount deposit koren\nLink: {AFFILIATE_LINK}"
         try:
-            await context.bot.send_message(chat_id=int(uid), text=msg, disable_web_page_preview=True)
-            await _safe_edit(q, f"📤 Sent to {uid}")
+            await context.bot.send_message(chat_id=int(uid), text=msg, disable_web_page_preview=True, parse_mode='HTML')
+            await _safe_edit(q, f"{pe('next')} Sent to {uid}")
         except Exception as e:
-            await _safe_edit(q, f"🚫 {esc(e)}")
+            await _safe_edit(q, f"{pe('banned')} {esc(e)}")
 
     elif d.startswith("cmnolink_"):
         if user.id != ADMIN_ID:
             return
         uid = d.split("_")[1]
-        msg = f"🚫 Link theke na\nNew account khulun: {AFFILIATE_LINK}"
+        msg = f"{pe('banned')} Link theke na\nNew account khulun: {AFFILIATE_LINK}"
         try:
-            await context.bot.send_message(chat_id=int(uid), text=msg, disable_web_page_preview=True)
-            await _safe_edit(q, f"👻 Sent to {uid}")
+            await context.bot.send_message(chat_id=int(uid), text=msg, disable_web_page_preview=True, parse_mode='HTML')
+            await _safe_edit(q, f"{pe('ghost')} Sent to {uid}")
         except Exception as e:
-            await _safe_edit(q, f"🚫 {esc(e)}")
+            await _safe_edit(q, f"{pe('banned')} {esc(e)}")
 
     elif d.startswith("cmscreen_"):
         if user.id != ADMIN_ID:
             return
         uid = d.split("_")[1]
         try:
-            await context.bot.send_message(chat_id=int(uid), text="📸 Screenshot din Deposit History")
+            await context.bot.send_message(chat_id=int(uid), text=f"{pe('camera')} Screenshot din Deposit History", parse_mode='HTML')
             await _safe_edit(q, f" Sent to {uid}")
         except Exception as e:
-            await _safe_edit(q, f"🚫 {esc(e)}")
+            await _safe_edit(q, f"{pe('banned')} {esc(e)}")
 
     elif d.startswith("cm_"):
         if user.id != ADMIN_ID:
@@ -1607,15 +1609,15 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
             [pbtn("Back", callback_data=f"ap_{uid}_{user_trader_map.get(int(uid), 'N/A') if str(uid).isdigit() else 'N/A'}",
                   style="primary", emoji="back")],
         ]
-        await _safe_edit(q, f"✎ Custom Select Member {uid}", reply_markup=InlineKeyboardMarkup(kb_custom))
+        await _safe_edit(q, f"{pe('edit')} Custom Select Member {uid}", reply_markup=InlineKeyboardMarkup(kb_custom))
 
     elif d == "admin_panel":
         if user.id != ADMIN_ID:
             return
         await _safe_edit(q,
-            f"⚙︎ <b>𝐀𝐝𝐦𝐢𝐧 𝐏𝐚𝐧𝐞𝐥</b>\n\n<b>Tokens:</b> {len(approved_tokens)}\n"
+            f"{pe('settings')} <b>𝐀𝐝𝐦𝐢𝐧 𝐏𝐚𝐧𝐞𝐥</b>\n\n<b>Tokens:</b> {len(approved_tokens)}\n"
             f"<b>Admin ID:</b> <code>{ADMIN_ID}</code>\n\n"
-            "<b>🔹 𝘼𝙡𝙡 𝙪𝙨𝙚𝙧𝙨 𝙤𝙣 𝙩𝙝𝙞𝙨 𝙥𝙖𝙜𝙚, 𝙬𝙞𝙩𝙝 𝙩𝙤𝙠𝙚𝙣𝙨 🔸 || 🇧🇩💫 টোকেনসহ — এই পেজে সকল ব্যবহারকারী আছে 💫🇧🇩</b>",
+            f"<b>{pe('sparkles')} 𝘼𝙡𝙡 𝙪𝙨𝙚𝙧𝙨 𝙤𝙣 𝙩𝙝𝙞𝙨 𝙥𝙖𝙜𝙚, 𝙬𝙞𝙩𝙝 𝙩𝙤𝙠𝙚𝙣𝙨 {pe('sparkles')} || 🇧🇩{pe('sparkles')} টোকেনসহ — এই পেজে সকল ব্যবহারকারী আছে {pe('sparkles')}🇧🇩</b>",
             reply_markup=_admin_panel_kb())
 
     elif d == "admin_stats":
@@ -1625,7 +1627,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
         active = len([u for u in users if u.get("status") == "active"])
         susp = len([u for u in users if u.get("status") == "suspended"])
         await _safe_edit(q,
-            f"📑 <b>STATS</b>\n\n<b>Total Tokens:</b> {len(approved_tokens)}\n"
+            f"{pe('copy')} <b>STATS</b>\n\n<b>Total Tokens:</b> {len(approved_tokens)}\n"
             f"<b>Active:</b> {active}\n<b>Suspended:</b> {susp}\n<b>Admin:</b> {ADMIN_ID}",
             reply_markup=InlineKeyboardMarkup([[pbtn("Back", callback_data="admin_panel", style="primary", emoji="back")]]))
 
@@ -1637,7 +1639,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await _safe_edit(q, "𓀁 No premium users yet - Token nai, tai khali dekhay.",
                 reply_markup=InlineKeyboardMarkup([[pbtn("Back", callback_data="admin_panel", style="primary", emoji="back")]]))
             return
-        txt = f"☷ <b>All Tokens ({len(users)})</b>\n\n"
+        txt = f"{pe('menu')} <b>All Tokens ({len(users)})</b>\n\n"
         for idx, u in enumerate(users[:15]):
             txt += (f"{idx+1}. Trader:{esc(u.get('trader_id', '-'))} | User:{esc(u.get('user_id', '-'))} | "
                     f"${esc(u.get('amount', '-'))} | {esc(u.get('status', '-'))} | {u['token'][:8]}...\n")
@@ -1658,7 +1660,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await _safe_edit(q, "𓀁 No premium users yet",
                 reply_markup=InlineKeyboardMarkup([[pbtn("Back", callback_data="admin_panel", style="primary", emoji="back")]]))
             return
-        text = f"𓀁 <b>Premium Users ({len(users)})</b>\n\n"
+        text = f"{pe('users')} <b>Premium Users ({len(users)})</b>\n\n"
         kb = []
         for idx, u in enumerate(users[:15]):
             trader = u.get("trader_id", "N/A")
@@ -1670,7 +1672,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 pbtn(f"Suspend {trader}" if status == "active" else f"Unsuspend {trader}",
                      callback_data=f"susprem_{u['token'][:16]}",
                      style="danger" if status == "active" else "success",
-                     emoji="suspended" if status == "active" else "unsuspend"),
+                     emoji="suspended" if status == "active" else "play"),
             ])
         if len(users) > 15:
             text += f"\n... +{len(users)-15} more - Search diye khujo\n"
@@ -1684,7 +1686,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if user.id != ADMIN_ID:
             return
         pending_search_user[ADMIN_ID] = True
-        await _safe_edit(q, "⌕ Search User\n\nTrader ID / User ID / Name / Username পাঠান:",
+        await _safe_edit(q, f"{pe('search')} Search User\n\nTrader ID / User ID / Name / Username পাঠান:",
             reply_markup=InlineKeyboardMarkup([[pbtn("Back", callback_data="manage_premium", style="primary", emoji="back")]]))
 
     elif d.startswith("delprem_"):
@@ -1698,13 +1700,13 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
             delete_premium_token(full_token)
             try:
                 await context.bot.send_message(chat_id=int(user_id),
-                    text=f"🚫 Your premium access (Trader ID {trader}) has been revoked by admin.\n\nContact admin via bot to request again.")
+                    text=f"{pe('banned')} Your premium access (Trader ID {trader}) has been revoked by admin.\n\nContact admin via bot to request again.", parse_mode='HTML')
             except Exception:
                 pass
             await _safe_edit(q, f" Deleted premium for Trader {esc(trader)} (User {esc(user_id)})\nToken {esc(token_part)}... removed\nUser can request again via bot.",
                 reply_markup=InlineKeyboardMarkup([[pbtn("Back", callback_data="manage_premium", style="primary", emoji="back")]]))
         else:
-            await _safe_edit(q, f"🚫 Token not found: {esc(token_part)}")
+            await _safe_edit(q, f"{pe('banned')} Token not found: {esc(token_part)}")
 
     elif d.startswith("susprem_"):
         if user.id != ADMIN_ID:
@@ -1734,7 +1736,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 await _safe_edit(q, f"▷ Unsuspended Trader {esc(trader)} (User {esc(user_id)})\nAccess restored.",
                     reply_markup=InlineKeyboardMarkup([[pbtn("Back", callback_data="manage_premium", style="primary", emoji="back")]]))
         else:
-            await _safe_edit(q, f"🚫 Token not found: {esc(token_part)}")
+            await _safe_edit(q, f"{pe('banned')} Token not found: {esc(token_part)}")
 
     elif d == "del_all_premium":
         if user.id != ADMIN_ID:
@@ -1757,7 +1759,7 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif d == "back_admin":
         if user.id != ADMIN_ID:
             return
-        await _safe_edit(q, "⚙︎ Admin Panel", reply_markup=_admin_panel_kb())
+        await _safe_edit(q, f"{pe('settings')} Admin Panel", reply_markup=_admin_panel_kb())
 
     elif d.startswith("ap_"):
         if user.id != ADMIN_ID:
@@ -1820,15 +1822,15 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
                  pbtn("Channel", url=CHANNEL_LINK, style="primary", emoji="channel"),
                  pbtn("Academy", url=ACADEMY_LINK, style="primary", emoji="sparkles")],
             ]
-            msg = f"""🎉 <b>𝐂𝐎𝐍𝐆𝐑𝐀𝐓𝐔𝐋𝐀𝐓𝐈𝐎𝐍𝐒</b> 🎉
-💎 <b>𝐏𝐑𝐄𝐌𝐈𝐔𝐌 𝐀𝐂𝐂𝐄𝐒𝐒 𝐔𝐍𝐋𝐎𝐂𝐊𝐄𝐃</b> 💎 🎉
+            msg = f"""{pe('sparkles')} <b>𝐂𝐎𝐍𝐆𝐑𝐀𝐓𝐔𝐋𝐀𝐓𝐈𝐎𝐍𝐒</b> {pe('sparkles')}
+{pe('diamond')} <b>𝐏𝐑𝐄𝐌𝐈𝐔𝐌 𝐀𝐂𝐂𝐄𝐒𝐒 𝐔𝐍𝐋𝐎𝐂𝐊𝐄𝐃</b> {pe('diamond')} {pe('sparkles')}
 
-🆔️ 𝗧𝗿𝗮𝗱𝗲𝗿 𝗜𝗱: <code>{esc(trader_id)}</code>
-💎 𝗧𝗶𝗲𝗿 : 𝗩𝗜𝗣 / 𝗘𝗹𝗶𝘁𝗲 𝗔𝗰𝗰𝗲𝘀𝘀
-💳 𝗗𝗲𝗽𝗼𝘀𝗶𝘁: ${esc(amount)}
-🟢 𝗦𝘁𝗮𝘁𝘂𝘀 : 𝗔𝗰𝘁𝗶𝘃𝗲 &amp; 𝗩𝗲𝗿𝗶𝗳𝗶𝗲𝗱
+{pe('id_card')} 𝗧𝗿𝗮𝗱𝗲𝗿 𝗜𝗱: <code>{esc(trader_id)}</code>
+{pe('diamond')} 𝗧𝗶𝗲𝗿 : 𝗩𝗜𝗣 / 𝗘𝗹𝗶𝘁𝗲 𝗔𝗰𝗰𝗲𝘀𝘀
+{pe('deposit')} 𝗗𝗲𝗽𝗼𝘀𝗶𝘁: ${esc(amount)}
+{pe('verified')} 𝗦𝘁𝗮𝘁𝘂𝘀 : 𝗔𝗰𝘁𝗶𝘃𝗲 &amp; 𝗩𝗲𝗿𝗶𝗳𝗶𝗲𝗱
 
-🔓 𝗬𝗼𝘂𝗿 𝗦𝗽𝗲𝗰𝗶𝗮𝗹 / 𝗣𝗿𝗲𝗺𝗶𝘂𝗺 𝗟𝗶𝗻𝗸
+{pe('unlock')} 𝗬𝗼𝘂𝗿 𝗦𝗽𝗲𝗰𝗶𝗮𝗹 / 𝗣𝗿𝗲𝗺𝗶𝘂𝗺 𝗟𝗶𝗻𝗸
 <code>{esc(premium_link)}</code>
 
 
@@ -1846,10 +1848,10 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 pass
             await context.bot.send_message(chat_id=int(uid), text=msg,
                 reply_markup=InlineKeyboardMarkup(kb), parse_mode='HTML')
-            await _safe_edit(q, f"✔ Approved {esc(trader_id)} ${esc(amount)} -> {esc(uid)}\n{esc(premium_link)}")
+            await _safe_edit(q, f"{pe('yes')} Approved {esc(trader_id)} ${esc(amount)} -> {esc(uid)}\n{esc(premium_link)}")
         except Exception as e:
             logging.error(f"dep fail {traceback.format_exc()}")
-            await _safe_edit(q, f"❌ Error {esc(e)}")
+            await _safe_edit(q, f"{pe('close')} Error {esc(e)}")
 
     elif d.startswith("rj_"):
         if user.id != ADMIN_ID:
@@ -1857,8 +1859,8 @@ async def callbacks(update: Update, context: ContextTypes.DEFAULT_TYPE):
         uid = d.split("_")[1]
         try:
             await context.bot.send_message(chat_id=int(uid),
-                text="❌ Rejected - Create New Account From The link")
-            await _safe_edit(q, "❌ Rejected")
+                text=f"{pe('close')} Rejected - Create New Account From The link", parse_mode='HTML')
+            await _safe_edit(q, f"{pe('close')} Rejected")
         except Exception as e:
             await _safe_edit(q, f"Fail {esc(e)}")
 
